@@ -1,0 +1,11 @@
+{
+  "$schema": "schemas/ability.schema.json",
+  "id": "ward_c1",
+  "display_name": "First Circle Ward",
+  "kind": "ward",
+  "phase": 1,
+  "icon_id": "ui/icons/shield",
+  "circle": 1,
+  "range_tiles": 1,
+  "boosts_move_speed": false
+}

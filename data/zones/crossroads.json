@@ -1,0 +1,26 @@
+{
+  "$schema": "schemas/zone.schema.json",
+  "id": "crossroads",
+  "display_name": "Riverside Hamlet",
+  "phase": 1,
+  "kind": "hub",
+  "year_sc": 1017,
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "tile_size": {
+    "w": 32,
+    "h": 16
+  },
+  "tileset_id": "tilesets/valley",
+  "density": "D0",
+  "day_night": true,
+  "stealth_enabled": false,
+  "hooks": [
+    "inn",
+    "merchant",
+    "shrine",
+    "apothecary"
+  ]
+}

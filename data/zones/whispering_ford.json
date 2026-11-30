@@ -1,0 +1,20 @@
+{
+  "$schema": "schemas/zone.schema.json",
+  "id": "whispering_ford",
+  "display_name": "Whispering Ford",
+  "phase": 1,
+  "kind": "tactical_arena",
+  "year_sc": 1017,
+  "size": {
+    "w": 20,
+    "h": 20
+  },
+  "tile_size": {
+    "w": 32,
+    "h": 16
+  },
+  "tileset_id": "tilesets/valley",
+  "density": "D0",
+  "day_night": true,
+  "stealth_enabled": true
+}

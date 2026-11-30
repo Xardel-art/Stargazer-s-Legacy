@@ -1,0 +1,25 @@
+{
+  "$schema": "schemas/zone.schema.json",
+  "id": "verdant_5a_outer",
+  "display_name": "Verdant Outer Perimeter",
+  "phase": 1,
+  "kind": "cluster_ring",
+  "year_sc": 1017,
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "tile_size": {
+    "w": 32,
+    "h": 16
+  },
+  "tileset_id": "tilesets/valley",
+  "density": "D1",
+  "day_night": true,
+  "stealth_enabled": true,
+  "cluster_id": "cluster_verdant",
+  "ring": "outer",
+  "hooks": [
+    "scout_note.density_intro"
+  ]
+}

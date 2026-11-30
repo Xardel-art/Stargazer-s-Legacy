@@ -1,0 +1,33 @@
+{
+  "$schema": "schemas/lore_strings.schema.json",
+  "world": "Tiamara",
+  "title": "Stargazer's Legacy",
+  "yearPresent": 1017,
+  "calendar": "SC",
+  "timelinePolicy": "sections_1_2_only",
+  "disabledTechniques": [
+    "lightness"
+  ],
+  "canonicalSpellings": [
+    "Lemegeton",
+    "Héphaïstos",
+    "Defence",
+    "Alphere Ouranos",
+    "Dáinsleif",
+    "Odi'Wrax",
+    "Vyrn'Thalax",
+    "Tiamara",
+    "Tiamat"
+  ],
+  "forbiddenTerms": [
+    "Lemegaton",
+    "Lemegethon",
+    "Lemegton",
+    "Lemegeaton",
+    "MP",
+    "Mana Points",
+    "Steam",
+    "Steam Power",
+    "Lightness Technique"
+  ]
+}

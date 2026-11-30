@@ -1,0 +1,29 @@
+{
+  "$schema": "schemas/ui_strings.schema.json",
+  "id": "strings_en",
+  "hp": "HP",
+  "strain": "STRAIN",
+  "stream": "STREAM",
+  "aura": {
+    "none": "No Aura",
+    "gas": "Gas",
+    "liquid": "Liquid",
+    "aura_sword": "Aura Sword"
+  },
+  "gap": {
+    "safe": "Safe",
+    "pressured": "Pressured",
+    "harsh": "Harsh",
+    "lethal": "Lethal"
+  },
+  "power_gem": {
+    "strength": "STR",
+    "defence": "DEF",
+    "speed": "SPD"
+  },
+  "powers": {
+    "strength": "Strength",
+    "defence": "Defence",
+    "speed": "Speed"
+  }
+}

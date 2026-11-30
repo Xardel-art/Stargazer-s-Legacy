@@ -1,0 +1,78 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ability.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "display_name",
+    "kind",
+    "phase"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "technique",
+        "three_power",
+        "weapon_art_stance",
+        "method",
+        "spell",
+        "ward",
+        "item",
+        "void_state"
+      ]
+    },
+    "phase": {
+      "type": "integer"
+    },
+    "icon_id": {
+      "type": "string"
+    },
+    "hotbar_slot": {
+      "type": "integer"
+    },
+    "eml_bonus": {
+      "type": "number"
+    },
+    "min_stream_pct": {
+      "type": "number"
+    },
+    "boosts_attack_speed": {
+      "type": "boolean"
+    },
+    "boosts_move_speed": {
+      "type": "boolean"
+    },
+    "rps_neutral": {
+      "type": "boolean"
+    },
+    "combine_with_powers": {
+      "type": "object"
+    },
+    "tier": {
+      "type": "string"
+    },
+    "power": {
+      "type": "string"
+    },
+    "circle": {
+      "type": "integer"
+    },
+    "range_tiles": {
+      "type": "integer"
+    },
+    "spellbook": {
+      "type": "array"
+    }
+  }
+}

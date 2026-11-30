@@ -1,0 +1,25 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "npc_alphere_ouranos",
+  "display_name": "Alphere Ouranos",
+  "role": "npc",
+  "archetype": "npc",
+  "species": "elf",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "sprite_id": "characters/npc_director",
+  "combat": {
+    "preferred_power": null,
+    "power_tier": null,
+    "stance_id": null,
+    "ai": "noncombat",
+    "can_rps": false
+  },
+  "tags": [
+    "academy",
+    "noncombat"
+  ]
+}

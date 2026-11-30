@@ -1,0 +1,52 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "pc_starter",
+  "display_name": "Stargazer Acolyte",
+  "role": "pc",
+  "archetype": "martialist",
+  "species": "human",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "sprite_id": "characters/pc_hood",
+  "portrait_id": "portraits/pc_hood",
+  "stats": {
+    "str": 4,
+    "con": 6,
+    "dex": 4,
+    "int": 3,
+    "luk": 3
+  },
+  "mana": {
+    "level": 4,
+    "stream_pct": 17,
+    "path": "martialist",
+    "lower_core_open": false,
+    "circle": 0
+  },
+  "vitals": {
+    "hp": 96
+  },
+  "combat": {
+    "preferred_power": "strength",
+    "power_tier": "novice",
+    "stance_id": "stance_0",
+    "ai": "player",
+    "can_rps": true
+  },
+  "traits": [
+    {
+      "id": "trait_hephaistos",
+      "display_name": "Héphaïstos",
+      "effect": "con_forge_bonus",
+      "passive": true
+    }
+  ],
+  "tags": [
+    "mortal",
+    "starter",
+    "academy"
+  ]
+}

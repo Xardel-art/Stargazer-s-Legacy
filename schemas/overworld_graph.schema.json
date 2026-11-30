@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "overworld_graph.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "start_year",
+    "start_node",
+    "nodes",
+    "edges",
+    "clock"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "calendar": {
+      "type": "string"
+    },
+    "start_year": {
+      "type": "integer"
+    },
+    "start_node": {
+      "type": "string"
+    },
+    "nodes": {
+      "type": "array"
+    },
+    "edges": {
+      "type": "array"
+    },
+    "clock": {
+      "type": "object"
+    }
+  }
+}

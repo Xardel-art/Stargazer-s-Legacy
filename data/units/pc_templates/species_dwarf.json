@@ -1,0 +1,26 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "species_dwarf",
+  "display_name": "Dwarf",
+  "role": "template",
+  "archetype": "template",
+  "species": "dwarf",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "stats": {
+    "str": 6,
+    "con": 6,
+    "dex": 3,
+    "int": 3,
+    "luk": 2
+  },
+  "biases": {
+    "note": "starting affinity only"
+  },
+  "tags": [
+    "species"
+  ]
+}

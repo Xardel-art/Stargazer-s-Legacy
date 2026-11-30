@@ -1,0 +1,32 @@
+extends SceneTree
+
+## Headless Milestone 1 suite.
+##   godot --headless --path . --import
+##   godot --headless --path . -s res://tests/run_tests.gd
+
+
+func _initialize() -> void:
+	var balance := _load_json("res://data/balance.json")
+	var failures: Array = []
+	_run("formulas", preload("res://tests/test_formulas.gd"), balance, failures)
+	_run("resistance", preload("res://tests/test_resistance.gd"), balance, failures)
+	_run("strain_void_walls", preload("res://tests/test_strain_void_walls.gd"), balance, failures)
+	_run("presentation", preload("res://tests/test_presentation.gd"), balance, failures)
+	if failures.is_empty():
+		print("M1 tests passed")
+		quit(0)
+	else:
+		print("M1 tests failed: %d" % failures.size())
+		for item in failures:
+			print(" - ", item)
+		quit(1)
+
+
+func _run(name: String, script: GDScript, balance: Dictionary, failures: Array) -> void:
+	var found: Array = script.run(balance)
+	for item in found:
+		failures.append("%s: %s" % [name, item])
+
+
+func _load_json(path: String) -> Dictionary:
+	return JSON.parse_string(FileAccess.get_file_as_string(path))

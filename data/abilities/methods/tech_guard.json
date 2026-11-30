@@ -1,0 +1,12 @@
+{
+  "$schema": "schemas/ability.schema.json",
+  "id": "tech_guard",
+  "display_name": "Guard",
+  "kind": "technique",
+  "phase": 1,
+  "icon_id": "ui/icons/shield",
+  "hotbar_slot": 4,
+  "boosts_attack_speed": false,
+  "boosts_move_speed": false,
+  "rps_neutral": false
+}

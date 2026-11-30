@@ -1,0 +1,41 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "mob_ley_rune_construct",
+  "display_name": "Rune Construct",
+  "role": "mob",
+  "archetype": "beast",
+  "species": "construct",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "sprite_id": "mobs/rune_construct",
+  "stats": {
+    "str": 8,
+    "con": 8,
+    "dex": 4,
+    "int": 4,
+    "luk": 2
+  },
+  "mana": {
+    "level": 8,
+    "stream_pct": 0,
+    "path": "beast",
+    "lower_core_open": false,
+    "circle": 0,
+    "crystal_core_ml": 8
+  },
+  "combat": {
+    "preferred_power": null,
+    "power_tier": null,
+    "stance_id": null,
+    "ai": "beast",
+    "can_rps": false
+  },
+  "tags": [
+    "beast",
+    "construct",
+    "ley_ruins"
+  ]
+}

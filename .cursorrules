@@ -2,11 +2,11 @@
 
 You are building a 2:1 isometric pixel RPG set on Tiamara, year 1017 SC (Academy Year 1).
 Follow these rules exactly. If a request conflicts with them, obey this file and flag the conflict.
-The Project Bible is docs/tiamara_cursor_project_bible.md. Data lives in /data and must match /schemas.
+The Project Bible is docs/PROJECT_BIBLE.md. Data lives in /data and must match /schemas.
 
 ## Runtime
 - The data contract (data/, schemas/) is engine-agnostic. Do not bury tunables in gameplay code.
-- Phase 1 uses exactly one runtime. Prefer Godot 4.4+ / GDScript if no engine is set; TypeScript + a 2D web runtime is acceptable if the owner mandated a browser build. Do not introduce a second engine or a Unity/Unreal/RPG Maker stack.
+- Phase 1 runtime is locked to Godot 4.4+ / GDScript. The data contract (data/, schemas/) stays engine-agnostic, but this repo ships one runtime only. Do not introduce a second engine or a TypeScript, Unity, Unreal, or RPG Maker stack.
 
 ## Visual lock (Fire 70/30 v3.6)
 - Native viewport is exactly 384×216. Present with integer nearest-neighbour scale only (2×, 3×, 4×, 5×, 6×). Never use 1280×720 as a runtime resolution (that mockup is 10/3 scale, reference only; letterbox 3× instead).

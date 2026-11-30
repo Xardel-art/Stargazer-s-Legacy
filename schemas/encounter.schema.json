@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "encounter.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "display_name",
+    "phase",
+    "zone_id"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "phase": {
+      "type": "integer"
+    },
+    "zone_id": {
+      "type": "string"
+    },
+    "teach": {
+      "type": "array"
+    },
+    "grid": {
+      "type": "object"
+    },
+    "units": {
+      "type": "array"
+    },
+    "victory": {
+      "type": "string"
+    },
+    "retreat": {
+      "type": "boolean"
+    },
+    "rewards": {
+      "type": "object"
+    }
+  }
+}

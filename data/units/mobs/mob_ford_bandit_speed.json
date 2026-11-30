@@ -1,0 +1,40 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "mob_ford_bandit_speed",
+  "display_name": "Bridge Runner",
+  "role": "mob",
+  "archetype": "martialist",
+  "species": "human",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "sprite_id": "mobs/martialist_cloak_red",
+  "stats": {
+    "str": 5,
+    "con": 5,
+    "dex": 9,
+    "int": 3,
+    "luk": 4
+  },
+  "mana": {
+    "level": 4,
+    "stream_pct": 9,
+    "path": "martialist",
+    "lower_core_open": false,
+    "circle": 0
+  },
+  "combat": {
+    "preferred_power": "speed",
+    "power_tier": "novice",
+    "stance_id": null,
+    "ai": "martialist",
+    "can_rps": true
+  },
+  "tags": [
+    "mortal",
+    "bandit",
+    "whispering_ford"
+  ]
+}

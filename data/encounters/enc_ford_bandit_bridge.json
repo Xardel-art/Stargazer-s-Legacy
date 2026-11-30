@@ -1,0 +1,47 @@
+{
+  "$schema": "schemas/encounter.schema.json",
+  "id": "enc_ford_bandit_bridge",
+  "display_name": "Bandit Bridge",
+  "phase": 1,
+  "zone_id": "whispering_ford",
+  "teach": [
+    "rps",
+    "telegraph",
+    "offensive_defence"
+  ],
+  "grid": {
+    "engagement": {
+      "x": 8,
+      "y": 8,
+      "w": 6,
+      "h": 5
+    }
+  },
+  "units": [
+    {
+      "unit_id": "mob_ford_bandit_strength",
+      "x": 12,
+      "y": 9,
+      "facing": "sw"
+    },
+    {
+      "unit_id": "mob_ford_bandit_defence",
+      "x": 13,
+      "y": 11,
+      "facing": "sw"
+    },
+    {
+      "unit_id": "mob_ford_bandit_speed",
+      "x": 14,
+      "y": 8,
+      "facing": "sw"
+    }
+  ],
+  "victory": "wipe_or_rout",
+  "retreat": true,
+  "rewards": {
+    "xp": 40,
+    "gold": 24,
+    "loot_table_id": "loot_ford_martialist"
+  }
+}

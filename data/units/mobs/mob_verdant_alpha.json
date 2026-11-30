@@ -1,0 +1,41 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "mob_verdant_alpha",
+  "display_name": "Verdant Alpha",
+  "role": "mob",
+  "archetype": "beast",
+  "species": "beast",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "sprite_id": "mobs/verdant_alpha",
+  "stats": {
+    "str": 10,
+    "con": 8,
+    "dex": 7,
+    "int": 3,
+    "luk": 4
+  },
+  "mana": {
+    "level": 9,
+    "stream_pct": 0,
+    "path": "beast",
+    "lower_core_open": false,
+    "circle": 0,
+    "crystal_core_ml": 9
+  },
+  "combat": {
+    "preferred_power": null,
+    "power_tier": null,
+    "stance_id": null,
+    "ai": "beast",
+    "can_rps": false
+  },
+  "tags": [
+    "beast",
+    "alpha",
+    "verdant"
+  ]
+}

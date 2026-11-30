@@ -1,0 +1,11 @@
+{
+  "$schema": "schemas/combat_state.schema.json",
+  "hp": 96,
+  "strain": 24,
+  "strain_state": "safe",
+  "aura_state": "none",
+  "resources": [
+    "hp",
+    "strain"
+  ]
+}

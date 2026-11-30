@@ -1,0 +1,84 @@
+{
+  "$schema": "schemas/art_manifest.schema.json",
+  "id": "art_manifest_v1",
+  "virtual_canvas": {
+    "w": 384,
+    "h": 216
+  },
+  "tile": {
+    "w": 32,
+    "h": 16,
+    "projection": "iso_2_1"
+  },
+  "sprite_cell": {
+    "w": 32,
+    "h": 32
+  },
+  "scale_policy": "integer_nearest",
+  "allowed_integer_scales": [
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "outline": "#1D1715",
+  "locked_references": [
+    {
+      "id": "village_v3",
+      "path": "docs/art/medieval_steampunk_70_30_village_v3.jpg",
+      "w": 1536,
+      "h": 864,
+      "scale": 4,
+      "role": "exploration_authority"
+    },
+    {
+      "id": "night_v3",
+      "path": "docs/art/medieval_steampunk_70_30_night_v3.jpg",
+      "w": 1280,
+      "h": 720,
+      "role": "presentation_export_only"
+    }
+  ],
+  "sprites": [
+    {
+      "id": "characters/pc_hood",
+      "path": "assets/art/characters/pc_hood.png",
+      "cell": [
+        32,
+        32
+      ],
+      "height_px": 24,
+      "footprint": {
+        "w": 1,
+        "h": 1
+      },
+      "anchor": "bottom_center",
+      "outline": "#1D1715"
+    }
+  ],
+  "palette": {
+    "outline": "#1D1715",
+    "brass": "#C6A15A",
+    "brass_dark": "#7A5A28",
+    "brass_hi": "#F0D48A",
+    "slate": "#14161C",
+    "slate_mid": "#2A2E38",
+    "hp": "#D04545",
+    "hp_dark": "#5A2024",
+    "strain": "#C4843A",
+    "strain_overload": "#E0A030",
+    "strain_rot": "#7A30A0",
+    "stream": "#6EC8D8",
+    "stream_locked": "#2A3038",
+    "gold": "#E6C15A",
+    "cyan": "#3EC8E0",
+    "cyan_dark": "#146E82",
+    "hood": "#243868",
+    "hood_light": "#4E70BA",
+    "skin": "#E0C0A0",
+    "power_strength": "#D04545",
+    "power_defence": "#E0B050",
+    "power_speed": "#40A868"
+  }
+}

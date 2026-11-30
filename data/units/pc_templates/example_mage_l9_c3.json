@@ -1,0 +1,41 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "example_mage_l9_c3",
+  "display_name": "Ley Scholar",
+  "role": "template",
+  "archetype": "mage",
+  "species": "elf",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "stats": {
+    "str": 2,
+    "con": 3,
+    "dex": 4,
+    "int": 8,
+    "luk": 3
+  },
+  "mana": {
+    "level": 9,
+    "stream_pct": 100,
+    "path": "mage",
+    "lower_core_open": false,
+    "circle": 3
+  },
+  "combat": {
+    "preferred_power": null,
+    "power_tier": null,
+    "stance_id": null,
+    "ai": "none",
+    "can_rps": false,
+    "spellbook": [
+      "spell_c1_bolt"
+    ]
+  },
+  "tags": [
+    "example",
+    "mage"
+  ]
+}

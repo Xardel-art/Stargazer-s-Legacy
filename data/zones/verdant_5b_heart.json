@@ -1,0 +1,22 @@
+{
+  "$schema": "schemas/zone.schema.json",
+  "id": "verdant_5b_heart",
+  "display_name": "Verdant Heart",
+  "phase": 1,
+  "kind": "cluster_ring",
+  "year_sc": 1017,
+  "size": {
+    "w": 28,
+    "h": 28
+  },
+  "tile_size": {
+    "w": 32,
+    "h": 16
+  },
+  "tileset_id": "tilesets/valley",
+  "density": "D2",
+  "day_night": true,
+  "stealth_enabled": true,
+  "cluster_id": "cluster_verdant",
+  "ring": "heart"
+}

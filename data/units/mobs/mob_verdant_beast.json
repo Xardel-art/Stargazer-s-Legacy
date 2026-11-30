@@ -1,0 +1,40 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "mob_verdant_beast",
+  "display_name": "Verdant Stalker",
+  "role": "mob",
+  "archetype": "beast",
+  "species": "beast",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "sprite_id": "mobs/verdant_beast",
+  "stats": {
+    "str": 7,
+    "con": 6,
+    "dex": 6,
+    "int": 2,
+    "luk": 3
+  },
+  "mana": {
+    "level": 6,
+    "stream_pct": 0,
+    "path": "beast",
+    "lower_core_open": false,
+    "circle": 0,
+    "crystal_core_ml": 6
+  },
+  "combat": {
+    "preferred_power": null,
+    "power_tier": null,
+    "stance_id": null,
+    "ai": "beast",
+    "can_rps": false
+  },
+  "tags": [
+    "beast",
+    "verdant"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "$schema": "schemas/faction.schema.json",
+  "id": "faction_lemegeton",
+  "display_name": "Lemegeton",
+  "phase": 1,
+  "implemented": false,
+  "note": "Display only. No Family-seat region in Phase 1."
+}
