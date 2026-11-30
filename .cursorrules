@@ -1,0 +1,79 @@
+# Tiamara / Stargazer's Legacy — Cursor Rules (Phase 1)
+
+You are building a 2:1 isometric pixel RPG set on Tiamara, year 1017 SC (Academy Year 1).
+Follow these rules exactly. If a request conflicts with them, obey this file and flag the conflict.
+The Project Bible is docs/tiamara_cursor_project_bible.md. Data lives in /data and must match /schemas.
+
+## Runtime
+- The data contract (data/, schemas/) is engine-agnostic. Do not bury tunables in gameplay code.
+- Phase 1 uses exactly one runtime. Prefer Godot 4.4+ / GDScript if no engine is set; TypeScript + a 2D web runtime is acceptable if the owner mandated a browser build. Do not introduce a second engine or a Unity/Unreal/RPG Maker stack.
+
+## Visual lock (Fire 70/30 v3.6)
+- Native viewport is exactly 384×216. Present with integer nearest-neighbour scale only (2×, 3×, 4×, 5×, 6×). Never use 1280×720 as a runtime resolution (that mockup is 10/3 scale, reference only; letterbox 3× instead).
+- Tiles are 32×16 px, 2:1 isometric pixel art. Not 2.5D, not top-down, not square tiles.
+- Sprite cells are 32×32, body height ~24 px, 1 px outline #1D1715, 2-tone flat, zero micro-detail. Footprint is 1 tile. Taller draw boxes (32×48) are allowed; collision stays 1 tile.
+- Aesthetic is 70% medieval / 30% steampunk dressing: timber, stone, banners, brass boilers, copper pipes, mana-lamps. Boilers and steam vents are visual only.
+- Never introduce firearms, electricity, automobiles, or a playable Steam resource.
+
+## Resources & HUD — no MP, no Steam
+- There is NO MP pool and NO Steam gauge. Mana is output, not a spendable bar.
+- HUD labels, top-left, in this order: HP, STRAIN (0–100, fills up as danger), STREAM (0–100%, Aura state subtitle), Gold.
+- STRAIN: 0–69 normal, 70–99 Circuit Overload (HP chip, −10% Stream), 100 Mana Rot (DoT, halved Stream, healing rules as in the Bible). Icon is a cracked circuit, not a steam cloud.
+- STREAM aura states: 1–49% No Aura, 50–59% Gas, 60–69% Liquid, 70–79% Aura Sword (Phase 1 cap is 79%). Mages show Circle rank in this slot.
+- Show Active Power (Strength / Defence / Speed) as a stance icon/tint on the unit tile and as a gem on the portrait. Hotbar, left to right: Attack / Method, Three Powers cycle, Weapon Art Stance toggle, Guard / Ward, Item. Do not dedicate three hotbar slots to Strength, Defence, Speed separately.
+- Cluster Density/Resistance is a contextual chip (D# vs R# plus Safe/Pressured/Harsh/Lethal), visible only inside Mana Clusters (hidden in D0 hubs/roads). The top-right cyan vial is a quick-item, not the Cluster chip.
+- Day/night clock stays (DAWN/DAY/DUSK/NIGHT). Phase 1 ships one controllable protagonist; companion portrait frames 2–3 stay greyed.
+- Forbidden HUD/UI strings: "MP", "Mana Points", "Steam". HUD must render only through the HUD ViewModel. Add a test that fails on forbidden labels.
+
+## Combat (Earth Team)
+- Use Effective Mana Level and Relative Delta, never raw 2^(ManaLevel/3).
+  BaseATK = 10 + 2.5*STR; BaseDEF = 6 + 2.0*CON; MaxHP = 50 + 10*CON + 8*ManaLevel;
+  BaseSPD = 100 + 2.0*DEX; BaseSpellATK = 10 + 2.5*INT.
+  RawDmg = BaseATK * (50 / (50 + BaseDEF)); Δ_eff = Atk_EML − Def_EML + RPS_Shift;
+  DeltaMult = clamp(2^(Δ_eff / K), 0.25, 4.0) with K = 6; FinalDmg = max(1, round(RawDmg * DeltaMult * CritMult * AttrMult)).
+  ATB_FillRate = BaseSPD * clamp(1 + 0.08 * Speed_EL_diff, 0.65, 1.75), buff cap 2.0×.
+- RPS: Strength > Defence > Speed > Strength. RPS_Shift = +6 / −6 / 0, applied once per exchange.
+  RPS is 0 vs Magical Beasts and vs Weapon Arts (default).
+  Riders: STR>DEF Guard Break; DEF>SPD Virtual Weight Counter; SPD>STR Interrupt / Sidestep.
+- Three Powers Phase 1 only: Novice +3 (Lv 1–9), Adept +6 (Lv 10–15), Advanced +9 (Lv 16–19). No Expert, no Chaining, no Stacking.
+- Weapon Arts 0th–3rd, toggleable, mutually exclusive with Powers unless Overdriving (spikes Strain). Weapon Arts NEVER change movement speed.
+- Combat movement: base 3 tiles/turn; Speed Power adds +1/+2/+3 (Novice/Adept/Advanced). Melee range 1 tile. Aura Sword projection default 3 (band 2–4).
+- Mage path: Circles 1–3, disables Three Powers and Aura, uncaps Stream. Spell_EML = ManaLevel + (SpellCircle * 3). Display Mage_Level = ManaLevel + Circle (do not mix the two). Unwarded Def_EML = 0.
+- Void State: auto at <15% HP (or lethal survive-at-1 on LUK/Will/CON check). 3 turns, +6 EML, regen, stagger/Strain/pain immunity, AI berserk. Then Shattered Circuits until hub rest. Visual: black sclera, glowing purple pupil. No manual Master trigger in Phase 1.
+- Spelling in code and UI: Defence (not Defense) for the Power.
+
+## Zones, arenas, Mana Clusters (Air Team)
+- Exploration maps: 24×24 to 36×36 tiles (major hubs may be up to 40×40). ATB arenas: 16×16 to 24×24. Camera soft-follows the active unit in combat; do not shrink tiles or use non-integer zoom. Training Yard may use a 12×12 full-visible tutorial grid.
+- Phase 1 playable path (Central River Valley, 5 overworld nodes, 6 isometric maps):
+  Stargazer Academy (two 32×32 hubs) → Riverside Hamlet / Crossroads Outpost 24×24 →
+  Whispering Ford / Bandit Bridge 20×20 (in-place fight) → Old Watchtower / Sunken Ley-Ruins 28×28 →
+  Verdant Mana Cluster 5A 24×24 D1 + 5B 28×28 D2 (Air §7.5; do NOT use the superseded single 32×32 Verdant from Air §5).
+- Cluster constants live only in data/balance.json (Water defaults, earth_cosign pending). Do not invent a second table:
+  Density ranks: D0=0, D1=1, D2=2, D3=3, D4=4.
+  Resistance = floor(CON/4) + floor(ManaLevel/10) + AttributeMatch (0 or 1) + ActivePill (0, 1 or 2) + Adaptation (0 or 1).
+  delta = density_rank − Resistance.
+  delta ≤0 Safe: +0 Strain, −15/turn decay applies.
+  delta =1 Pressured: +8 Strain/turn (and per 4s exploration tick), decay disabled, amber tint.
+  delta =2 Harsh: +20, decay disabled, 1% MaxHP chip.
+  delta ≥3 Lethal: +35, decay disabled, chip + rapid Rot.
+  A CON 6 / Lv 4 starter with no pill/adapt is Safe in D1 (5A) and Pressured in D2 (5B).
+- Playable slice proves Lv 1–9 and the Lv 9 Hard Wall Breakthrough at the Verdant Monolith. A sealed D3 / Lv 14+ fissure in 5B is visible and locked. Systems may be implemented up to Lv 19 / Stream 79%. Place a Stream % breakthrough shrine in the Ley-Ruins so Aura/Gas is reachable in the valley.
+- Enemy archetypes in Phase 1 combat: Mortal Martialist, Mortal Mage, Magical Beast only.
+- Phase 1 stealth: 90° facing cone + short rear radius; night shortens range; lit tiles extend it. States Unaware → Suspicious ("?") → Alert. No Lightness.
+
+## Canon, spelling, lore boundaries
+- Canonical spelling: Lemegeton. Never write typo variants as names.
+- Also preserve: Héphaïstos, Alphere Ouranos, Dáinsleif, Odi'Wrax, Vyrn'Thalax, Tiamara (world), Tiamat (being).
+- Timeline source is limited to Sections 1–2 of the timeline/factions doc. Do not invent or import Section 3+ lore, later-era plot, or excluded PDF material. Present year is 1017 SC.
+- Lightness Technique is disabled. Do not add it, even as a Plum Blossom movement skill.
+- Do not implement Phase 2+ content in the vertical slice: Expert/Master/Stacking Powers, Mana Sword 80%+, Circles 4–10, Dragons, Church Divine Barrier combat, active Crest transformations, Demonic Cult decapitation combat (rumors only), player Golem crafting.
+
+## Data contracts
+- All numbers and copy live in /data JSON that matches /schemas.
+- Do not hard-code balance, map sizes, or display strings in gameplay files if a JSON field exists.
+- Year fields on Phase 1 content must be 1017.
+- There is no mp field and no steam resource field in any JSON schema or save.
+- If a required constant is missing, use /data/balance.json and leave a clearly named TODO for Earth co-sign — do not silently invent a second table.
+
+## Engineering manners
+- Prefer small, modular diffs. Do not rewrite the Bible or team specs unless asked.
