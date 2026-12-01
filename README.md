@@ -48,4 +48,4 @@ godot --headless --path . -s res://tests/run_tests.gd
 godot --path .
 ```
 
-The boot scene is the greybox yard. Walk with WASD or the arrow keys, or click a tile. `Q` or `2` cycles Strength / Defence / Speed and does not change walk speed. `1`–`5` are the hotbar. `Esc` pauses. The Cluster chip stays hidden because the yard is a `D0` hub.
+The boot scene is the greybox yard. Walk with WASD, the arrow keys, the gamepad d-pad, or click a tile. `Q` or `2` cycles Strength / Defence / Speed and does not change walk speed. `1`–`5` are the hotbar; each slot shows its key and a short label, and the cursor (or the key you just pressed) opens a tooltip. `Esc` or Start opens the pause menu (Resume, Settings, Exit). `Esc` or B goes back one level, and from the pause root it resumes. Settings writes `user://settings.cfg`: Audio buses, integer scale `2×`–`6×` plus fullscreen and vsync, walk pace / tooltip toggle / HUD scale, and rebindable keys. The Cluster chip stays hidden because the yard is a `D0` hub.

@@ -21,6 +21,7 @@ DataIndex="*res://src/autoload/data_index.gd"
 TimeSystem="*res://src/autoload/time_system.gd"
 SaveSystem="*res://src/autoload/save_system.gd"
 Audio="*res://src/autoload/audio.gd"
+GameSettings="*res://src/autoload/settings.gd"
 Game="*res://src/autoload/game.gd"
 
 [display]
