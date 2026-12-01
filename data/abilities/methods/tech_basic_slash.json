@@ -1,0 +1,12 @@
+{
+  "$schema": "schemas/ability.schema.json",
+  "id": "tech_basic_slash",
+  "display_name": "Basic Slash",
+  "kind": "technique",
+  "phase": 1,
+  "icon_id": "ui/icons/sword",
+  "hotbar_slot": 1,
+  "boosts_attack_speed": false,
+  "boosts_move_speed": false,
+  "rps_neutral": false
+}

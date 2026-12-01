@@ -1,0 +1,26 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "species_elf",
+  "display_name": "Elf",
+  "role": "template",
+  "archetype": "template",
+  "species": "elf",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "stats": {
+    "str": 3,
+    "con": 3,
+    "dex": 6,
+    "int": 6,
+    "luk": 2
+  },
+  "biases": {
+    "note": "starting affinity only"
+  },
+  "tags": [
+    "species"
+  ]
+}

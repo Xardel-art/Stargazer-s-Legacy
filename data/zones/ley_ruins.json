@@ -1,0 +1,24 @@
+{
+  "$schema": "schemas/zone.schema.json",
+  "id": "ley_ruins",
+  "display_name": "Sunken Ley-Ruins",
+  "phase": 1,
+  "kind": "exploration",
+  "year_sc": 1017,
+  "size": {
+    "w": 28,
+    "h": 28
+  },
+  "tile_size": {
+    "w": 32,
+    "h": 16
+  },
+  "tileset_id": "tilesets/valley",
+  "density": "D0",
+  "day_night": true,
+  "stealth_enabled": true,
+  "hooks": [
+    "stream_shrine",
+    "first_manual"
+  ]
+}

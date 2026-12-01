@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "art_manifest.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "virtual_canvas",
+    "tile",
+    "scale_policy",
+    "allowed_integer_scales"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "virtual_canvas": {
+      "type": "object"
+    },
+    "tile": {
+      "type": "object"
+    },
+    "sprite_cell": {
+      "type": "object"
+    },
+    "scale_policy": {
+      "type": "string"
+    },
+    "allowed_integer_scales": {
+      "type": "array"
+    },
+    "outline": {
+      "type": "string"
+    },
+    "locked_references": {
+      "type": "array"
+    },
+    "sprites": {
+      "type": "array"
+    },
+    "palette": {
+      "type": "object"
+    }
+  }
+}

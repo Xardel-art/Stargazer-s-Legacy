@@ -1,0 +1,63 @@
+{
+  "$schema": "schemas/cluster.schema.json",
+  "id": "cluster_verdant",
+  "display_name": "Verdant Mana Cluster",
+  "phase": 1,
+  "implemented": true,
+  "region": "central_river_valley",
+  "tier": 0,
+  "biome": "lush_forest",
+  "attribute": "wood",
+  "monolith": {
+    "state": "active",
+    "display_name": "Verdant Monolith",
+    "allows_cultivation": true,
+    "breakthrough": {
+      "kind": "mana_level",
+      "wall": 9,
+      "requires_alpha_cleared": true
+    }
+  },
+  "rings": [
+    {
+      "id": "outer",
+      "zone_id": "verdant_5a_outer",
+      "density": "D1",
+      "size": {
+        "w": 24,
+        "h": 24
+      },
+      "role": "perimeter"
+    },
+    {
+      "id": "heart",
+      "zone_id": "verdant_5b_heart",
+      "density": "D2",
+      "size": {
+        "w": 28,
+        "h": 28
+      },
+      "role": "inner_and_heart"
+    }
+  ],
+  "alpha": {
+    "unit_id": "mob_verdant_alpha",
+    "level": 9,
+    "zone_id": "verdant_5b_heart"
+  },
+  "anomalies": [
+    {
+      "id": "sealed_d3_fissure",
+      "zone_id": "verdant_5b_heart",
+      "density": "D3",
+      "enterable": false,
+      "min_mana_level": 14,
+      "tease": "come_back_later"
+    }
+  ],
+  "adaptation_biome_key": "verdant",
+  "extract_gate": {
+    "zone_id": "verdant_5a_outer",
+    "to": "overworld:node_verdant"
+  }
+}

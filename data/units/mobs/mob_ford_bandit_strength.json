@@ -1,0 +1,42 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "mob_ford_bandit_strength",
+  "display_name": "Bridge Bandit",
+  "role": "mob",
+  "archetype": "martialist",
+  "species": "human",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "sprite_id": "mobs/martialist_cloak_red",
+  "portrait_id": "portraits/hood_red",
+  "stats": {
+    "str": 8,
+    "con": 6,
+    "dex": 7,
+    "int": 3,
+    "luk": 4
+  },
+  "mana": {
+    "level": 4,
+    "stream_pct": 9,
+    "path": "martialist",
+    "lower_core_open": false,
+    "circle": 0
+  },
+  "combat": {
+    "preferred_power": "strength",
+    "power_tier": "novice",
+    "stance_id": null,
+    "ai": "martialist",
+    "can_rps": true
+  },
+  "loot_table_id": "loot_ford_martialist",
+  "tags": [
+    "mortal",
+    "bandit",
+    "whispering_ford"
+  ]
+}

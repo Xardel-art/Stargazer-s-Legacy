@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "save_state.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "version",
+    "calendar",
+    "gold",
+    "party",
+    "location"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "version": {
+      "type": "integer"
+    },
+    "slot": {
+      "type": "string"
+    },
+    "calendar": {
+      "type": "object"
+    },
+    "gold": {
+      "type": "integer"
+    },
+    "party": {
+      "type": "array"
+    },
+    "location": {
+      "type": "object"
+    },
+    "flags": {
+      "type": "object"
+    },
+    "adaptation": {
+      "type": "object"
+    },
+    "inventory": {
+      "type": "array"
+    },
+    "hotbar": {
+      "type": "array"
+    },
+    "strain": {
+      "type": "integer"
+    },
+    "stream_pct": {
+      "type": "integer"
+    },
+    "active_power": {
+      "enum": [
+        "strength",
+        "defence",
+        "speed"
+      ]
+    },
+    "weapon_art_stance": {
+      "type": "integer"
+    },
+    "rot_stacks": {
+      "type": "integer"
+    },
+    "shattered_circuits": {
+      "type": "boolean"
+    }
+  }
+}

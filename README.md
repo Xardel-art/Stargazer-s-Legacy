@@ -36,3 +36,16 @@ Dependency order is M1 → M4. A later milestone does not start its integration 
 4. **M4 — Integration, Balance & Playable Build Lock.** Full valley loop, Lv 9 Breakthrough, save/load, pause, win/lose/extract, contract tests, balance pass against `K=6` / `RPS_SHIFT=6` / the §2.5 Strain table, and a one-command playable export.
 
 **M4 exit:** a new character is created, walks the Academy and Crossroads in the 70/30 v3.6 language, travels the 5-node valley, fights all three Earth archetypes, uses Three Powers plus Strain and the Density/Resistance chip, breaks the Lv 9 Hard Wall at the Verdant Monolith, saves, loads, and quits. Earth's v0.1 envelope (through Lv 19 / Stream 79%) exists behind that content.
+
+## Milestone 1 — run it
+
+Runtime is **Godot 4.4+ / GDScript**. The window letterboxes a `384×216` framebuffer at an integer nearest-neighbour scale from `2×` to `6×` (a `1280×720` window uses `3×`).
+
+```bash
+python3 tools/validate_data.py
+godot --headless --path . --import
+godot --headless --path . -s res://tests/run_tests.gd
+godot --path .
+```
+
+The boot scene is the greybox yard. Walk with WASD or the arrow keys, or click a tile. `Q` or `2` cycles Strength / Defence / Speed and does not change walk speed. `1`–`5` are the hotbar. `Esc` pauses. The Cluster chip stays hidden because the yard is a `D0` hub.

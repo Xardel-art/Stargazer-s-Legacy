@@ -1,0 +1,8 @@
+{
+  "$schema": "schemas/trait.schema.json",
+  "id": "trait_gungnir",
+  "display_name": "Gungnir",
+  "phase": 1,
+  "passive": true,
+  "effect": "intent_peek"
+}

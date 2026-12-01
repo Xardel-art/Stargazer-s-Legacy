@@ -1,0 +1,44 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "mob_ley_mage",
+  "display_name": "Rogue Mage",
+  "role": "mob",
+  "archetype": "mage",
+  "species": "human",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "sprite_id": "mobs/mage_hood",
+  "stats": {
+    "str": 2,
+    "con": 4,
+    "dex": 5,
+    "int": 8,
+    "luk": 4
+  },
+  "mana": {
+    "level": 6,
+    "stream_pct": 40,
+    "path": "mage",
+    "lower_core_open": false,
+    "circle": 2
+  },
+  "combat": {
+    "preferred_power": null,
+    "power_tier": null,
+    "stance_id": null,
+    "ai": "mage",
+    "can_rps": false,
+    "spellbook": [
+      "spell_c1_bolt",
+      "ward_c1"
+    ]
+  },
+  "tags": [
+    "mortal",
+    "mage",
+    "ley_ruins"
+  ]
+}

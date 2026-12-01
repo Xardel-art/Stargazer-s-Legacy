@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "item.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "display_name",
+    "phase"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "phase": {
+      "type": "integer"
+    },
+    "icon_id": {
+      "type": "string"
+    },
+    "slot": {
+      "type": "string"
+    },
+    "stack": {
+      "type": "integer"
+    },
+    "effects": {
+      "type": "array"
+    },
+    "tags": {
+      "type": "array"
+    }
+  }
+}

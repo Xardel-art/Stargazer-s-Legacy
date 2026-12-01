@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "hud_viewmodel.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "hp",
+    "strain",
+    "stream",
+    "gold",
+    "portrait",
+    "clock",
+    "cluster_chip",
+    "actions",
+    "forbidden_labels"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "hp": {
+      "type": "object"
+    },
+    "strain": {
+      "type": "object"
+    },
+    "stream": {
+      "type": "object"
+    },
+    "gold": {
+      "type": "integer"
+    },
+    "portrait": {
+      "type": "object"
+    },
+    "companion_slots": {
+      "type": "array"
+    },
+    "clock": {
+      "type": "object"
+    },
+    "quick_item": {
+      "type": "object"
+    },
+    "cluster_chip": {
+      "type": "object"
+    },
+    "active_power": {
+      "type": "string"
+    },
+    "weapon_art_stance": {
+      "type": "integer"
+    },
+    "path": {
+      "type": "string"
+    },
+    "actions": {
+      "type": "array"
+    },
+    "forbidden_labels": {
+      "type": "array"
+    }
+  }
+}

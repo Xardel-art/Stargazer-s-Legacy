@@ -1,0 +1,94 @@
+{
+  "$schema": "schemas/balance.schema.json",
+  "id": "balance_v1",
+  "phase": 1,
+  "derived": {
+    "base_atk":   { "add": 10, "str": 2.5 },
+    "base_def":   { "add": 6,  "con": 2.0 },
+    "max_hp":     { "add": 50, "con": 10, "mana_level": 8 },
+    "base_spd":   { "add": 100, "dex": 2.0 },
+    "base_spell": { "add": 10, "int": 2.5 }
+  },
+  "combat": {
+    "K": 6,
+    "rps_shift": 6,
+    "rps_order": ["strength", "defence", "speed"],
+    "rps_wins": { "strength": "defence", "defence": "speed", "speed": "strength" },
+    "delta_mult_clamp": [0.25, 4.0],
+    "atb_speed_coeff": 0.08,
+    "atb_fill_clamp": [0.65, 1.75],
+    "atb_hard_cap_vs_baseline": 2.0,
+    "ratio_defense_k": 50,
+    "mid_combo_power_swap_atb_delay": 0.10,
+    "base_move_tiles": 3,
+    "speed_power_extra_move_tiles": { "novice": 1, "adept": 2, "advanced": 3 },
+    "weapon_art_move_bonus": 0,
+    "melee_range_tiles": 1,
+    "aura_sword_range_tiles": 3,
+    "aura_sword_range_band": [2, 4],
+    "spell_ranges": { "c1_bolt": 4, "c2_range": 5, "c2_aoe_radius": 2, "c2_aoe_throw": 3, "c3_nuke": 6, "c3_ward": 1 },
+    "exploration_tiles_per_second": 3,
+    "spell_eml_per_circle": 3,
+    "power_tier_eml": { "novice": 3, "adept": 6, "advanced": 9 },
+    "aura_bands": [
+      { "state": "none", "max_inclusive": 49 },
+      { "state": "gas", "max_inclusive": 59 },
+      { "state": "liquid", "max_inclusive": 69 },
+      { "state": "aura_sword", "max_inclusive": 79 }
+    ]
+  },
+  "strain": {
+    "min": 0,
+    "max": 100,
+    "safe_decay_per_turn": -15,
+    "over_tier_per_turn": [20, 35],
+    "overload_min": 70,
+    "rot_at": 100,
+    "overload_stream_penalty": 0.10,
+    "rot_stream_multiplier": 0.5
+  },
+  "cluster": {
+    "earth_cosign": "pending",
+    "density_rank": { "D0": 0, "D1": 1, "D2": 2, "D3": 3, "D4": 4 },
+    "resistance": {
+      "con_div": 4,
+      "mana_level_div": 10,
+      "attribute_match": 1,
+      "pill_bonus_default": 1,
+      "pill_max": 2,
+      "adaptation_max": 1
+    },
+    "strain_per_turn_by_delta": { "0": 0, "1": 8, "2": 20, "3": 35 },
+    "decay_while_pressured_or_worse": false,
+    "harsh_chip_max_hp_frac": 0.01,
+    "exploration_tick_seconds": 4,
+    "cultivation_mult": [1.5, 3.0]
+  },
+  "void_state": {
+    "hp_trigger": 0.15,
+    "turns": 3,
+    "eml_bonus": 6,
+    "phase1_manual": false
+  },
+  "walls": { "mana_levels": [9, 19, 29], "stream_mod_9": true },
+  "creation": { "stat_min": 1, "stat_max_at_create": 10, "free_points": 15 },
+  "phase1_caps": {
+    "mana_level_max_implemented": 19,
+    "mana_level_playable_slice": 9,
+    "stream_pct": 79,
+    "powers": ["novice", "adept", "advanced"],
+    "stances": ["stance_0", "stance_1", "stance_2", "stance_3"],
+    "circles": [1, 2, 3]
+  },
+  "camera": {
+    "virtual_width": 384,
+    "virtual_height": 216,
+    "tile_width": 32,
+    "tile_height": 16,
+    "sprite_cell": 32,
+    "body_height_px": 24,
+    "outline": "#1D1715",
+    "allowed_integer_scales": [2, 3, 4, 5, 6],
+    "projection": "iso_2_1"
+  }
+}

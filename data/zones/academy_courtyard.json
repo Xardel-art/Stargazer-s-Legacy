@@ -1,0 +1,28 @@
+{
+  "$schema": "schemas/zone.schema.json",
+  "id": "academy_courtyard",
+  "display_name": "Stargazer Academy Courtyard",
+  "phase": 1,
+  "kind": "hub",
+  "year_sc": 1017,
+  "size": {
+    "w": 32,
+    "h": 32
+  },
+  "tile_size": {
+    "w": 32,
+    "h": 16
+  },
+  "tileset_id": "tilesets/valley",
+  "density": "D0",
+  "day_night": true,
+  "stealth_enabled": false,
+  "exits": [
+    {
+      "id": "to_yard",
+      "x": 16,
+      "y": 30,
+      "to": "zone:academy_yard"
+    }
+  ]
+}

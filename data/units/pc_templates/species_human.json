@@ -1,0 +1,26 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "species_human",
+  "display_name": "Human",
+  "role": "template",
+  "archetype": "template",
+  "species": "human",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "stats": {
+    "str": 4,
+    "con": 4,
+    "dex": 4,
+    "int": 4,
+    "luk": 4
+  },
+  "biases": {
+    "note": "starting affinity only"
+  },
+  "tags": [
+    "species"
+  ]
+}

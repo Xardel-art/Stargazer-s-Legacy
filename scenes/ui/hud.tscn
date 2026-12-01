@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/ui/hud.gd" id="1_hud"]
+
+[node name="Hud" type="Control"]
+script = ExtResource("1_hud")
+offset_right = 384.0
+offset_bottom = 216.0

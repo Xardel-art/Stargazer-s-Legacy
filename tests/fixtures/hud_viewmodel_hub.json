@@ -1,0 +1,58 @@
+{
+  "$schema": "schemas/hud_viewmodel.schema.json",
+  "hp": {
+    "current": 96,
+    "max": 142,
+    "label": "HP"
+  },
+  "strain": {
+    "value": 24,
+    "state": "safe",
+    "label": "STRAIN"
+  },
+  "stream": {
+    "pct": 17,
+    "aura_state": "none",
+    "label": "STREAM"
+  },
+  "gold": 48,
+  "portrait": {
+    "id": "pc",
+    "void_state": false,
+    "mana_rot": false
+  },
+  "companion_slots": [
+    null,
+    null
+  ],
+  "clock": {
+    "period": "DAY",
+    "display": "10:00"
+  },
+  "quick_item": {
+    "id": "item_crossroads_tonic",
+    "qty": 1
+  },
+  "cluster_chip": {
+    "visible": false,
+    "density": "D0",
+    "density_rank": 0,
+    "resistance": 1,
+    "gap_state": "safe"
+  },
+  "active_power": "strength",
+  "weapon_art_stance": 0,
+  "path": "martialist",
+  "actions": [
+    "attack",
+    "power_cycle",
+    "stance_toggle",
+    "guard_or_ward",
+    "item"
+  ],
+  "forbidden_labels": [
+    "MP",
+    "Mana Points",
+    "Steam"
+  ]
+}

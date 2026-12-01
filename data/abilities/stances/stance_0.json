@@ -1,0 +1,19 @@
+{
+  "$schema": "schemas/ability.schema.json",
+  "id": "stance_0",
+  "display_name": "Zeroth Stance",
+  "kind": "weapon_art_stance",
+  "phase": 1,
+  "icon_id": "ui/icons/cog",
+  "hotbar_slot": 3,
+  "eml_bonus": 0,
+  "min_stream_pct": 0,
+  "boosts_attack_speed": false,
+  "boosts_move_speed": false,
+  "rps_neutral": true,
+  "combine_with_powers": {
+    "allowed_by_default": false,
+    "strain_spike": 30,
+    "hard_cap_eml_bonus": 66
+  }
+}

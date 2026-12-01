@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "unit.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "display_name",
+    "role",
+    "phase"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "role": {
+      "enum": [
+        "pc",
+        "mob",
+        "npc",
+        "template"
+      ]
+    },
+    "archetype": {
+      "enum": [
+        "martialist",
+        "mage",
+        "beast",
+        "npc",
+        "template"
+      ]
+    },
+    "species": {
+      "type": "string"
+    },
+    "phase": {
+      "type": "integer"
+    },
+    "implemented": {
+      "type": "boolean"
+    },
+    "sprite_id": {
+      "type": "string"
+    },
+    "portrait_id": {
+      "type": "string"
+    },
+    "footprint": {
+      "type": "object"
+    },
+    "stats": {
+      "type": "object"
+    },
+    "mana": {
+      "type": "object"
+    },
+    "vitals": {
+      "type": "object"
+    },
+    "combat": {
+      "type": "object"
+    },
+    "traits": {
+      "type": "array"
+    },
+    "tags": {
+      "type": "array"
+    },
+    "loot_table_id": {
+      "type": "string"
+    },
+    "biases": {
+      "type": "object"
+    }
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "$schema": "schemas/overworld_graph.schema.json",
+  "id": "east_continent_mvp",
+  "calendar": "stargazer",
+  "start_year": 1017,
+  "start_node": "node_academy",
+  "nodes": [
+    {
+      "id": "node_academy",
+      "display_name": "Stargazer Academy",
+      "zones": [
+        "academy_courtyard",
+        "academy_yard"
+      ],
+      "kind": "hub"
+    },
+    {
+      "id": "node_crossroads",
+      "display_name": "Riverside Hamlet",
+      "zones": [
+        "crossroads"
+      ],
+      "kind": "hub"
+    },
+    {
+      "id": "node_ford",
+      "display_name": "Whispering Ford",
+      "zones": [
+        "whispering_ford"
+      ],
+      "kind": "arena"
+    },
+    {
+      "id": "node_ruins",
+      "display_name": "Sunken Ley-Ruins",
+      "zones": [
+        "ley_ruins"
+      ],
+      "kind": "dungeon"
+    },
+    {
+      "id": "node_verdant",
+      "display_name": "Verdant Mana Cluster",
+      "zones": [
+        "verdant_5a_outer"
+      ],
+      "kind": "cluster",
+      "cluster_id": "cluster_verdant"
+    }
+  ],
+  "edges": [
+    {
+      "from": "node_academy",
+      "to": "node_crossroads",
+      "hours": 8,
+      "spline_id": "road_academy_crossroads",
+      "encounter_table": "road_tier0"
+    },
+    {
+      "from": "node_crossroads",
+      "to": "node_ford",
+      "hours": 6,
+      "spline_id": "road_crossroads_ford",
+      "encounter_table": "road_tier0"
+    },
+    {
+      "from": "node_crossroads",
+      "to": "node_ruins",
+      "hours": 6,
+      "spline_id": "road_crossroads_ruins",
+      "encounter_table": "road_tier0"
+    },
+    {
+      "from": "node_crossroads",
+      "to": "node_verdant",
+      "hours": 8,
+      "spline_id": "road_crossroads_verdant",
+      "encounter_table": "road_tier0"
+    }
+  ],
+  "clock": {
+    "real_seconds_per_game_minute": 1,
+    "periods": [
+      {
+        "id": "NIGHT",
+        "start_hour": 0,
+        "end_hour": 5,
+        "tint": "#B7C4DC"
+      },
+      {
+        "id": "DAWN",
+        "start_hour": 5,
+        "end_hour": 8,
+        "tint": "#F0D0B0"
+      },
+      {
+        "id": "DAY",
+        "start_hour": 8,
+        "end_hour": 17,
+        "tint": "#FFFFFF"
+      },
+      {
+        "id": "DUSK",
+        "start_hour": 17,
+        "end_hour": 20,
+        "tint": "#E8B088"
+      },
+      {
+        "id": "NIGHT",
+        "start_hour": 20,
+        "end_hour": 24,
+        "tint": "#B7C4DC"
+      }
+    ]
+  }
+}

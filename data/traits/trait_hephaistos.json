@@ -1,0 +1,8 @@
+{
+  "$schema": "schemas/trait.schema.json",
+  "id": "trait_hephaistos",
+  "display_name": "Héphaïstos",
+  "phase": 1,
+  "passive": true,
+  "effect": "con_forge_bonus"
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lore_strings.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "world",
+    "title",
+    "yearPresent",
+    "canonicalSpellings",
+    "forbiddenTerms"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "world": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "yearPresent": {
+      "type": "integer"
+    },
+    "calendar": {
+      "type": "string"
+    },
+    "timelinePolicy": {
+      "type": "string"
+    },
+    "disabledTechniques": {
+      "type": "array"
+    },
+    "canonicalSpellings": {
+      "type": "array"
+    },
+    "forbiddenTerms": {
+      "type": "array"
+    }
+  }
+}

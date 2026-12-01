@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "zone.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "display_name",
+    "phase",
+    "kind",
+    "year_sc",
+    "size",
+    "tile_size",
+    "density"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "phase": {
+      "type": "integer"
+    },
+    "kind": {
+      "enum": [
+        "hub",
+        "exploration",
+        "tactical_arena",
+        "cluster_ring",
+        "dungeon"
+      ]
+    },
+    "year_sc": {
+      "type": "integer"
+    },
+    "size": {
+      "type": "object"
+    },
+    "tile_size": {
+      "type": "object"
+    },
+    "tileset_id": {
+      "type": "string"
+    },
+    "density": {
+      "enum": [
+        "D0",
+        "D1",
+        "D2",
+        "D3",
+        "D4"
+      ]
+    },
+    "day_night": {
+      "type": "boolean"
+    },
+    "stealth_enabled": {
+      "type": "boolean"
+    },
+    "cluster_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "ring": {
+      "type": "string"
+    },
+    "exits": {
+      "type": "array"
+    },
+    "hooks": {
+      "type": "array"
+    },
+    "rows": {
+      "type": "array"
+    },
+    "spawn": {
+      "type": "object"
+    },
+    "blocked": {
+      "type": "array"
+    },
+    "elevation": {
+      "type": "object"
+    },
+    "tiles": {
+      "type": "object"
+    }
+  }
+}

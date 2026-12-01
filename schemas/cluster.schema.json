@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cluster.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "display_name",
+    "phase",
+    "rings"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "display_name": {
+      "type": "string"
+    },
+    "phase": {
+      "type": "integer"
+    },
+    "implemented": {
+      "type": "boolean"
+    },
+    "region": {
+      "type": "string"
+    },
+    "tier": {
+      "type": "integer"
+    },
+    "biome": {
+      "type": "string"
+    },
+    "attribute": {
+      "type": "string"
+    },
+    "monolith": {
+      "type": "object"
+    },
+    "rings": {
+      "type": "array"
+    },
+    "alpha": {
+      "type": "object"
+    },
+    "anomalies": {
+      "type": "array"
+    },
+    "adaptation_biome_key": {
+      "type": "string"
+    },
+    "extract_gate": {
+      "type": "object"
+    }
+  }
+}

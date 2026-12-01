@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "balance.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "phase",
+    "derived",
+    "combat",
+    "strain",
+    "cluster",
+    "void_state",
+    "walls",
+    "creation",
+    "phase1_caps",
+    "camera"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "phase": {
+      "type": "integer"
+    },
+    "derived": {
+      "type": "object"
+    },
+    "combat": {
+      "type": "object"
+    },
+    "strain": {
+      "type": "object"
+    },
+    "cluster": {
+      "type": "object"
+    },
+    "void_state": {
+      "type": "object"
+    },
+    "walls": {
+      "type": "object"
+    },
+    "creation": {
+      "type": "object"
+    },
+    "phase1_caps": {
+      "type": "object"
+    },
+    "camera": {
+      "type": "object"
+    }
+  }
+}

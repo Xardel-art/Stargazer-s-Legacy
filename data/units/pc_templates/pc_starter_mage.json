@@ -1,0 +1,43 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "pc_starter_mage",
+  "display_name": "Circle Acolyte",
+  "role": "template",
+  "archetype": "mage",
+  "species": "human",
+  "phase": 1,
+  "footprint": {
+    "w": 1,
+    "h": 1
+  },
+  "stats": {
+    "str": 2,
+    "con": 3,
+    "dex": 4,
+    "int": 8,
+    "luk": 3
+  },
+  "mana": {
+    "level": 4,
+    "stream_pct": 40,
+    "path": "mage",
+    "lower_core_open": false,
+    "circle": 1
+  },
+  "combat": {
+    "preferred_power": null,
+    "power_tier": null,
+    "stance_id": null,
+    "ai": "player",
+    "can_rps": false,
+    "spellbook": [
+      "spell_c1_bolt",
+      "ward_c1"
+    ]
+  },
+  "tags": [
+    "mortal",
+    "mage",
+    "starter"
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "combat_state.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "hp",
+    "strain",
+    "strain_state"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "hp": {
+      "type": "integer"
+    },
+    "strain": {
+      "type": "integer"
+    },
+    "strain_state": {
+      "enum": [
+        "safe",
+        "overload",
+        "rot"
+      ]
+    },
+    "aura_state": {
+      "enum": [
+        "none",
+        "gas",
+        "liquid",
+        "aura_sword"
+      ]
+    },
+    "resources": {
+      "type": "array"
+    }
+  }
+}

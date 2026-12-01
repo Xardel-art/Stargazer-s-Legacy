@@ -1,0 +1,45 @@
+{
+  "$schema": "schemas/save_state.schema.json",
+  "version": 1,
+  "slot": "new_game",
+  "calendar": {
+    "year": 1017,
+    "hour": 10,
+    "minute": 0,
+    "tod": "DAY"
+  },
+  "gold": 48,
+  "party": [
+    "pc_starter"
+  ],
+  "location": {
+    "kind": "exploration",
+    "zone_id": "dummy_room",
+    "x": 9,
+    "y": 10
+  },
+  "flags": {
+    "lv9_wall_broken": false,
+    "verdant_monolith_cleared": false
+  },
+  "adaptation": {},
+  "inventory": [
+    {
+      "id": "item_crossroads_tonic",
+      "qty": 1
+    }
+  ],
+  "hotbar": [
+    "tech_basic_slash",
+    "power_cycle",
+    "stance_0",
+    "tech_guard",
+    "item_crossroads_tonic"
+  ],
+  "strain": 24,
+  "stream_pct": 17,
+  "active_power": "strength",
+  "weapon_art_stance": 0,
+  "rot_stacks": 0,
+  "shattered_circuits": false
+}

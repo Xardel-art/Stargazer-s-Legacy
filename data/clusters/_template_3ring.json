@@ -1,0 +1,48 @@
+{
+  "$schema": "schemas/cluster.schema.json",
+  "id": "cluster_template_3ring",
+  "display_name": "Template Three Ring",
+  "phase": 2,
+  "implemented": false,
+  "region": "template",
+  "tier": 1,
+  "biome": "template",
+  "attribute": "none",
+  "monolith": {
+    "state": "dormant",
+    "display_name": "Template Monolith",
+    "allows_cultivation": false
+  },
+  "rings": [
+    {
+      "id": "outer",
+      "zone_id": "template_outer",
+      "density": "D1",
+      "size": {
+        "w": 24,
+        "h": 24
+      },
+      "role": "perimeter"
+    },
+    {
+      "id": "inner",
+      "zone_id": "template_inner",
+      "density": "D2",
+      "size": {
+        "w": 28,
+        "h": 28
+      },
+      "role": "inner"
+    },
+    {
+      "id": "heart",
+      "zone_id": "template_heart",
+      "density": "D3",
+      "size": {
+        "w": 20,
+        "h": 20
+      },
+      "role": "heart"
+    }
+  ]
+}

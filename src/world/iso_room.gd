@@ -1,0 +1,278 @@
+class_name IsoRoom
+extends Node2D
+
+const NEIGHBOURS: Array[Vector2i] = [
+	Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1),
+	Vector2i(-1, 0), Vector2i(1, 0),
+	Vector2i(-1, 1), Vector2i(0, 1), Vector2i(1, 1),
+]
+
+var _zone: Dictionary = {}
+var _rows: PackedStringArray = PackedStringArray()
+var _width := 0
+var _height := 0
+var _origin := Vector2.ZERO
+var _blocked := {}
+var _tiles := {}
+var _elevation := {}
+var _tile := Vector2i.ZERO
+var _step_from := Vector2i.ZERO
+var _step_to := Vector2i.ZERO
+var _step_t := 0.0
+var _stepping := false
+var _path: Array[Vector2i] = []
+var _facing := "se"
+var _tiles_per_second := 3.0
+var _camera: Camera2D
+var _host: Node2D
+var _sprite: Sprite2D
+var _marker: Sprite2D
+var _bounds := Rect2()
+
+
+func setup(zone: Dictionary) -> void:
+	_zone = zone
+	_width = int(zone["size"]["w"])
+	_height = int(zone["size"]["h"])
+	_rows = PackedStringArray(zone["rows"])
+	for entry in zone["blocked"]:
+		_blocked[str(entry)] = true
+	_tiles = zone["tiles"]
+	_elevation = zone.get("elevation", {})
+	var spawn: Dictionary = zone["spawn"]
+	_tile = Vector2i(int(spawn["x"]), int(spawn["y"]))
+	_origin = Vector2(16 + (_height - 1) * 16, 24)
+	_tiles_per_second = Formulas.exploration_tiles_per_second(Balance.data)
+	_build()
+	_place(1.0, _tile, _tile, _elev(_tile))
+	_camera.position = IsoMath.clamp_camera(_foot(_tile, _elev(_tile)), _bounds, Vector2(384, 216))
+	_camera.make_current()
+
+
+func _process(delta: float) -> void:
+	if Game.paused:
+		return
+	# Re-read every frame so a Power cycle cannot become an overworld speed buff.
+	_tiles_per_second = Formulas.exploration_tiles_per_second(Balance.data)
+	if not _stepping:
+		if _path.is_empty():
+			_poll_keys()
+		if not _path.is_empty():
+			var next: Vector2i = _path.pop_front()
+			if _walkable(next):
+				_begin_step(next)
+	if _stepping:
+		_step_t += delta * _tiles_per_second
+		if _step_t >= 1.0:
+			_tile = _step_to
+			_stepping = false
+			_step_t = 0.0
+			_place(1.0, _tile, _tile, _elev(_tile))
+		else:
+			_place(_step_t, _step_from, _step_to, _elev(_step_from) if _step_t < 0.5 else _elev(_step_to))
+	_update_marker()
+	var nxt := IsoMath.soft_follow(_camera.position, _host.position)
+	_camera.position = IsoMath.clamp_camera(nxt, _bounds, Vector2(384, 216))
+	modulate = TimeSystem.tint()
+
+
+func queue_step(delta: Vector2i) -> void:
+	var next := _tile + delta
+	if _walkable(next):
+		_path = [next]
+
+
+func on_click(virtual_position: Vector2) -> void:
+	if Game.paused or HudChrome.blocks_point(virtual_position):
+		return
+	var world := _camera.position + (virtual_position - Vector2(192, 108))
+	var goal := _pick_tile(world)
+	if not _walkable(goal):
+		return
+	_path = _route(goal)
+	_stepping = false
+
+
+func _poll_keys() -> void:
+	var step := IsoMath.screen_step(
+		Input.is_action_pressed("move_north"),
+		Input.is_action_pressed("move_south"),
+		Input.is_action_pressed("move_west"),
+		Input.is_action_pressed("move_east")
+	)
+	if step == Vector2i.ZERO:
+		return
+	var next := _tile + step
+	if _walkable(next):
+		_path = [next]
+
+
+func _begin_step(next: Vector2i) -> void:
+	_step_from = _tile
+	_step_to = next
+	_step_t = 0.0
+	_stepping = true
+	_facing = IsoMath.facing_from_delta(next - _tile)
+
+
+func _place(t: float, a: Vector2i, b: Vector2i, elevation: int) -> void:
+	var mx := lerpf(float(a.x), float(b.x), t)
+	var my := lerpf(float(a.y), float(b.y), t)
+	var foot := IsoMath.project(mx, my, elevation, _origin, Balance.data)
+	_host.position = Vector2(roundf(foot.x), roundf(foot.y))
+	var column: int = int({"se": 0, "sw": 1, "nw": 2, "ne": 3}.get(_facing, 0))
+	var row := 1 if _stepping and _step_t > 0.5 else 0
+	_sprite.frame = row * 4 + column
+
+
+func _build() -> void:
+	var floors := Node2D.new()
+	floors.name = "Floors"
+	add_child(floors)
+	var actors := Node2D.new()
+	actors.name = "Actors"
+	actors.y_sort_enabled = true
+	add_child(actors)
+	var min_p := Vector2(INF, INF)
+	var max_p := Vector2(-INF, -INF)
+	for y in _height:
+		var row := _rows[y]
+		for x in _width:
+			var ch := row.substr(x, 1)
+			var kind := str(_tiles.get(ch, "stone"))
+			var elev := _elev_at(x, y)
+			var foot := IsoMath.project(x, y, 0, _origin, Balance.data)
+			min_p.x = minf(min_p.x, foot.x - 16.0)
+			min_p.y = minf(min_p.y, foot.y - 8.0)
+			max_p.x = maxf(max_p.x, foot.x + 16.0)
+			max_p.y = maxf(max_p.y, foot.y + 8.0)
+			var floor_name := "tile_stone"
+			if kind == "dirt":
+				floor_name = "tile_dirt"
+			elif kind == "vent":
+				floor_name = "tile_vent"
+			elif kind == "dais":
+				floor_name = "tile_dais"
+			var floor := _sprite_tex("res://assets/art/tilesets/%s.png" % floor_name, true)
+			floor.position = Vector2(roundf(foot.x), roundf(foot.y))
+			floors.add_child(floor)
+			if kind == "wall" or kind == "timber" or kind == "boiler" or kind == "lamp" or kind == "crate":
+				var prop_names := {
+					"wall": "tile_wall",
+					"timber": "prop_timber",
+					"boiler": "prop_boiler",
+					"lamp": "prop_lamp",
+					"crate": "prop_crate",
+				}
+				var prop_name: String = str(prop_names[kind])
+				var host := Node2D.new()
+				host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 16.0))
+				var prop := _sprite_tex("res://assets/art/tilesets/%s.png" % prop_name, false)
+				prop.position = Vector2(-16, -32)
+				host.add_child(prop)
+				actors.add_child(host)
+	_bounds = Rect2(min_p, max_p - min_p)
+	_host = Node2D.new()
+	_host.name = "Walker"
+	actors.add_child(_host)
+	_marker = _sprite_tex("res://assets/art/tilesets/tile_select.png", true)
+	_marker.z_index = -1
+	_host.add_child(_marker)
+	_sprite = _sprite_tex("res://assets/art/characters/pc_hood.png", false)
+	_sprite.hframes = 4
+	_sprite.vframes = 2
+	_sprite.frame = 0
+	_sprite.position = Vector2(-16, -32)
+	_host.add_child(_sprite)
+	var shadow := _sprite_tex("res://assets/art/tilesets/shadow.png", true)
+	shadow.z_index = -2
+	shadow.position = Vector2(0, 2)
+	_host.add_child(shadow)
+	_camera = Camera2D.new()
+	_camera.position_smoothing_enabled = false
+	add_child(_camera)
+
+
+func _update_marker() -> void:
+	match Game.active_power:
+		"strength":
+			_marker.modulate = Color.html("d04545")
+		"defence":
+			_marker.modulate = Color.html("e0b050")
+		"speed":
+			_marker.modulate = Color.html("40a868")
+		_:
+			_marker.modulate = Color.WHITE
+
+
+func _sprite_tex(path: String, centered: bool) -> Sprite2D:
+	var sprite := Sprite2D.new()
+	sprite.texture = load(path)
+	sprite.centered = centered
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	return sprite
+
+
+func _foot(cell: Vector2i, elevation: int) -> Vector2:
+	return IsoMath.project(cell.x, cell.y, elevation, _origin, Balance.data)
+
+
+func _elev(cell: Vector2i) -> int:
+	return _elev_at(cell.x, cell.y)
+
+
+func _elev_at(x: int, y: int) -> int:
+	if y < 0 or y >= _height or x < 0 or x >= _width:
+		return 0
+	return int(_elevation.get(_rows[y].substr(x, 1), 0))
+
+
+func _walkable(cell: Vector2i) -> bool:
+	if cell.x < 0 or cell.y < 0 or cell.x >= _width or cell.y >= _height:
+		return false
+	return not _blocked.has(_rows[cell.y].substr(cell.x, 1))
+
+
+func _pick_tile(world: Vector2) -> Vector2i:
+	var guess := IsoMath.tile_at(world, _origin, Balance.data)
+	var best := guess
+	var best_d := 1000.0
+	for y in range(guess.y - 2, guess.y + 3):
+		for x in range(guess.x - 2, guess.x + 3):
+			var elev := _elev_at(x, y)
+			var foot := IsoMath.project(x, y, elev, _origin, Balance.data)
+			var dx := absf(world.x - foot.x) / 16.0
+			var dy := absf(world.y - foot.y) / 8.0
+			var diamond := dx + dy
+			if diamond <= 1.0 and diamond < best_d:
+				best_d = diamond
+				best = Vector2i(x, y)
+	return best
+
+
+func _route(goal: Vector2i) -> Array[Vector2i]:
+	if goal == _tile:
+		return []
+	var queue: Array[Vector2i] = [_tile]
+	var came := {}
+	var head := 0
+	while head < queue.size():
+		var current := queue[head]
+		head += 1
+		if current == goal:
+			break
+		for delta in NEIGHBOURS:
+			var nxt: Vector2i = current + delta
+			if not _walkable(nxt) or came.has(nxt) or nxt == _tile:
+				continue
+			came[nxt] = current
+			queue.append(nxt)
+	if not came.has(goal):
+		return []
+	var out: Array[Vector2i] = []
+	var cursor := goal
+	while cursor != _tile:
+		out.append(cursor)
+		cursor = came[cursor]
+	out.reverse()
+	return out

@@ -1,0 +1,22 @@
+{
+  "$schema": "schemas/item.schema.json",
+  "id": "item_crossroads_tonic",
+  "display_name": "Crossroads Resistance Tonic",
+  "phase": 1,
+  "icon_id": "ui/icons/potion_cyan",
+  "slot": "consumable",
+  "stack": 20,
+  "effects": [
+    {
+      "type": "cluster_resistance",
+      "bonus": 1,
+      "duration_turns": 15,
+      "duration_minutes": 180
+    }
+  ],
+  "tags": [
+    "pill",
+    "apothecary",
+    "mvp"
+  ]
+}

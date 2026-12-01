@@ -1,0 +1,11 @@
+{
+  "$schema": "schemas/ability.schema.json",
+  "id": "spell_c1_bolt",
+  "display_name": "First Circle Bolt",
+  "kind": "spell",
+  "phase": 1,
+  "icon_id": "ui/icons/bolt",
+  "circle": 1,
+  "range_tiles": 4,
+  "boosts_move_speed": false
+}

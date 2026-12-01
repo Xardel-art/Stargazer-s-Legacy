@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ui_strings.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "hp",
+    "strain",
+    "stream",
+    "aura",
+    "gap",
+    "power_gem"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "hp": {
+      "type": "string"
+    },
+    "strain": {
+      "type": "string"
+    },
+    "stream": {
+      "type": "string"
+    },
+    "aura": {
+      "type": "object"
+    },
+    "gap": {
+      "type": "object"
+    },
+    "power_gem": {
+      "type": "object"
+    },
+    "powers": {
+      "type": "object"
+    }
+  }
+}
