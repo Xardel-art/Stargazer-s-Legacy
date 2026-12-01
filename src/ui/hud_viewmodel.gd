@@ -4,7 +4,7 @@ extends RefCounted
 ## The only dictionary the HUD is allowed to paint from.
 
 
-static func build(state: Dictionary, ui: Dictionary, balance: Dictionary) -> Dictionary:
+static func build(state: Dictionary, ui: Dictionary, balance: Dictionary, bindings: Dictionary = {}) -> Dictionary:
 	var strain_value := int(state["strain"])
 	var rot_stacks := int(state.get("rot_stacks", 0))
 	var strain_state := StrainModel.state_for(strain_value, balance)
@@ -26,6 +26,26 @@ static func build(state: Dictionary, ui: Dictionary, balance: Dictionary) -> Dic
 	var gem := str(ui["power_gem"][power]) if ui["power_gem"].has(power) else ""
 	var subtitle := str(ui["aura"][aura])
 	var gap_label := str(ui["gap"][gap_state]) if ui["gap"].has(gap_state) else gap_state
+	if bindings.is_empty():
+		bindings = SettingsStore.default_bindings()
+	var power_name := str(ui.get("powers", {}).get(power, power))
+	var hints := HudHints.compose(state, ui, {
+		"current": int(state["hp"]),
+		"max": int(state["max_hp"]),
+		"value": strain_value,
+		"pct": mini(stream_pct, int(balance["phase1_caps"]["stream_pct"])),
+		"subtitle": subtitle,
+		"cap": int(balance["phase1_caps"]["stream_pct"]),
+		"power": power_name,
+		"power_id": power,
+		"stance": int(state.get("stance", 0)),
+		"qty": int(state["quick_qty"]),
+		"period": str(state["period"]),
+		"clock": str(state["clock_display"]),
+		"gold": int(state["gold"]),
+		"path": path,
+		"circle": circle,
+	}, bindings)
 	return {
 		"hp": {"current": int(state["hp"]), "max": int(state["max_hp"]), "label": str(ui["hp"])},
 		"strain": {
@@ -66,6 +86,7 @@ static func build(state: Dictionary, ui: Dictionary, balance: Dictionary) -> Dic
 		"weapon_art_stance": int(state.get("stance", 0)),
 		"path": path,
 		"actions": ["attack", "power_cycle", "stance_toggle", "guard_or_ward", "item"],
+		"hints": hints,
 		"forbidden_labels": ["MP", "Mana Points", "Steam"],
 	}
 
@@ -90,6 +111,22 @@ static func visible_text(vm: Dictionary) -> PackedStringArray:
 		out.append(str(chip["density"]))
 		out.append("R%d" % int(chip["resistance"]))
 		out.append(str(chip["gap_label"]))
+	return out
+
+
+static func drawn_strings(vm: Dictionary) -> PackedStringArray:
+	var out := visible_text(vm)
+	var hints: Dictionary = vm.get("hints", {})
+	var lines: Dictionary = hints.get("lines", {})
+	for key in lines.keys():
+		var text := str(lines[key])
+		if text != "":
+			out.append(text)
+	for slot in hints.get("slots", []):
+		out.append(str(slot.get("label", "")))
+		out.append(str(slot.get("key", "")))
+	if str(hints.get("vial_key", "")) != "":
+		out.append(str(hints["vial_key"]))
 	return out
 
 

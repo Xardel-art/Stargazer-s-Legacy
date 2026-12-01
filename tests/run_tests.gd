@@ -12,6 +12,7 @@ func _initialize() -> void:
 	_run("resistance", preload("res://tests/test_resistance.gd"), balance, failures)
 	_run("strain_void_walls", preload("res://tests/test_strain_void_walls.gd"), balance, failures)
 	_run("presentation", preload("res://tests/test_presentation.gd"), balance, failures)
+	_run("shell", preload("res://tests/test_shell.gd"), balance, failures)
 	if failures.is_empty():
 		print("M1 tests passed")
 		quit(0)
@@ -23,6 +24,13 @@ func _initialize() -> void:
 
 
 func _run(name: String, script: GDScript, balance: Dictionary, failures: Array) -> void:
+	var ready := false
+	for method in script.get_script_method_list():
+		if str(method["name"]) == "run":
+			ready = true
+	if not ready:
+		failures.append("%s: script has no run()" % name)
+		return
 	var found: Array = script.run(balance)
 	for item in found:
 		failures.append("%s: %s" % [name, item])

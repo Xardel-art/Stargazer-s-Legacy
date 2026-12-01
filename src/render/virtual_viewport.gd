@@ -4,6 +4,9 @@ extends Node
 ## 384×216 framebuffer, drawn with integer nearest-neighbour scale only.
 
 signal clicked(virtual_position: Vector2)
+signal pointer_moved(virtual_position: Vector2)
+signal pointer_left
+signal pointer_pressed(virtual_position: Vector2)
 
 var world: Node2D
 var hud_layer: CanvasLayer
@@ -49,9 +52,17 @@ func _ready() -> void:
 	_relayout()
 
 
+func relayout() -> void:
+	_relayout()
+
+
 func _relayout() -> void:
 	var window := get_window().size
-	scale = IsoMath.integer_scale(window.x, window.y, Balance.data)
+	var fit := IsoMath.integer_scale(window.x, window.y, Balance.data)
+	var chosen := fit
+	if is_instance_valid(GameSettings):
+		chosen = GameSettings.chosen_scale()
+	scale = SettingsStore.effective_scale(chosen, fit)
 	var box := IsoMath.letterbox(window.x, window.y, scale, Balance.data)
 	_root.position = Vector2.ZERO
 	_root.size = Vector2(window)
@@ -60,12 +71,23 @@ func _relayout() -> void:
 
 
 func _on_gui(event: InputEvent) -> void:
-	if not (event is InputEventMouseButton):
+	if not (event is InputEventMouse):
 		return
-	var mouse := event as InputEventMouseButton
-	if not mouse.pressed or mouse.button_index != MOUSE_BUTTON_LEFT:
-		return
+	var mouse := event as InputEventMouse
 	var local := mouse.position - _display.position
-	if local.x < 0.0 or local.y < 0.0 or local.x >= _display.size.x or local.y >= _display.size.y:
+	var inside := local.x >= 0.0 and local.y >= 0.0 and local.x < _display.size.x and local.y < _display.size.y
+	if event is InputEventMouseMotion:
+		if inside and scale > 0:
+			pointer_moved.emit(local / float(scale))
+		else:
+			pointer_left.emit()
 		return
-	clicked.emit(local / float(scale))
+	if not inside or scale <= 0 or not (event is InputEventMouseButton):
+		return
+	var button := event as InputEventMouseButton
+	if not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var virtual := local / float(scale)
+	pointer_moved.emit(virtual)
+	pointer_pressed.emit(virtual)
+	clicked.emit(virtual)

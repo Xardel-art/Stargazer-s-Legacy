@@ -44,6 +44,13 @@ const GLYPHS := {
 	"7": ["11111", "00001", "00010", "00100", "01000", "01000", "01000"],
 	"8": ["01110", "10001", "10001", "01110", "10001", "10001", "01110"],
 	"9": ["01110", "10001", "10001", "01111", "00001", "00010", "01100"],
+	".": ["00000", "00000", "00000", "00000", "00000", "01100", "01100"],
+	"%": ["11001", "11010", "00010", "00100", "01000", "01011", "10011"],
+	"/": ["00001", "00010", "00010", "00100", "01000", "01000", "10000"],
+	"-": ["00000", "00000", "00000", "11111", "00000", "00000", "00000"],
+	"+": ["00100", "00100", "11111", "00100", "00100", "00000", "00000"],
+	"<": ["00010", "00100", "01000", "10000", "01000", "00100", "00010"],
+	">": ["01000", "00100", "00010", "00001", "00010", "00100", "01000"],
 }
 
 
@@ -51,6 +58,24 @@ static func width(text: String) -> int:
 	if text.is_empty():
 		return 0
 	return text.length() * ADVANCE - 1
+
+
+static func wrap(text: String, max_px: int) -> PackedStringArray:
+	var words := text.split(" ", false)
+	var lines := PackedStringArray()
+	var current := ""
+	for word in words:
+		var trial := word if current.is_empty() else "%s %s" % [current, word]
+		if current.is_empty() or width(trial) <= max_px:
+			current = trial
+		else:
+			lines.append(current)
+			current = word
+	if not current.is_empty():
+		lines.append(current)
+	if lines.is_empty():
+		lines.append("")
+	return lines
 
 
 static func draw(canvas: CanvasItem, origin: Vector2i, text: String, color: Color) -> void:
