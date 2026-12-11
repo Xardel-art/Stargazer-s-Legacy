@@ -17,12 +17,144 @@
   "density": "D0",
   "day_night": true,
   "stealth_enabled": false,
+  "blocked": [
+    "#",
+    "T",
+    "B",
+    "L",
+    "C",
+    "F",
+    "D"
+  ],
+  "elevation": {
+    "^": 1
+  },
+  "tiles": {
+    "#": "wall",
+    "T": "timber",
+    "B": "boiler",
+    "L": "lamp",
+    "C": "crate",
+    "F": "fire",
+    "D": "dummy",
+    ".": "stone",
+    ",": "dirt",
+    "v": "vent",
+    "^": "dais"
+  },
+  "lit": [
+    "L",
+    "B",
+    "F"
+  ],
+  "hooks": [
+    "training_dummy",
+    "library",
+    "infirmary",
+    "dorm"
+  ],
+  "stub": false,
   "exits": [
     {
       "id": "to_court",
-      "x": 16,
-      "y": 1,
-      "to": "zone:academy_courtyard"
+      "x": 31,
+      "y": 31,
+      "to": "zone:academy_courtyard",
+      "entry": "from_yard"
     }
-  ]
+  ],
+  "markers": [
+    {
+      "id": "target_dummy",
+      "kind": "dummy",
+      "x": 7,
+      "y": 8,
+      "hp": 80,
+      "power": "defence",
+      "tier": "novice",
+      "mana_level": 1,
+      "stream_pct": 0,
+      "can_rps": true,
+      "stats": {
+        "str": 2,
+        "con": 4,
+        "dex": 2,
+        "int": 1,
+        "luk": 1
+      },
+      "title": "Target Dummy",
+      "body": "Strike with the attack key while adjacent. Reset clears Strain and stands the dummy back up."
+    },
+    {
+      "id": "library",
+      "kind": "notice",
+      "x": 13,
+      "y": 6,
+      "title": "Library",
+      "body": "Methods and the first manuals are shelved here. The yard dummy is for practice only."
+    },
+    {
+      "id": "infirmary",
+      "kind": "notice",
+      "x": 5,
+      "y": 15,
+      "title": "Infirmary",
+      "body": "Cuts and bruises are bound here. Mana Rot is named at the hamlet shrine."
+    },
+    {
+      "id": "dorm_rest",
+      "kind": "service",
+      "service": "rest",
+      "place": "hub",
+      "x": 22,
+      "y": 25,
+      "title": "Academy Dorm",
+      "body": "Rest clears Strain and Shattered Circuits and refills HP. Mild Rot lifts. Stacked Rot needs the shrine."
+    }
+  ],
+  "patrols": [],
+  "entries": {
+    "from_court": {
+      "x": 29,
+      "y": 29
+    }
+  },
+  "rows": [
+    "################################",
+    "#,.............................#",
+    "#.,............................#",
+    "#..,........TTTTTT.............#",
+    "#...,......T.....T.............#",
+    "#....,.....T.C...T.............#",
+    "#.....,...LT...C.T.............#",
+    "#......,.^.T.....T.............#",
+    "#......D,..T.....T.............#",
+    "#.....^..,.TTTTTTT.............#",
+    "#....Bv...,....................#",
+    "#..........,...................#",
+    "#...TTTTTT..,..................#",
+    "#..T.....T...,.................#",
+    "#..T.C...T....,................#",
+    "#..T.....T.....,...............#",
+    "#..T..L..T......,..............#",
+    "#..T.....T.......,.............#",
+    "#..TTTTTTT........,............#",
+    "#..................,...........#",
+    "#...................,..........#",
+    "#....................,.........#",
+    "#.................TTTT,TTTT....#",
+    "#.................T....,..T....#",
+    "#.................T.C.L.,.T....#",
+    "#.................T......,T....#",
+    "#.................T..F..C.,....#",
+    "#.................T.......T,...#",
+    "#.................TTTTTTTTT.,..#",
+    "#............................,.#",
+    "#.............................,#",
+    "###############################,"
+  ],
+  "spawn": {
+    "x": 8,
+    "y": 9
+  }
 }

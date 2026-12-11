@@ -36,6 +36,9 @@
     },
     "clock": {
       "type": "object"
+    },
+    "layout": {
+      "type": "object"
     }
   }
 }

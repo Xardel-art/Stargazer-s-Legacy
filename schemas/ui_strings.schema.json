@@ -16,7 +16,8 @@
     "slots",
     "binds",
     "menu",
-    "tooltips"
+    "tooltips",
+    "world"
   ],
   "properties": {
     "$schema": {"type": "string"},
@@ -61,6 +62,7 @@
       }
     },
     "menu": {"type": "object", "additionalProperties": {"type": "string"}},
-    "tooltips": {"type": "object", "additionalProperties": {"type": "string"}}
+    "tooltips": {"type": "object", "additionalProperties": {"type": "string"}},
+    "world": {"type": "object", "additionalProperties": {"type": "string"}}
   }
 }

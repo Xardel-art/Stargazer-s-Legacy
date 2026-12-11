@@ -16,11 +16,156 @@
   "tileset_id": "tilesets/valley",
   "density": "D0",
   "day_night": true,
-  "stealth_enabled": false,
+  "stealth_enabled": true,
+  "blocked": [
+    "#",
+    "T",
+    "B",
+    "L",
+    "C",
+    "F",
+    "D"
+  ],
+  "elevation": {
+    "^": 1
+  },
+  "tiles": {
+    "#": "wall",
+    "T": "timber",
+    "B": "boiler",
+    "L": "lamp",
+    "C": "crate",
+    "F": "fire",
+    "D": "dummy",
+    ".": "stone",
+    ",": "dirt",
+    "v": "vent",
+    "^": "dais"
+  },
+  "lit": [
+    "L",
+    "B",
+    "F"
+  ],
   "hooks": [
     "inn",
     "merchant",
     "shrine",
-    "apothecary"
-  ]
+    "apothecary",
+    "bounty"
+  ],
+  "stub": false,
+  "exits": [
+    {
+      "id": "to_road",
+      "x": 23,
+      "y": 23,
+      "to": "overworld:node_crossroads"
+    }
+  ],
+  "markers": [
+    {
+      "id": "inn",
+      "kind": "service",
+      "service": "rest",
+      "place": "hub",
+      "x": 5,
+      "y": 11,
+      "title": "Hamlet Inn",
+      "body": "Rest clears Strain and Shattered Circuits and refills HP. Mild Rot lifts. Stacked Rot needs the shrine."
+    },
+    {
+      "id": "merchant",
+      "kind": "service",
+      "service": "merchant",
+      "cost": 8,
+      "x": 17,
+      "y": 5,
+      "title": "Valley Merchant",
+      "body": "A road pack for the valley. Gold is the only coin."
+    },
+    {
+      "id": "bounty",
+      "kind": "service",
+      "service": "bounty",
+      "x": 12,
+      "y": 10,
+      "title": "Bounty Board",
+      "body": "Ford bandits are posted. The bridge fight is not joined yet."
+    },
+    {
+      "id": "shrine",
+      "kind": "service",
+      "service": "shrine",
+      "place": "shrine",
+      "x": 6,
+      "y": 18,
+      "title": "Church Shrine",
+      "body": "A minor Church shrine. Mana Rot can be lifted here. A stacked Rot does not yield to an ordinary bed."
+    },
+    {
+      "id": "apothecary",
+      "kind": "service",
+      "service": "apothecary",
+      "item_id": "item_crossroads_tonic",
+      "cost": 12,
+      "x": 17,
+      "y": 16,
+      "title": "Clan Apothecary",
+      "body": "Crossroads resistance tonic. Cluster resistance +1 while it lasts."
+    }
+  ],
+  "patrols": [
+    {
+      "id": "hamlet_watch",
+      "name": "Hamlet Watch",
+      "encounter_id": "enc_hamlet_watch",
+      "path": [
+        {
+          "x": 16,
+          "y": 16
+        },
+        {
+          "x": 20,
+          "y": 20
+        }
+      ]
+    }
+  ],
+  "entries": {
+    "from_overworld": {
+      "x": 21,
+      "y": 21
+    }
+  },
+  "rows": [
+    "########################",
+    "#,.....................#",
+    "#.,....................#",
+    "#..,..........TTTTT,T..#",
+    "#...,.........T...,.T..#",
+    "#....,........T..,..T..#",
+    "#.....,.......T.,...T..#",
+    "#......,......T,....T..#",
+    "#..TTTTT,.....,TTTTTT..#",
+    "#..T....T,..L,.........#",
+    "#..T....TL,.,.C........#",
+    "#..T....T..,...........#",
+    "#..T....TB,.,L..F......#",
+    "#..T....T,L..,.........#",
+    "#..TTTTT,.....,TTTTTTT.#",
+    "#......,.......,.....T.#",
+    "#...TT,TTTT....T,....T.#",
+    "#...T,....T....T.,...T.#",
+    "#...,.....T....T..,..T.#",
+    "#..,T.....T....T...,.T.#",
+    "#.,.T.....T....TTTTT,T.#",
+    "#...TTTTTTT..........,.#",
+    "#.....................,#",
+    "#######################,"
+  ],
+  "spawn": {
+    "x": 11,
+    "y": 11
+  }
 }

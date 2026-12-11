@@ -92,6 +92,21 @@
     },
     "tiles": {
       "type": "object"
+    },
+    "entries": {
+      "type": "object"
+    },
+    "markers": {
+      "type": "array"
+    },
+    "patrols": {
+      "type": "array"
+    },
+    "lit": {
+      "type": "array"
+    },
+    "stub": {
+      "type": "boolean"
     }
   }
 }

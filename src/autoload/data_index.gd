@@ -7,9 +7,11 @@ var lore := {}
 var art := {}
 var overworld := {}
 var new_game := {}
+var abilities := {}
+var items := {}
 
 
-func _ready() -> void:
+func _init() -> void:
 	new_game = _read("res://data/constants/new_game.json")
 	ui = _read("res://data/strings/en.json")
 	lore = _read("res://data/constants/lore_strings.json")
@@ -17,6 +19,8 @@ func _ready() -> void:
 	overworld = _read("res://data/overworld/graph.json")
 	_scan("res://data/zones", zones)
 	_scan("res://data/units", units)
+	_scan("res://data/abilities", abilities)
+	_scan("res://data/items", items)
 
 
 func zone(id: String) -> Dictionary:
@@ -25,6 +29,14 @@ func zone(id: String) -> Dictionary:
 
 func unit(id: String) -> Dictionary:
 	return units[id]
+
+
+func ability(id: String) -> Dictionary:
+	return abilities.get(id, {})
+
+
+func item(id: String) -> Dictionary:
+	return items.get(id, {})
 
 
 func validate_or_die() -> String:

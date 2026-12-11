@@ -112,5 +112,15 @@
         "tint": "#B7C4DC"
       }
     ]
+  },
+  "layout": {
+    "parchment": { "w": 384, "h": 216 },
+    "nodes": {
+      "node_academy": { "x": 72, "y": 108 },
+      "node_crossroads": { "x": 196, "y": 108 },
+      "node_ford": { "x": 318, "y": 70 },
+      "node_ruins": { "x": 196, "y": 52 },
+      "node_verdant": { "x": 300, "y": 162 }
+    }
   }
 }

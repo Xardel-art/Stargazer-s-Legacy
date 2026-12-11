@@ -8,7 +8,7 @@ config_version=5
 [application]
 
 config/name="Stargazer's Legacy"
-config/description="Tiamara, 1017 SC. 2:1 isometric RPG. Milestone 1 foundation."
+config/description="Tiamara, 1017 SC. 2:1 isometric RPG. Milestone 2 hubs, overworld, and stealth."
 run/main_scene="res://scenes/boot/boot.tscn"
 config/features=PackedStringArray("4.4", "GL Compatibility")
 config/icon="res://assets/art/ui/icon.png"

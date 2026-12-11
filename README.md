@@ -37,7 +37,7 @@ Dependency order is M1 → M4. A later milestone does not start its integration 
 
 **M4 exit:** a new character is created, walks the Academy and Crossroads in the 70/30 v3.6 language, travels the 5-node valley, fights all three Earth archetypes, uses Three Powers plus Strain and the Density/Resistance chip, breaks the Lv 9 Hard Wall at the Verdant Monolith, saves, loads, and quits. Earth's v0.1 envelope (through Lv 19 / Stream 79%) exists behind that content.
 
-## Milestone 1 — run it
+## Run it
 
 Runtime is **Godot 4.4+ / GDScript**. The window letterboxes a `384×216` framebuffer at an integer nearest-neighbour scale from `2×` to `6×` (a `1280×720` window uses `3×`).
 
@@ -48,4 +48,6 @@ godot --headless --path . -s res://tests/run_tests.gd
 godot --path .
 ```
 
-The boot scene is the greybox yard. Walk with WASD, the arrow keys, the gamepad d-pad, or click a tile. `Q` or `2` cycles Strength / Defence / Speed and does not change walk speed. `1`–`5` are the hotbar; each slot shows its key and a short label, and the cursor (or the key you just pressed) opens a tooltip. `Esc` or Start opens the pause menu (Resume, Settings, Exit). `Esc` or B goes back one level, and from the pause root it resumes. Settings writes `user://settings.cfg`: Audio buses, integer scale `2×`–`6×` plus fullscreen and vsync, walk pace / tooltip toggle / HUD scale, and rebindable keys. The Cluster chip stays hidden because the yard is a `D0` hub.
+The boot scene is the Academy courtyard. Walk with WASD, the arrow keys, the gamepad d-pad, or click a tile. Roads follow the screen axes, so one key stays on a road. `E` talks, rests, buys, or resets the Training Yard dummy. Beside the dummy, `1` strikes, `Q` or `2` cycles Strength / Defence / Speed, and `3` toggles Weapon Art stance. Powers do not change walk speed. `1`–`5` are the hotbar; each slot shows its key and a short label, and the cursor (or the key you just pressed) opens a tooltip. `Esc` or Start opens the pause menu (Resume, Settings, Exit) in every hub and on the overworld. `Esc` or B goes back one level, and from the pause root it resumes. Settings writes `user://settings.cfg`: Audio buses, integer scale `2×`–`6×` plus fullscreen and vsync, walk pace / tooltip toggle / HUD scale, and rebindable keys. The Cluster chip stays hidden in `D0` hubs and on the valley roads.
+
+A gate opens the next hub or the 5-node parchment. The token walks only along a drawn road. Fast travel is off, and each road spends the hours in `data/overworld/graph.json`. Patrolling guards use a 90 degree cone. Brush the rear radius to see `?`. Standing in the cone raises Alert and a stub encounter banner.
