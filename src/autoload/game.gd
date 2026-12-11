@@ -17,6 +17,8 @@ var quick_qty := 0
 var paused := false
 var flash_slot := -1
 var flash_until := 0
+var hint_id := ""
+var hint_until := 0
 var con := 1
 var mana_level := 1
 var active_pill := 0
@@ -93,3 +95,8 @@ func cycle_stance() -> void:
 func flash(slot: int) -> void:
 	flash_slot = slot
 	flash_until = Time.get_ticks_msec() + 160
+
+
+func show_hint(id: String) -> void:
+	hint_id = id
+	hint_until = Time.get_ticks_msec() + 1800

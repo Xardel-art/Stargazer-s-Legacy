@@ -11,35 +11,56 @@
     "stream",
     "aura",
     "gap",
-    "power_gem"
+    "power_gem",
+    "powers",
+    "slots",
+    "binds",
+    "menu",
+    "tooltips"
   ],
   "properties": {
-    "$schema": {
-      "type": "string"
+    "$schema": {"type": "string"},
+    "id": {"type": "string"},
+    "hp": {"type": "string"},
+    "strain": {"type": "string"},
+    "stream": {"type": "string"},
+    "aura": {"type": "object", "additionalProperties": {"type": "string"}},
+    "gap": {"type": "object", "additionalProperties": {"type": "string"}},
+    "power_gem": {"type": "object", "additionalProperties": {"type": "string"}},
+    "powers": {"type": "object", "additionalProperties": {"type": "string"}},
+    "slots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["attack", "stance", "guard", "item"],
+      "properties": {
+        "attack": {"type": "string"},
+        "stance": {"type": "string"},
+        "guard": {"type": "string"},
+        "item": {"type": "string"}
+      }
     },
-    "id": {
-      "type": "string"
+    "binds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "move_north", "move_south", "move_west", "move_east",
+        "hotbar_attack", "hotbar_power", "hotbar_stance", "hotbar_guard", "hotbar_item",
+        "power_cycle"
+      ],
+      "properties": {
+        "move_north": {"type": "string"},
+        "move_south": {"type": "string"},
+        "move_west": {"type": "string"},
+        "move_east": {"type": "string"},
+        "hotbar_attack": {"type": "string"},
+        "hotbar_power": {"type": "string"},
+        "hotbar_stance": {"type": "string"},
+        "hotbar_guard": {"type": "string"},
+        "hotbar_item": {"type": "string"},
+        "power_cycle": {"type": "string"}
+      }
     },
-    "hp": {
-      "type": "string"
-    },
-    "strain": {
-      "type": "string"
-    },
-    "stream": {
-      "type": "string"
-    },
-    "aura": {
-      "type": "object"
-    },
-    "gap": {
-      "type": "object"
-    },
-    "power_gem": {
-      "type": "object"
-    },
-    "powers": {
-      "type": "object"
-    }
+    "menu": {"type": "object", "additionalProperties": {"type": "string"}},
+    "tooltips": {"type": "object", "additionalProperties": {"type": "string"}}
   }
 }

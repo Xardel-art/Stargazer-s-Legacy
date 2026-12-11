@@ -1,21 +1,11 @@
 class_name HudChrome
 extends Control
 
-## Native 384×216 riveted brass / dark-slate shell. Text comes only from the HUD ViewModel.
-
-const VITALS := Rect2(4, 4, 150, 58)
-const GOLD := Rect2(4, 64, 54, 16)
-const CHIP := Rect2(60, 64, 94, 16)
-const PORTRAIT_AT := Vector2(164, 4)
-const PORTRAIT := Vector2(30, 40)
-const PORTRAIT_STEP := 34
-const VIAL := Rect2(302, 8, 14, 20)
-const CLOCK := Rect2(320, 4, 60, 50)
-const HOTBAR := Rect2(115, 186, 154, 26)
-const SLOT := 26
-const SLOT_GAP := 6
+## Native 384×216 chamfered slate HUD. Every drawn string comes from the ViewModel.
 
 var _pal: Dictionary = {}
+var _pointer := Vector2(-1, -1)
+var _pointer_ok := false
 
 
 func _ready() -> void:
@@ -30,89 +20,120 @@ func _process(_delta: float) -> void:
 	queue_redraw()
 
 
+func set_pointer(point: Vector2) -> void:
+	_pointer = point
+	_pointer_ok = true
+
+
+func clear_pointer() -> void:
+	_pointer_ok = false
+
+
 static func blocks_point(point: Vector2) -> bool:
-	for rect in [VITALS, GOLD, CLOCK, HOTBAR, Rect2(PORTRAIT_AT, Vector2(98, 40)), VIAL]:
-		if rect.has_point(point):
+	var layout := HudLayout.build(_layout_scale())
+	var pixel := Vector2i(int(floor(point.x)), int(floor(point.y)))
+	for key in ["vitals", "gold", "vial", "clock"]:
+		var rect: Rect2i = layout[key]
+		if rect.has_point(pixel):
 			return true
-	if CHIP.has_point(point) and str(DataIndex.zone(Game.zone_id)["density"]) != "D0":
+	for rect in layout["portraits"]:
+		if (rect as Rect2i).has_point(pixel):
+			return true
+	for rect in layout["slots"]:
+		if (rect as Rect2i).has_point(pixel):
+			return true
+	var chip: Rect2i = layout["chip"]
+	if chip.has_point(pixel) and str(DataIndex.zone(Game.zone_id)["density"]) != "D0":
 		return true
 	return false
 
 
 func _draw() -> void:
-	var vm := HudViewModel.build(Game.view_state(), DataIndex.ui, Balance.data)
-	_plaque(VITALS)
-	_vitals(vm)
-	_plaque(GOLD)
-	_coin(Vector2i(8, 68))
-	PixelFont.draw(self, Vector2i(18, 68), str(vm["gold"]), _c("gold"))
+	var layout := HudLayout.build(_layout_scale())
+	var vm := HudViewModel.build(Game.view_state(), DataIndex.ui, Balance.data, GameSettings.data["controls"])
+	var hover := ""
+	if _pointer_ok and not Game.paused:
+		hover = HudLayout.hit(layout, _pointer)
+	_panel(layout["vitals"])
+	_vitals(vm, layout)
+	_panel(layout["gold"])
+	_gold(layout["gold"], int(vm["gold"]))
 	var chip: Dictionary = vm["cluster_chip"]
 	if bool(chip["visible"]):
-		_plaque(CHIP)
+		_panel(layout["chip"])
 		var chip_text := "%s R%d %s" % [str(chip["density"]), int(chip["resistance"]), str(chip["gap_label"])]
-		PixelFont.draw(self, Vector2i(66, 68), chip_text, _gap_color(str(chip["gap_state"])))
-	_portraits(vm)
-	_vial(int(vm["quick_item"]["qty"]))
-	_clock(vm)
-	_hotbar(vm)
-	if Game.paused:
-		draw_rect(Rect2(0, 0, 384, 216), Color(0, 0, 0, 0.45), true)
-		var label := "PAUSED"
-		var tw := PixelFont.width(label)
-		_plaque(Rect2(192 - tw * 0.5 - 8, 96, tw + 16, 20))
-		PixelFont.draw(self, Vector2i(int(192 - tw * 0.5), 102), label, _c("brass_hi"))
+		PixelFont.draw(self, Vector2i(int(layout["chip"].position.x) + 4, int(layout["chip"].position.y) + 3), chip_text, _gap_color(str(chip["gap_state"])))
+	_portraits(vm, layout)
+	var vial_key := str(vm["hints"]["vial_key"])
+	_vial(layout["vial"], int(vm["quick_item"]["qty"]), vial_key)
+	_clock(layout["clock"], vm)
+	if not Game.paused:
+		_hotbar(vm, layout, hover)
+		_tooltip(vm, layout, hover)
 
 
-func _vitals(vm: Dictionary) -> void:
-	_icon_heart(Vector2i(8, 8))
-	_icon_circuit(Vector2i(8, 20))
-	_icon_swirl(Vector2i(8, 32))
-	PixelFont.draw(self, Vector2i(18, 8), str(vm["hp"]["label"]), _c("brass_hi"))
-	PixelFont.draw(self, Vector2i(18, 20), str(vm["strain"]["label"]), _c("brass_hi"))
+func _vitals(vm: Dictionary, layout: Dictionary) -> void:
+	var icon_x := int(layout["icon_x"])
+	var label_x := int(layout["label_x"])
+	var icon_ys: Array = layout["icon_ys"]
+	var label_ys: Array = layout["label_ys"]
+	var bar_ys: Array = layout["bar_ys"]
+	_icon_heart(Vector2i(icon_x, int(icon_ys[0])))
+	_icon_circuit(Vector2i(icon_x, int(icon_ys[1])))
+	_icon_swirl(Vector2i(icon_x, int(icon_ys[2])))
+	PixelFont.draw(self, Vector2i(label_x, int(label_ys[0])), str(vm["hp"]["label"]), _c("brass_hi"))
+	PixelFont.draw(self, Vector2i(label_x, int(label_ys[1])), str(vm["strain"]["label"]), _c("brass_hi"))
+	var bar := Rect2(int(layout["bar_x"]), int(bar_ys[0]), int(layout["bar_w"]), int(layout["bar_h"]))
 	var hp: Dictionary = vm["hp"]
 	var hp_frac := 0.0 if int(hp["max"]) <= 0 else float(hp["current"]) / float(hp["max"])
-	_bar(Rect2(62, 9, 84, 5), hp_frac, _c("hp"), _c("hp_dark"), [])
+	_bar(bar, hp_frac, _c("hp"), _c("hp_dark"), [])
 	var strain: Dictionary = vm["strain"]
-	var strain_frac := float(strain["value"]) / 100.0
 	var strain_color := _c("strain")
 	if str(strain["state"]) == "overload":
 		var pulse := 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() / 160.0))
 		strain_color = _c("strain_overload").lerp(_c("brass_hi"), pulse)
 	elif str(strain["state"]) == "rot":
 		strain_color = _c("strain_rot")
-	_bar(Rect2(62, 21, 84, 5), strain_frac, strain_color, _c("slate_mid"), strain["markers"])
+	_bar(Rect2(int(layout["bar_x"]), int(bar_ys[1]), int(layout["bar_w"]), int(layout["bar_h"])), float(strain["value"]) / 100.0, strain_color, _c("slate_mid"), strain["markers"])
 	var stream: Dictionary = vm["stream"]
 	if bool(stream["show_bar"]):
-		PixelFont.draw(self, Vector2i(18, 32), str(stream["label"]), _c("brass_hi"))
-		_stream_bar(Rect2(62, 33, 84, 5), int(stream["pct"]), int(stream["cap"]))
-		PixelFont.draw(self, Vector2i(18, 44), str(stream["subtitle"]), _c("stream"))
+		PixelFont.draw(self, Vector2i(label_x, int(label_ys[2])), str(stream["label"]), _c("brass_hi"))
+		_stream_bar(Rect2(int(layout["bar_x"]), int(bar_ys[2]), int(layout["bar_w"]), int(layout["bar_h"])), int(stream["pct"]), int(stream["cap"]))
+		PixelFont.draw(self, Vector2i(label_x, int(layout["subtitle_y"])), str(stream["subtitle"]), _c("stream"))
 	else:
-		PixelFont.draw(self, Vector2i(18, 32), str(stream["circle_label"]), _c("stream"))
+		PixelFont.draw(self, Vector2i(label_x, int(label_ys[2])), str(stream["circle_label"]), _c("stream"))
 
 
-func _portraits(vm: Dictionary) -> void:
-	for i in 3:
-		var at := Vector2(PORTRAIT_AT.x + i * PORTRAIT_STEP, PORTRAIT_AT.y)
-		_plaque(Rect2(at, PORTRAIT))
+func _gold(rect: Rect2i, amount: int) -> void:
+	_coin(Vector2i(rect.position.x + 3, rect.position.y + 2))
+	PixelFont.draw(self, Vector2i(rect.position.x + 13, rect.position.y + 2), str(amount), _c("gold"))
+
+
+func _portraits(vm: Dictionary, layout: Dictionary) -> void:
+	var frames: Array = layout["portraits"]
+	for i in frames.size():
+		var rect: Rect2i = frames[i]
+		_panel(rect)
 		if i == 0:
-			_draw_portrait(Vector2i(int(at.x + 7), int(at.y + 6)), vm)
-			var portrait: Dictionary = vm["portrait"]
+			var at := Vector2i(rect.position.x + 2, rect.position.y + 2)
+			if rect.size.x >= 26:
+				at = Vector2i(rect.position.x + 5, rect.position.y + 3)
+			_draw_portrait(at, vm)
 			var hp: Dictionary = vm["hp"]
 			var frac := 0.0 if int(hp["max"]) <= 0 else float(hp["current"]) / float(hp["max"])
-			draw_rect(Rect2(at.x + 4, at.y + 30, 22, 2), _c("slate_mid"), true)
-			draw_rect(Rect2(at.x + 4, at.y + 30, maxf(1.0, 22.0 * frac), 2), _c("hp"), true)
+			var bar_w := rect.size.x - 8
+			var bar_y := rect.position.y + rect.size.y - 5
+			draw_rect(Rect2(rect.position.x + 4, bar_y, bar_w, 2), _c("slate_mid"), true)
+			draw_rect(Rect2(rect.position.x + 4, bar_y, maxf(1.0, float(bar_w) * frac), 2), _c("hp"), true)
 			var pip := _c("strain")
 			if str(vm["strain"]["state"]) == "overload":
 				pip = _c("strain_overload")
 			elif str(vm["strain"]["state"]) == "rot":
 				pip = _c("strain_rot")
-			draw_rect(Rect2(at.x + 4, at.y + 33, 4, 3), pip, true)
-			draw_rect(Rect2(at.x + 22, at.y + 32, 4, 4), _power_color(str(portrait["power"])), true)
-			draw_rect(Rect2(at.x + 4, at.y + 37, 22, 1), _c("slate_mid"), true)
+			draw_rect(Rect2(rect.position.x + rect.size.x - 7, rect.position.y + 3, 3, 3), _power_color(str(vm["portrait"]["power"])), true)
+			draw_rect(Rect2(rect.position.x + 4, rect.position.y + 3, 3, 3), pip, true)
 		else:
-			draw_rect(Rect2(at.x + 3, at.y + 3, 24, 34), Color(0.12, 0.12, 0.14, 1), true)
-			draw_rect(Rect2(at.x + 10, at.y + 8, 10, 8), Color(0.28, 0.28, 0.32, 1), true)
-			draw_rect(Rect2(at.x + 8, at.y + 16, 14, 12), Color(0.22, 0.22, 0.26, 1), true)
+			draw_rect(Rect2(rect.position.x + 3, rect.position.y + 3, rect.size.x - 6, rect.size.y - 6), Color(0.12, 0.12, 0.14, 1), true)
 
 
 func _draw_portrait(at: Vector2i, vm: Dictionary) -> void:
@@ -120,80 +141,130 @@ func _draw_portrait(at: Vector2i, vm: Dictionary) -> void:
 	var hood := _c("hood")
 	var hood_l := _c("hood_light")
 	var skin := _c("skin")
-	draw_rect(Rect2(at.x + 3, at.y, 10, 8), outline, true)
-	draw_rect(Rect2(at.x + 4, at.y + 1, 8, 6), hood, true)
-	draw_rect(Rect2(at.x + 8, at.y + 2, 3, 3), hood_l, true)
-	draw_rect(Rect2(at.x + 9, at.y + 4, 3, 3), skin, true)
+	draw_rect(Rect2(at.x + 3, at.y, 10, 6), outline, true)
+	draw_rect(Rect2(at.x + 4, at.y + 1, 8, 4), hood, true)
+	draw_rect(Rect2(at.x + 8, at.y + 1, 3, 2), hood_l, true)
+	draw_rect(Rect2(at.x + 9, at.y + 3, 3, 2), skin, true)
 	if bool(vm["portrait"]["void_state"]):
-		draw_rect(Rect2(at.x + 10, at.y + 5, 2, 1), _c("strain_rot"), true)
+		draw_rect(Rect2(at.x + 10, at.y + 3, 2, 1), _c("strain_rot"), true)
 	else:
-		draw_rect(Rect2(at.x + 10, at.y + 5, 1, 1), outline, true)
-	draw_rect(Rect2(at.x + 2, at.y + 8, 12, 10), outline, true)
-	draw_rect(Rect2(at.x + 3, at.y + 9, 10, 8), hood, true)
-	draw_rect(Rect2(at.x, at.y + 9, 3, 6), _c("brass_dark"), true)
-	draw_rect(Rect2(at.x + 1, at.y + 10, 1, 3), _c("cyan"), true)
+		draw_rect(Rect2(at.x + 10, at.y + 3, 1, 1), outline, true)
+	draw_rect(Rect2(at.x + 2, at.y + 6, 12, 8), outline, true)
+	draw_rect(Rect2(at.x + 3, at.y + 7, 10, 6), hood, true)
+	draw_rect(Rect2(at.x, at.y + 7, 3, 5), _c("brass_dark"), true)
+	draw_rect(Rect2(at.x + 1, at.y + 8, 1, 2), _c("cyan"), true)
 
 
-func _clock(vm: Dictionary) -> void:
-	_plaque(CLOCK)
-	var center := Vector2i(350, 18)
+func _clock(rect: Rect2i, vm: Dictionary) -> void:
+	_panel(rect)
+	var period := str(vm["clock"]["period"])
+	var clock := str(vm["clock"]["display"])
+	var gear := 6 if rect.size.y < 32 else 8
+	_gear(Vector2i(rect.position.x + gear + 4, rect.position.y + int(rect.size.y / 2.0)), gear)
+	var text_x := rect.position.x + gear * 2 + 8
+	PixelFont.draw(self, Vector2i(text_x, rect.position.y + 4), period, _c("brass_hi"))
+	PixelFont.draw(self, Vector2i(text_x, rect.position.y + 14), clock, _c("brass"))
+
+
+func _gear(center: Vector2i, radius: int) -> void:
 	for i in 8:
 		var ang := float(i) * TAU / 8.0
-		var px := center.x + int(round(cos(ang) * 9.0))
-		var py := center.y + int(round(sin(ang) * 9.0))
-		draw_rect(Rect2(px - 1, py - 1, 2, 2), _c("brass"), true)
-	for y in range(-5, 6):
-		for x in range(-5, 6):
-			if x * x + y * y <= 22:
+		var px := center.x + int(round(cos(ang) * float(radius)))
+		var py := center.y + int(round(sin(ang) * float(radius)))
+		draw_rect(Rect2(px, py, 1, 1), _c("brass"), true)
+	for y in range(-radius + 2, radius - 1):
+		for x in range(-radius + 2, radius - 1):
+			if x * x + y * y <= (radius - 2) * (radius - 2):
 				draw_rect(Rect2(center.x + x, center.y + y, 1, 1), _c("slate"), true)
-	var period := str(vm["clock"]["period"])
-	if period == "DAY" or period == "DAWN" or period == "DUSK":
-		draw_rect(Rect2(center.x - 2, center.y - 2, 4, 4), _c("gold"), true)
-	else:
-		draw_rect(Rect2(center.x - 2, center.y - 2, 4, 4), _c("stream"), true)
-		draw_rect(Rect2(center.x, center.y - 2, 2, 4), _c("slate"), true)
-	var period_w := PixelFont.width(period)
-	PixelFont.draw(self, Vector2i(350 - int(period_w / 2.0), 32), period, _c("brass_hi"))
-	var clock := str(vm["clock"]["display"])
-	var clock_w := PixelFont.width(clock)
-	PixelFont.draw(self, Vector2i(350 - int(clock_w / 2.0), 42), clock, _c("brass"))
+	var period_dot := _c("gold")
+	draw_rect(Rect2(center.x - 1, center.y - 1, 2, 2), period_dot, true)
 
 
-func _vial(qty: int) -> void:
-	var x := int(VIAL.position.x)
-	var y := int(VIAL.position.y)
-	var glass := _c("cyan")
-	var dark := _c("cyan_dark")
-	var edge := _c("brass")
-	draw_rect(Rect2(x + 5, y, 4, 2), edge, true)
-	draw_rect(Rect2(x + 3, y + 2, 8, 2), edge, true)
-	draw_rect(Rect2(x + 2, y + 4, 10, 14), edge, true)
-	draw_rect(Rect2(x + 3, y + 5, 8, 12), dark, true)
-	var fill_h := 8 if qty > 0 else 0
-	if fill_h > 0:
-		draw_rect(Rect2(x + 3, y + 9, 8, fill_h), glass, true)
-	PixelFont.draw(self, Vector2i(x - 8, y + 6), str(qty), _c("brass_hi"))
+func _vial(rect: Rect2i, qty: int, key: String) -> void:
+	_panel(rect)
+	PixelFont.draw(self, Vector2i(rect.position.x + 3, rect.position.y + 3), key, _c("brass_hi"))
+	var x := rect.position.x + rect.size.x - 12
+	var y := rect.position.y + 4
+	draw_rect(Rect2(x + 3, y, 4, 2), _c("brass"), true)
+	draw_rect(Rect2(x + 2, y + 2, 6, 2), _c("brass"), true)
+	draw_rect(Rect2(x + 1, y + 4, 8, 12), _c("brass"), true)
+	draw_rect(Rect2(x + 2, y + 5, 6, 10), _c("cyan_dark"), true)
+	if qty > 0:
+		draw_rect(Rect2(x + 2, y + 9, 6, 6), _c("cyan"), true)
+	PixelFont.draw(self, Vector2i(rect.position.x + 3, rect.position.y + 14), str(qty), _c("brass"))
 
 
-func _hotbar(vm: Dictionary) -> void:
-	var actions: Array = vm["actions"]
-	for i in actions.size():
-		var at := Vector2(HOTBAR.position.x + i * (SLOT + SLOT_GAP), HOTBAR.position.y)
-		_plaque(Rect2(at, Vector2(SLOT, SLOT)))
-		if i == Game.flash_slot and Time.get_ticks_msec() < Game.flash_until:
-			draw_rect(Rect2(at.x + 2, at.y + 2, SLOT - 4, SLOT - 4), _c("brass_hi"), false, 1.0)
-		var icon_at := Vector2i(int(at.x + 7), int(at.y + 7))
-		match str(actions[i]):
-			"attack":
-				_icon_sword(icon_at)
-			"power_cycle":
-				_icon_flame(icon_at, _power_color(str(vm["active_power"])))
-			"stance_toggle":
-				_icon_cog(icon_at)
-			"guard_or_ward":
-				_icon_shield(icon_at)
-			"item":
-				_icon_flask(icon_at)
+func _hotbar(vm: Dictionary, layout: Dictionary, hover: String) -> void:
+	var slots: Array = vm["hints"]["slots"]
+	var frames: Array = layout["slots"]
+	for i in slots.size():
+		var slot: Dictionary = slots[i]
+		var rect: Rect2i = frames[i]
+		var lit := hover == str(slot["id"]) or (i == Game.flash_slot and Time.get_ticks_msec() < Game.flash_until)
+		_panel(rect, lit)
+		var label := str(slot["label"])
+		var key := str(slot["key"])
+		if rect.size.y >= 20:
+			PixelFont.draw(self, Vector2i(rect.position.x + 3, rect.position.y + 2), key, _c("brass"))
+			_icon_for(str(slot["id"]), Vector2i(rect.position.x + int((rect.size.x - 12) / 2.0), rect.position.y + 3), vm)
+			var label_w := PixelFont.width(label)
+			PixelFont.draw(self, Vector2i(rect.position.x + int((rect.size.x - label_w) / 2.0), rect.position.y + rect.size.y - 9), label, _c("brass_hi"))
+		else:
+			PixelFont.draw(self, Vector2i(rect.position.x + 3, rect.position.y + 4), key, _c("brass"))
+			_icon_for(str(slot["id"]), Vector2i(rect.position.x + 11, rect.position.y + 3), vm)
+			PixelFont.draw(self, Vector2i(rect.position.x + 25, rect.position.y + 4), label, _c("brass_hi"))
+
+
+func _icon_for(action: String, at: Vector2i, vm: Dictionary) -> void:
+	match action:
+		"attack":
+			_icon_sword(at)
+		"power_cycle":
+			_icon_flame(at, _power_color(str(vm["active_power"])))
+		"stance_toggle":
+			_icon_cog(at)
+		"guard_or_ward":
+			_icon_shield(at)
+		"item":
+			_icon_flask(at)
+
+
+func _tooltip(vm: Dictionary, layout: Dictionary, hover: String) -> void:
+	if not GameSettings.tooltips_enabled():
+		return
+	var id := hover
+	if id == "" and Time.get_ticks_msec() < Game.hint_until:
+		id = Game.hint_id
+	if id == "":
+		return
+	var lines_map: Dictionary = vm["hints"]["lines"]
+	if not lines_map.has(id):
+		return
+	var text := str(lines_map[id])
+	if text == "":
+		return
+	var wrapped := PixelFont.wrap(text, 220)
+	var max_w := 0
+	for line in wrapped:
+		max_w = maxi(max_w, PixelFont.width(line))
+	var width := max_w + 8
+	var height := wrapped.size() * 8 + 4
+	var anchor := HudLayout.anchor(layout, id)
+	var x := anchor.position.x
+	var y := anchor.position.y - height - 2
+	if y < 2:
+		y = anchor.position.y + anchor.size.y + 2
+	if x + width > 382:
+		x = 382 - width
+	if x < 2:
+		x = 2
+	if y + height > 214:
+		y = 214 - height
+	_panel(Rect2i(x, y, width, height))
+	var text_y := y + 3
+	for line in wrapped:
+		PixelFont.draw(self, Vector2i(x + 4, text_y), line, _c("brass_hi"))
+		text_y += 8
 
 
 func _stream_bar(rect: Rect2, pct: int, cap: int) -> void:
@@ -217,15 +288,11 @@ func _bar(rect: Rect2, frac: float, fill: Color, track: Color, markers: Array) -
 		var mx := int(rect.position.x + rect.size.x * float(marker))
 		if float(marker) >= 0.999:
 			mx = int(rect.position.x + rect.size.x) - 1
-		draw_rect(Rect2(mx, rect.position.y - 2, 1, rect.size.y + 3), _c("brass_hi"), true)
+		draw_rect(Rect2(mx, rect.position.y - 1, 1, rect.size.y + 2), _c("brass_hi"), true)
 
 
-func _plaque(rect: Rect2) -> void:
-	draw_rect(rect, _c("brass_dark"), true)
-	draw_rect(Rect2(rect.position.x + 1, rect.position.y + 1, rect.size.x - 2, rect.size.y - 2), _c("brass"), true)
-	draw_rect(Rect2(rect.position.x + 2, rect.position.y + 2, rect.size.x - 4, rect.size.y - 4), _c("slate"), true)
-	for corner in [Vector2(2, 2), Vector2(rect.size.x - 4, 2), Vector2(2, rect.size.y - 4), Vector2(rect.size.x - 4, rect.size.y - 4)]:
-		draw_rect(Rect2(rect.position + corner, Vector2(2, 2)), _c("brass_hi"), true)
+func _panel(rect: Rect2i, lit: bool = false) -> void:
+	PixelChrome.panel(self, rect, _pal, lit)
 
 
 func _gap_color(state: String) -> Color:
@@ -250,6 +317,13 @@ func _power_color(power: String) -> Color:
 			return _c("power_speed")
 		_:
 			return _c("brass")
+
+
+static func _layout_scale() -> int:
+	# The menu is fitted around the compact shell. Resume restores the chosen scale.
+	if Game.paused:
+		return 1
+	return GameSettings.hud_scale()
 
 
 func _c(key: String) -> Color:

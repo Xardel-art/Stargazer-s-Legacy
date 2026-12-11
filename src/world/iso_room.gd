@@ -42,7 +42,7 @@ func setup(zone: Dictionary) -> void:
 	var spawn: Dictionary = zone["spawn"]
 	_tile = Vector2i(int(spawn["x"]), int(spawn["y"]))
 	_origin = Vector2(16 + (_height - 1) * 16, 24)
-	_tiles_per_second = Formulas.exploration_tiles_per_second(Balance.data)
+	_tiles_per_second = Formulas.exploration_tiles_per_second(Balance.data) * GameSettings.walk_pace()
 	_build()
 	_place(1.0, _tile, _tile, _elev(_tile))
 	_camera.position = IsoMath.clamp_camera(_foot(_tile, _elev(_tile)), _bounds, Vector2(384, 216))
@@ -52,8 +52,9 @@ func setup(zone: Dictionary) -> void:
 func _process(delta: float) -> void:
 	if Game.paused:
 		return
-	# Re-read every frame so a Power cycle cannot become an overworld speed buff.
-	_tiles_per_second = Formulas.exploration_tiles_per_second(Balance.data)
+	# Base rate stays in balance.json. The settings pace is presentation only.
+	# Powers and Weapon Arts do not scale it.
+	_tiles_per_second = Formulas.exploration_tiles_per_second(Balance.data) * GameSettings.walk_pace()
 	if not _stepping:
 		if _path.is_empty():
 			_poll_keys()
