@@ -43,7 +43,7 @@ static func blocks_point(point: Vector2) -> bool:
 		if (rect as Rect2i).has_point(pixel):
 			return true
 	var chip: Rect2i = layout["chip"]
-	if chip.has_point(pixel) and str(DataIndex.zone(Game.zone_id)["density"]) != "D0":
+	if chip.has_point(pixel) and not Game.on_overworld and str(DataIndex.zone(Game.zone_id)["density"]) != "D0":
 		return true
 	return false
 

@@ -191,7 +191,7 @@ static func _settings(failed: Array) -> void:
 
 static func _copy(balance: Dictionary, failed: Array) -> void:
 	var ui: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/strings/en.json"))
-	for key in ["hp", "strain", "stream", "aura", "gap", "power_gem", "powers", "slots", "binds", "menu"]:
+	for key in ["hp", "strain", "stream", "aura", "gap", "power_gem", "powers", "slots", "binds", "menu", "world"]:
 		_walk_copy(ui[key], "en.%s" % key, failed)
 	var state := {
 		"hp": 96, "max_hp": 142, "strain": 24, "rot_stacks": 0, "stream_pct": 17,
