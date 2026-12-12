@@ -25,6 +25,7 @@ var _build := {"str": 1, "con": 1, "dex": 1, "int": 1, "luk": 1}
 var _bag_i := 0
 var _cluster_acc := 0.0
 var _seen_hour := -1
+var _pointer_hold := false
 
 
 func _ready() -> void:
@@ -58,6 +59,8 @@ func boot_now() -> void:
 	_viewport.pointer_left.connect(_menu.clear_pointer)
 	_viewport.pointer_pressed.connect(_menu.on_pointer_down)
 	_viewport.clicked.connect(_on_click)
+	_viewport.pointer_moved.connect(_on_pointer)
+	_viewport.pointer_released.connect(_on_release)
 	Game.gold = int(Balance.data["economy"]["starting_gold"])
 	Game.paused = true
 	_refresh_creation()
@@ -81,8 +84,58 @@ func _process(delta: float) -> void:
 	_watch_restock()
 
 
+func click_at(virtual_position: Vector2) -> void:
+	_on_click(virtual_position)
+
+
+func pointer_down(virtual_position: Vector2) -> void:
+	_on_click(virtual_position)
+
+
+func pointer_up(_virtual_position: Vector2) -> void:
+	_on_release(_virtual_position)
+
+
+func press_key(key: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode = key
+	event.pressed = true
+	event.echo = false
+	_unhandled_input(event)
+
+
+func _on_pointer(virtual_position: Vector2) -> void:
+	if _chrome == null or str(_chrome.mode) == "":
+		return
+	_chrome.hover_id = _chrome.hit_id(virtual_position)
+
+
+func _on_release(_virtual_position: Vector2) -> void:
+	if _pointer_hold:
+		_holding = false
+		_pointer_hold = false
+
+
 func _on_click(virtual_position: Vector2) -> void:
-	if Game.paused or _room == null or _chrome.mode != "":
+	if _menu != null and _menu.page() != "":
+		return
+	if _chrome != null and str(_chrome.mode) != "":
+		var panel := Rect2(_chrome._panel_rect())
+		if str(_chrome.mode) == "talk" or str(_chrome.mode) == "notes":
+			if panel.has_point(virtual_position):
+				_close_modal()
+			return
+		if str(_chrome.mode) == "ritual" and _chrome.result_shown and panel.has_point(virtual_position):
+			_close_modal()
+			return
+		_activate(_chrome.hit_id(virtual_position))
+		return
+	if Game.paused or _room == null:
+		return
+	var layout := HudLayout.build(1 if Game.paused else GameSettings.hud_scale())
+	var slot := HudLayout.hit(layout, virtual_position)
+	if slot != "" and Game.mode == "combat":
+		_hotbar_click(slot)
 		return
 	_room.on_click(virtual_position)
 
@@ -238,6 +291,8 @@ func _begin(state: Dictionary) -> void:
 	Game.paused = false
 	Game.mode = "explore"
 	_custom = false
+	_chrome.custom = false
+	_chrome.result_shown = false
 	_chrome.mode = ""
 	_node = "node_academy"
 	_enter_zone("academy_courtyard", true)
@@ -309,22 +364,32 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if Game.session.is_empty():
 		return
-	if _chrome.mode == "inventory":
+	if _chrome.mode == "inventory" or _chrome.mode == "combat_bag":
 		_bag_key(key)
+		return
+	if _chrome.mode == "talk":
+		if key == KEY_ENTER or key == KEY_SPACE or key == KEY_E:
+			_close_modal()
+		return
+	if _chrome.mode == "notes":
+		if key == KEY_ENTER or key == KEY_SPACE or key == KEY_C:
+			_close_modal()
+		return
+	if _chrome.mode == "ritual" and _ritual.is_empty():
+		if key == KEY_ENTER or key == KEY_SPACE:
+			_close_modal()
 		return
 	if _chrome.mode == "travel" and key == KEY_ENTER:
 		travel_to(_chrome.tab)
 		return
-	if _chrome.mode == "travel" and key == KEY_UP:
-		_chrome.tab = maxi(0, _chrome.tab - 1)
-		return
-	if _chrome.mode == "travel" and key == KEY_DOWN:
-		_chrome.tab += 1
+	if _chrome.mode == "travel" and (key == KEY_UP or key == KEY_DOWN):
+		_nudge_list(travel_choices().size(), 1 if key == KEY_DOWN else -1)
 		return
 	if _chrome.mode == "shop" and key == KEY_ENTER:
-		var goods := WorldRules.shop_goods()
-		if _chrome.tab < goods.size():
-			shop_buy(str(goods[_chrome.tab]))
+		_buy_selected()
+		return
+	if _chrome.mode == "shop" and (key == KEY_UP or key == KEY_DOWN):
+		_nudge_list(WorldRules.shop_goods().size(), 1 if key == KEY_DOWN else -1)
 		return
 	if not _ritual.is_empty():
 		if key == KEY_F and str(_ritual.get("phase", "")) == "prepare":
@@ -419,7 +484,9 @@ func _bag_key(key: Key) -> void:
 	elif key == KEY_UP:
 		_bag_i = maxi(0, _bag_i - 1)
 	elif key == KEY_DOWN:
-		_bag_i += 1
+		_bag_i = mini(_bag_limit(), _bag_i + 1)
+	elif key == KEY_ENTER or key == KEY_E:
+		_use_selected_item()
 	elif _chrome.tab == 1 and key >= KEY_1 and key <= KEY_3:
 		_assign_belt(key - KEY_1)
 	_refresh_bag()
@@ -709,6 +776,7 @@ func _resolve_ritual() -> void:
 			Game.session = ProgressRules.apply_failure(Game.session, Balance.data)
 			_chrome.ritual_note = _ui("wall_holds")
 	_ritual = {}
+	_chrome.result_shown = true
 	Game.paused = false
 
 
@@ -721,8 +789,123 @@ func _roll() -> float:
 func _close_ritual() -> void:
 	_ritual = {}
 	_holding = false
+	_pointer_hold = false
+	_chrome.result_shown = false
 	_chrome.mode = ""
 	Game.paused = false
+
+
+func _activate(id: String) -> void:
+	if id == "close" or id == "dismiss":
+		_close_modal()
+		return
+	if _chrome.mode == "talk" or _chrome.mode == "notes":
+		_close_modal()
+		return
+	if _chrome.mode == "creation":
+		_activate_creation(id)
+	elif _chrome.mode == "travel" and id.begins_with("row_"):
+		travel_to(int(id.trim_prefix("row_")))
+	elif _chrome.mode == "shop" and id.begins_with("row_"):
+		_chrome.tab = int(id.trim_prefix("row_"))
+		_buy_selected()
+	elif _chrome.mode == "inventory" or _chrome.mode == "combat_bag":
+		_activate_bag(id)
+	elif _chrome.mode == "ritual":
+		if id == "hold" and not _chrome.result_shown:
+			_holding = true
+			_pointer_hold = true
+		elif id == "force":
+			_force = not _force
+
+
+func _activate_creation(id: String) -> void:
+	if id.begins_with("preset_"):
+		confirm_preset(int(id.trim_prefix("preset_")))
+	elif id == "customize":
+		_custom = true
+		_refresh_creation()
+	elif id == "species":
+		var species: Array = CreationCatalog.customize()["species"]
+		_species_i = (_species_i + 1) % species.size()
+		_refresh_creation()
+	elif id.begins_with("plus_") or id.begins_with("minus_"):
+		_stat_i = int(id.get_slice("_", 1))
+		_nudge_stat(1 if id.begins_with("plus_") else -1)
+	elif id.begins_with("stat_"):
+		_stat_i = int(id.trim_prefix("stat_"))
+		_refresh_creation()
+	elif id == "confirm":
+		var species_name := str(CreationCatalog.customize()["species"][_species_i])
+		confirm_custom(species_name, _build)
+
+
+func _activate_bag(id: String) -> void:
+	if id.begins_with("tab_"):
+		_chrome.tab = int(id.trim_prefix("tab_"))
+		_bag_i = 0
+		_refresh_bag()
+		return
+	if not id.begins_with("item_"):
+		return
+	var index := int(id.trim_prefix("item_"))
+	if index == _bag_i and _chrome.tab == 0:
+		_use_selected_item()
+		return
+	_bag_i = index
+	_refresh_bag()
+
+
+func _nudge_list(count: int, step: int) -> void:
+	if count <= 0:
+		_chrome.tab = 0
+		return
+	_chrome.tab = clampi(_chrome.tab + step, 0, count - 1)
+
+
+func _buy_selected() -> void:
+	var goods := WorldRules.shop_goods()
+	if _chrome.tab < goods.size():
+		shop_buy(str(goods[_chrome.tab]))
+
+
+func _bag_limit() -> int:
+	return maxi(0, _chrome.lines.size() - 1)
+
+
+func _use_selected_item() -> void:
+	if Game.session.is_empty() or _chrome.tab != 0:
+		return
+	var items: Array = Game.session["inventory"]
+	if _bag_i < 0 or _bag_i >= items.size():
+		return
+	var used: Dictionary = WorldRules.use_item(Game.session, str(items[_bag_i]["item_id"]), Game.mode == "combat", Balance.data)
+	if bool(used.get("ok", false)):
+		used.erase("ok")
+		used.erase("atb_cost")
+		Game.session = used
+	_refresh_bag()
+
+
+func _hotbar_click(slot: String) -> void:
+	if slot == "attack":
+		if _fight != null:
+			_fight.player_strike(Balance.data)
+			_sync_fight_hp()
+	elif slot == "power_cycle":
+		_cycle_power()
+	elif slot == "stance_toggle":
+		_toggle_stance()
+	elif slot == "item":
+		_use_belt()
+
+
+func _cycle_power() -> void:
+	var order := ["strength", "defence", "speed"]
+	var pc: Dictionary = Game.session["party"][0]
+	var current := str(pc.get("active_power", ""))
+	var index := order.find(current)
+	_set_power(order[(index + 1) % order.size()])
 
 
 func _open_travel() -> void:
@@ -755,19 +938,23 @@ func _close_modal() -> void:
 	if _chrome.mode == "creation":
 		return
 	_chrome.mode = ""
+	_chrome.result_shown = false
+	_chrome.hover_id = ""
 	Game.inventory_open = false
 
 
 func _refresh_creation() -> void:
+	_chrome.custom = _custom
+	_chrome.cursor = _stat_i
 	var lines: Array = []
 	if not _custom:
+		_chrome.lines = lines
 		return
 	var species: Array = CreationCatalog.customize()["species"]
 	lines.append(str(species[_species_i]).to_upper())
 	var keys := ["str", "con", "dex", "int", "luk"]
 	for i in keys.size():
-		var mark := ">" if i == _stat_i else " "
-		lines.append("%s%s %d" % [mark, str(keys[i]).to_upper(), int(_build[keys[i]])])
+		lines.append("%s %d" % [str(keys[i]).to_upper(), int(_build[keys[i]])])
 	_chrome.lines = lines
 
 
@@ -783,14 +970,14 @@ func _refresh_shop() -> void:
 
 func _refresh_bag() -> void:
 	var lines: Array = []
+	_chrome.cursor = _bag_i
 	if Game.session.is_empty():
 		_chrome.lines = lines
 		return
 	if _chrome.tab == 0 or _chrome.mode == "combat_bag":
 		var items: Array = Game.session["inventory"]
 		for i in items.size():
-			var mark := ">" if i == _bag_i else " "
-			lines.append("%s%s x%d" % [mark, str(items[i]["item_id"]).trim_prefix("item_"), int(items[i]["qty"])])
+			lines.append("%s x%d" % [str(items[i]["item_id"]).trim_prefix("item_"), int(items[i]["qty"])])
 	elif _chrome.tab == 1:
 		var slots: Array = Game.session["belt"]["slots"]
 		for i in slots.size():

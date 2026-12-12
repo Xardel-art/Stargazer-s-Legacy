@@ -7,6 +7,7 @@ signal clicked(virtual_position: Vector2)
 signal pointer_moved(virtual_position: Vector2)
 signal pointer_left
 signal pointer_pressed(virtual_position: Vector2)
+signal pointer_released(virtual_position: Vector2)
 
 var world: Node2D
 var hud_layer: CanvasLayer
@@ -63,6 +64,12 @@ func build() -> void:
 		_relayout()
 
 
+static func to_virtual(mouse_in_root: Vector2, display_origin: Vector2, display_scale: int) -> Vector2:
+	if display_scale <= 0:
+		return Vector2(-1, -1)
+	return (mouse_in_root - display_origin) / float(display_scale)
+
+
 func relayout() -> void:
 	_relayout()
 
@@ -87,18 +94,25 @@ func _on_gui(event: InputEvent) -> void:
 	var mouse := event as InputEventMouse
 	var local := mouse.position - _display.position
 	var inside := local.x >= 0.0 and local.y >= 0.0 and local.x < _display.size.x and local.y < _display.size.y
+	var virtual := to_virtual(mouse.position, _display.position, scale)
 	if event is InputEventMouseMotion:
 		if inside and scale > 0:
-			pointer_moved.emit(local / float(scale))
+			pointer_moved.emit(virtual)
 		else:
 			pointer_left.emit()
 		return
-	if not inside or scale <= 0 or not (event is InputEventMouseButton):
+	if scale <= 0 or not (event is InputEventMouseButton):
 		return
 	var button := event as InputEventMouseButton
-	if not button.pressed or button.button_index != MOUSE_BUTTON_LEFT:
+	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
-	var virtual := local / float(scale)
-	pointer_moved.emit(virtual)
-	pointer_pressed.emit(virtual)
-	clicked.emit(virtual)
+	if not inside:
+		virtual = Vector2(-1, -1)
+	if button.pressed:
+		if not inside:
+			return
+		pointer_moved.emit(virtual)
+		pointer_pressed.emit(virtual)
+		clicked.emit(virtual)
+	else:
+		pointer_released.emit(virtual)
