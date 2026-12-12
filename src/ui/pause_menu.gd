@@ -17,6 +17,7 @@ const LABEL_KEY := {
 	"pause_key": "pause",
 	"tooltips": "tips",
 	"hud_scale": "hud",
+	"reduce_flash": "flash",
 }
 
 var _model := MenuModel.new()
@@ -241,6 +242,8 @@ func _value(id: String, kind: String) -> String:
 				enabled = bool(GameSettings.data["graphics"]["vsync"])
 			elif id == "tooltips":
 				enabled = bool(GameSettings.data["gameplay"]["tooltips"])
+			elif id == "reduce_flash":
+				enabled = bool(GameSettings.data["gameplay"]["reduce_flash"])
 			return str(menu["on"] if enabled else menu["off"])
 		"choice":
 			if id == "scale":

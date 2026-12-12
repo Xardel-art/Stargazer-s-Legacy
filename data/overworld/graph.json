@@ -54,28 +54,53 @@
       "to": "node_crossroads",
       "hours": 8,
       "spline_id": "road_academy_crossroads",
-      "encounter_table": "road_tier0"
+      "encounter_table": "road_tier0",
+      "max_ambush_per_traversal": 1,
+      "ambush_chance_first": 0.4,
+      "ambush_chance_later": 0
     },
     {
       "from": "node_crossroads",
       "to": "node_ford",
       "hours": 6,
       "spline_id": "road_crossroads_ford",
-      "encounter_table": "road_tier0"
+      "encounter_table": "road_tier0",
+      "max_ambush_per_traversal": 1,
+      "ambush_chance_first": 0.4,
+      "ambush_chance_later": 0.25
     },
     {
       "from": "node_crossroads",
       "to": "node_ruins",
       "hours": 6,
       "spline_id": "road_crossroads_ruins",
-      "encounter_table": "road_tier0"
+      "encounter_table": "road_tier0",
+      "max_ambush_per_traversal": 1,
+      "ambush_chance_first": 0.4,
+      "ambush_chance_later": 0.25
     },
     {
       "from": "node_crossroads",
       "to": "node_verdant",
       "hours": 8,
       "spline_id": "road_crossroads_verdant",
-      "encounter_table": "road_tier0"
+      "encounter_table": "road_tier0",
+      "max_ambush_per_traversal": 1,
+      "ambush_chance_first": 0.4,
+      "ambush_chance_later": 0.25
+    },
+    {
+      "from": "node_ford",
+      "to": "node_ruins",
+      "hours": 4,
+      "spline_id": "road_ford_ruins",
+      "encounter_table": "road_tier0",
+      "kind": "dirt_track",
+      "unlock_flag": "ford_cleared",
+      "bidirectional": true,
+      "max_ambush_per_traversal": 1,
+      "ambush_chance_first": 0.4,
+      "ambush_chance_later": 0.25
     }
   ],
   "clock": {

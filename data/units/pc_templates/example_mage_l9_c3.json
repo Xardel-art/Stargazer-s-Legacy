@@ -19,7 +19,7 @@
   },
   "mana": {
     "level": 9,
-    "stream_pct": 100,
+    "stream_pct": 5,
     "path": "mage",
     "lower_core_open": false,
     "circle": 3

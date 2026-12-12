@@ -92,6 +92,141 @@
     },
     "tiles": {
       "type": "object"
+    },
+    "lighting": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "engineered_lamps": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "scout_note": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "retreat_to": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "retreat_density_immediate": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "anomalies": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "footprint_override": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "cover_pillars_every_tiles": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "enemy_mage_circle_max": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "back_chamber": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "reward": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "on_clear_set_flag": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "patrols": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "optional_npc_hook": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
+    },
+    "services": {
+      "type": [
+        "object",
+        "array",
+        "string",
+        "boolean",
+        "integer"
+      ]
     }
   }
 }

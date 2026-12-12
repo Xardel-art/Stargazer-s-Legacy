@@ -7,8 +7,8 @@
   "species": "beast",
   "phase": 1,
   "footprint": {
-    "w": 1,
-    "h": 1
+    "w": 2,
+    "h": 2
   },
   "sprite_id": "mobs/verdant_alpha",
   "stats": {

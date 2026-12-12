@@ -1,0 +1,264 @@
+class_name SaveCodec
+extends RefCounted
+
+## Save v2. Derived values are omitted. Version 3 and mid-fight writes fail.
+
+
+static func migrate_save(doc: Dictionary) -> Dictionary:
+	var version := int(doc.get("version", 0))
+	if version > 2:
+		return {"ok": false, "error": "unsupported_save_version"}
+	if version == 2:
+		return {"ok": true, "save": doc.duplicate(true)}
+	return {"ok": true, "save": _from_v1(doc)}
+
+
+static func save_document(state: Dictionary) -> Dictionary:
+	var mode := str(state.get("location", {}).get("mode", "exploration"))
+	if mode == "combat" or str(state.get("runtime_mode", "")) == "combat":
+		return {"ok": false, "error": "no_midfight_save"}
+	var doc := _project(state)
+	doc["combat"] = null
+	doc["version"] = 2
+	return {"ok": true, "save": doc}
+
+
+static func load_document(doc: Dictionary) -> Dictionary:
+	var parsed = JSON.parse_string(JSON.stringify(doc))
+	return _coerce(parsed)
+
+
+static func roundtrip(state: Dictionary) -> Dictionary:
+	var saved := save_document(state)
+	if not bool(saved["ok"]):
+		return saved
+	return {"ok": true, "save": load_document(saved["save"])}
+
+
+static func _from_v1(doc: Dictionary) -> Dictionary:
+	var save := _blank()
+	save["migrated_from"] = 1
+	save["gold"] = int(doc.get("gold", save["gold"]))
+	save["rng_seed"] = int(doc.get("rng_seed", save["rng_seed"]))
+	if typeof(doc.get("calendar")) == TYPE_DICTIONARY:
+		var calendar: Dictionary = doc["calendar"]
+		if calendar.has("total_minutes"):
+			save["calendar"]["total_minutes"] = int(calendar["total_minutes"])
+		elif calendar.has("hour"):
+			save["calendar"]["total_minutes"] = int(calendar["hour"]) * 60 + int(calendar.get("minute", 0))
+		var tod := str(calendar.get("tod", "day")).to_lower()
+		if tod in ["dawn", "day", "dusk", "night"]:
+			save["calendar"]["tod"] = tod
+	var flags: Dictionary = doc.get("flags", {})
+	save["flags"]["lv9_wall_broken"] = bool(flags.get("lv9_wall_broken", false))
+	save["flags"]["alpha_cleared"] = bool(flags.get("alpha_cleared", flags.get("verdant_monolith_cleared", false)))
+	save["flags"]["void_seen"] = bool(flags.get("void_seen", false))
+	save["flags"]["rot_seen"] = bool(flags.get("rot_seen", false))
+	save["flags"]["ford_cleared"] = bool(flags.get("ford_cleared", false))
+	var party = doc.get("party", [])
+	if typeof(party) == TYPE_ARRAY and not party.is_empty() and typeof(party[0]) == TYPE_DICTIONARY:
+		var old: Dictionary = party[0]
+		var pc: Dictionary = save["party"][0]
+		if typeof(old.get("stats")) == TYPE_DICTIONARY:
+			pc["stats"] = old["stats"].duplicate()
+		if typeof(old.get("mana")) == TYPE_DICTIONARY:
+			for key in old["mana"].keys():
+				if pc["mana"].has(key):
+					pc["mana"][key] = old["mana"][key]
+		if old.has("hp"):
+			pc["hp"] = int(old["hp"])
+		if old.has("strain"):
+			pc["strain"] = int(old["strain"])
+		var strain_state := str(old.get("strain_state", "safe"))
+		pc["strain_state"] = strain_state if strain_state in ["safe", "overload", "rot"] else "safe"
+		pc["rot"]["tier"] = "mild" if pc["strain_state"] == "rot" else "none"
+		var mapped := _map_trait(old.get("traits", []))
+		if mapped != "":
+			pc["traits"] = [mapped]
+		var path := str(pc["mana"].get("path", "martialist"))
+		if not old.get("mana", {}).has("circle"):
+			pc["mana"]["circle"] = 1 if path == "mage" else 0
+		pc["methods"]["equipped_id"] = "method_basic_sword"
+	elif typeof(party) == TYPE_ARRAY and not party.is_empty():
+		save["party"][0]["instance_id"] = str(party[0])
+	return save
+
+
+static func _map_trait(traits) -> String:
+	var table := {
+		"trait_gungnir_minor": "trait_far_sight",
+		"trait_hephaistos_minor": "trait_forged_body",
+		"trait_far_sight": "trait_far_sight",
+		"trait_forged_body": "trait_forged_body",
+		"trait_mana_reader": "trait_mana_reader",
+		"trait_wanderer": "trait_wanderer",
+	}
+	if typeof(traits) != TYPE_ARRAY:
+		return ""
+	for entry in traits:
+		var key := str(entry)
+		if table.has(key):
+			return str(table[key])
+	return ""
+
+
+static func _project(state: Dictionary) -> Dictionary:
+	var save := _blank()
+	save["slot"] = int(state.get("slot", 0))
+	save["rng_seed"] = int(state.get("rng_seed", save["rng_seed"]))
+	save["gold"] = int(state.get("gold", 0))
+	save["explore_tick_accum_s"] = float(state.get("explore_tick_accum_s", 0))
+	save["tutorial_seen"] = (state.get("tutorial_seen", []) as Array).duplicate()
+	if typeof(state.get("calendar")) == TYPE_DICTIONARY:
+		save["calendar"] = state["calendar"].duplicate()
+	if typeof(state.get("location")) == TYPE_DICTIONARY:
+		save["location"] = state["location"].duplicate()
+		save["location"]["mode"] = "exploration" if str(save["location"]["mode"]) == "combat" else save["location"]["mode"]
+	if typeof(state.get("flags")) == TYPE_DICTIONARY:
+		for key in save["flags"].keys():
+			if state["flags"].has(key):
+				save["flags"][key] = state["flags"][key]
+	if typeof(state.get("adaptation")) == TYPE_DICTIONARY:
+		save["adaptation"]["verdant"] = int(state["adaptation"].get("verdant", 0))
+	if typeof(state.get("world")) == TYPE_DICTIONARY:
+		for key in save["world"].keys():
+			if state["world"].has(key):
+				save["world"][key] = _plain(state["world"][key])
+	if typeof(state.get("inventory")) == TYPE_ARRAY:
+		save["inventory"] = _plain(state["inventory"])
+	if typeof(state.get("belt")) == TYPE_DICTIONARY:
+		save["belt"] = _plain(state["belt"])
+	if typeof(state.get("party")) == TYPE_ARRAY and not state["party"].is_empty():
+		save["party"] = [_project_pc(state["party"][0])]
+	save["combat"] = null
+	return save
+
+
+static func _project_pc(pc: Dictionary) -> Dictionary:
+	var out: Dictionary = _blank()["party"][0]
+	for key in out.keys():
+		if pc.has(key):
+			out[key] = _plain(pc[key])
+	out["crests"] = []
+	return out
+
+
+static func _plain(value):
+	if typeof(value) == TYPE_DICTIONARY:
+		var out := {}
+		for key in value.keys():
+			out[key] = _plain(value[key])
+		return out
+	if typeof(value) == TYPE_ARRAY:
+		var out: Array = []
+		for entry in value:
+			out.append(_plain(entry))
+		return out
+	return value
+
+
+static func _coerce(value):
+	if typeof(value) == TYPE_FLOAT:
+		if is_equal_approx(value, floor(value)):
+			return int(value)
+		return value
+	if typeof(value) == TYPE_DICTIONARY:
+		var out := {}
+		for key in value.keys():
+			out[key] = _coerce(value[key])
+		return out
+	if typeof(value) == TYPE_ARRAY:
+		var out: Array = []
+		for entry in value:
+			out.append(_coerce(entry))
+		return out
+	return value
+
+
+static func _blank() -> Dictionary:
+	return {
+		"version": 2,
+		"slot": 0,
+		"rng_seed": 1017,
+		"calendar": {"year": 1017, "total_minutes": 600, "tod": "day"},
+		"location": {
+			"mode": "exploration",
+			"overworld_node": "node_academy",
+			"zone_id": "academy_courtyard",
+			"cell": [4, 4],
+			"facing": "se",
+			"last_hub": "node_academy",
+		},
+		"explore_tick_accum_s": 0,
+		"party": [_blank_pc()],
+		"gold": 50,
+		"inventory": [],
+		"belt": {"slots": [null, null, null], "selected": 0},
+		"flags": {
+			"taught_rps": false,
+			"lv9_wall_broken": false,
+			"alpha_cleared": false,
+			"void_seen": false,
+			"rot_seen": false,
+			"ford_cleared": false,
+			"stream_shrine_attuned": false,
+			"tutorial_free_tonic_given": false,
+			"rumors": [],
+		},
+		"adaptation": {"verdant": 0},
+		"world": {
+			"encounters_cleared": [],
+			"respawn_at_total_minutes": {},
+			"shop_stock": {},
+			"cluster_time_s": {},
+			"combat_wins_in_5a": 0,
+		},
+		"tutorial_seen": [],
+		"cultivation": null,
+		"combat": null,
+	}
+
+
+static func _blank_pc() -> Dictionary:
+	return {
+		"instance_id": "pc_1",
+		"species": "human",
+		"stats": {"str": 7, "con": 6, "dex": 6, "int": 4, "luk": 5},
+		"mana": {
+			"level": 4,
+			"xp": 0,
+			"stream_pct": 5,
+			"stream_xp": 125,
+			"path": "martialist",
+			"circle": 0,
+			"lower_core_open": false,
+			"imbued": [],
+			"learned_attributes": [],
+		},
+		"hp": 100,
+		"strain": 0,
+		"strain_state": "safe",
+		"rot": {"tier": "none"},
+		"void": {"seen": false, "active": false, "turns_left": 0, "available": false},
+		"shattered_circuits": false,
+		"traits": ["trait_forged_body"],
+		"crests": [],
+		"methods": {"equipped_id": "method_basic_sword", "learned": [{"method_id": "method_basic_sword", "uses": 0, "pips": 0}]},
+		"weapon_arts": {"equipped_id": null, "active_stance": null, "learned": []},
+		"active_power": "strength",
+		"active_effects": [],
+		"cooldowns": {},
+		"pill_state": {"toxicity": null, "tolerance": {}},
+		"breakthrough": {
+			"lv9_wall_broken": false,
+			"attempts": 0,
+			"pity_bonus": 0,
+			"stream_shrine_attempts": 0,
+			"stream_walls_broken_pct": [],
+			"unspent_attribute_points": 0,
+			"unlocked_power_tier": "novice",
+		},
+		"loadout": {"weapon": null},
+		"hotbar": ["method_basic_sword", "power_cycle", "stance_0", "tech_guard", "belt"],
+		"bonus_max_hp": 0,
+	}

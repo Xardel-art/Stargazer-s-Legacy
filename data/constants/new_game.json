@@ -1,5 +1,5 @@
 {
-  "$schema": "schemas/save_state.schema.json",
+  "$schema": "schemas/new_game.schema.json",
   "version": 1,
   "slot": "new_game",
   "calendar": {

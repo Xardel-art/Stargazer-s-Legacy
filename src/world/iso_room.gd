@@ -50,13 +50,13 @@ func setup(zone: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
-	if Game.paused:
+	if Game.paused or Game.inventory_open:
 		return
 	# Base rate stays in balance.json. The settings pace is presentation only.
 	# Powers and Weapon Arts do not scale it.
 	_tiles_per_second = Formulas.exploration_tiles_per_second(Balance.data) * GameSettings.walk_pace()
 	if not _stepping:
-		if _path.is_empty():
+		if _path.is_empty() and Game.mode != "combat":
 			_poll_keys()
 		if not _path.is_empty():
 			var next: Vector2i = _path.pop_front()
@@ -195,13 +195,14 @@ func _build() -> void:
 
 
 func _update_marker() -> void:
+	var palette: Dictionary = DataIndex.art["palette"]
 	match Game.active_power:
 		"strength":
-			_marker.modulate = Color.html("d04545")
+			_marker.modulate = Color.html(str(palette["power_strength"]))
 		"defence":
-			_marker.modulate = Color.html("e0b050")
+			_marker.modulate = Color.html(str(palette["power_defence"]))
 		"speed":
-			_marker.modulate = Color.html("40a868")
+			_marker.modulate = Color.html(str(palette["power_speed"]))
 		_:
 			_marker.modulate = Color.WHITE
 

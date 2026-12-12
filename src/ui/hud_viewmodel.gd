@@ -52,7 +52,7 @@ static func build(state: Dictionary, ui: Dictionary, balance: Dictionary, bindin
 			"value": strain_value,
 			"state": strain_state,
 			"label": str(ui["strain"]),
-			"markers": StrainModel.marker_fractions(balance),
+			"markers": _strain_markers(balance),
 		},
 		"stream": {
 			"pct": mini(stream_pct, int(balance["phase1_caps"]["stream_pct"])),
@@ -87,7 +87,7 @@ static func build(state: Dictionary, ui: Dictionary, balance: Dictionary, bindin
 		"path": path,
 		"actions": ["attack", "power_cycle", "stance_toggle", "guard_or_ward", "item"],
 		"hints": hints,
-		"forbidden_labels": ["MP", "Mana Points", "Steam"],
+		"forbidden_labels": forbidden_label_list(),
 	}
 
 
@@ -128,6 +128,20 @@ static func drawn_strings(vm: Dictionary) -> PackedStringArray:
 	if str(hints.get("vial_key", "")) != "":
 		out.append(str(hints["vial_key"]))
 	return out
+
+
+static func _strain_markers(balance: Dictionary) -> Array:
+	var markers: Array = StrainModel.marker_fractions(balance)
+	var cap := float(balance["cluster"].get("exploration_strain_cap", 75))
+	markers.append(cap / float(balance["strain"]["max"]))
+	return markers
+
+
+static func forbidden_label_list() -> Array:
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/lore_denylist.json"))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return []
+	return parsed.get("forbidden_ui_terms", [])
 
 
 static func contains_forbidden(text: PackedStringArray, labels: Array) -> String:

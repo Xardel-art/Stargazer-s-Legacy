@@ -43,6 +43,9 @@
     },
     "rewards": {
       "type": "object"
+    },
+    "on_clear_set_flag": {
+      "type": "string"
     }
   }
 }

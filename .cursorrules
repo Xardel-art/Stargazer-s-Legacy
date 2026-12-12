@@ -77,3 +77,27 @@ The Project Bible is docs/PROJECT_BIBLE.md. Data lives in /data and must match /
 
 ## Engineering manners
 - Prefer small, modular diffs. Do not rewrite the Bible or team specs unless asked.
+
+## M4 DELTA (supersedes conflicting lines above)
+### Controls & hotbar
+- Hotbar (5 slots): (1) Attack/Method, (2) Active Three Power, (3) Weapon Art Stance (hidden-locked until the Forge Primer is read), (4) Guard/Ward, (5) Quick Belt item. No sixth slot. Keys 1-5 mirror slots.
+- Combat keys: click-to-move, Q/W/E = Strength/Defence/Speed, R = Stance, Space = Guard/Wait, F = use belt item (50% ATB), Shift+F = cycle belt, Tab = inspect, X = 1x/2x, I = view-only drawer. Exploration keys: WASD/arrows, E interact, I inventory (pauses clock + AI), C sheet, M map, Esc pause.
+- Power colours+shapes are fixed: STR #B5332A triangle, DEF #D4A64A square, SPD #3E8E41 diamond. Cyan is reserved for Mana/Cluster/Quick-vial. Never colour alone.
+### Numbers live only in data/balance.json (balance_v2)
+- Exploration Cluster tick = 6 s real (3 in-game min). Exploration Strain never exceeds 75; combat/cultivation adders ignore the cap. Harsh chip never reduces HP below 1 outside combat.
+- Stealth: cone 90 deg; day 5, night 3, lit +2 (not inside Clusters), rear radius 1, Suspicious grace 1.5 s, ambush = +25% starting ATB.
+- No artificial/engineered lamps in Verdant 5A/5B. Spells work in Clusters; magic tools fail at density >= D1.
+- ActivePill = clamp(max(active bonuses), 0, 2); one Resistance pill active at a time. Imbued attribute always counts for AttributeMatch; learned only while its source is active; exploration ticks use imbued only.
+- Mage casting: capacity_model is data-driven (binary_pips default). binary: capacity 2^(N-1), cost 2^(c-1), max 3 queued casts/turn, C1 instant. spell_base_mult 1.5^(c-1) is a toggle in balance.json (Earth playtest). Mana Reversal only per balance.circles.mana_reversal.
+- Methods are a passive loadout: no numeric bonus, no Method-vs-Method RPS, no Martial Mastery, no Exploding Heart, no Gentle Sword. Zeroth Stance is incompatible with Three Powers; no overdrive for Zeroth.
+- Heritage Traits (Far Sight, Forged Body, Mana Reader, Wanderer) are the only starter passives. party[].crests stays empty. No Crest transformations, Unique Powers, Sage. Trait bonuses never touch raw CON. There is no hit/miss roll anywhere.
+### Items, economy, save
+- Only items in data/phase1_whitelist.json exist. Void Pill, Frost Walker, Emerald poisons/gourds, Explosive Daggers, Iron Sand are NOT implemented. No pill tolerance/toxicity (reserved nullable fields only).
+- Prices/fees come from balance.economy and items.json. Defeat fee = 10% (min 5, max 25, <= gold). Church Shrine = min(gold, 25), never refuses.
+- Save version 2 (schemas/save_state.schema.json). Derived values are never saved. No mid-fight save. Unknown future versions must fail loudly.
+- Item display_name <= 24 chars, short_name <= 16; every HUD/tooltip line <= 26 chars; toasts <= 2 lines.
+### Lore
+- Canonical spellings: Lemegeton, Héphaïstos, Defence, Alphere Ouranos. Never write a variant of Lemegeton anywhere; validators use data/lore_denylist.json patterns only.
+- Profile-only names and terms in data/lore_denylist.json are forbidden in data/, src/, ui/ (docs/ exempt; data/optional/xardel_flags.json exempt).
+### Engineering manners
+- If a UX detail is not specified, leave TODO(UX) with a one-line question; never guess a layout, hotkey, colour, or string. Do not invent a second balance table.

@@ -29,7 +29,8 @@
         "spell",
         "ward",
         "item",
-        "void_state"
+        "void_state",
+        "weapon_art"
       ]
     },
     "phase": {

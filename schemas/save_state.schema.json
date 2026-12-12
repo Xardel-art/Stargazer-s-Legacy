@@ -1,71 +1,760 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "save_state.schema.json",
+  "$id": "schemas/save_state.schema.json",
+  "title": "Tiamara save state v2 (supersedes save_v1)",
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "$schema",
     "version",
+    "slot",
+    "rng_seed",
     "calendar",
-    "gold",
+    "location",
+    "explore_tick_accum_s",
     "party",
-    "location"
+    "gold",
+    "inventory",
+    "belt",
+    "flags",
+    "adaptation",
+    "world",
+    "tutorial_seen",
+    "combat"
   ],
   "properties": {
-    "$schema": {
-      "type": "string"
-    },
     "version": {
-      "type": "integer"
+      "const": 2
     },
-    "slot": {
-      "type": "string"
-    },
-    "calendar": {
-      "type": "object"
-    },
-    "gold": {
-      "type": "integer"
-    },
-    "party": {
-      "type": "array"
-    },
-    "location": {
-      "type": "object"
-    },
-    "flags": {
-      "type": "object"
-    },
-    "adaptation": {
-      "type": "object"
-    },
-    "inventory": {
-      "type": "array"
-    },
-    "hotbar": {
-      "type": "array"
-    },
-    "strain": {
-      "type": "integer"
-    },
-    "stream_pct": {
-      "type": "integer"
-    },
-    "active_power": {
+    "migrated_from": {
       "enum": [
-        "strength",
-        "defence",
-        "speed"
+        null,
+        1
       ]
     },
-    "weapon_art_stance": {
+    "slot": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "rng_seed": {
       "type": "integer"
     },
-    "rot_stacks": {
-      "type": "integer"
+    "calendar": {
+      "type": "object",
+      "required": [
+        "year",
+        "total_minutes",
+        "tod"
+      ],
+      "properties": {
+        "year": {
+          "const": 1017
+        },
+        "total_minutes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tod": {
+          "enum": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        }
+      },
+      "additionalProperties": false
     },
-    "shattered_circuits": {
-      "type": "boolean"
+    "location": {
+      "type": "object",
+      "required": [
+        "mode",
+        "overworld_node",
+        "zone_id",
+        "cell",
+        "last_hub"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "overworld",
+            "exploration",
+            "combat"
+          ],
+          "description": "combat reserved; M4 writers refuse it"
+        },
+        "overworld_node": {
+          "type": "string"
+        },
+        "zone_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cell": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "integer"
+          }
+        },
+        "facing": {
+          "type": "string"
+        },
+        "last_hub": {
+          "enum": [
+            "node_academy",
+            "node_crossroads"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "explore_tick_accum_s": {
+      "type": "number",
+      "minimum": 0,
+      "exclusiveMaximum": 6
+    },
+    "party": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": {
+        "$ref": "#/$defs/pc"
+      }
+    },
+    "gold": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 9999
+    },
+    "inventory": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "item_id",
+          "qty"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string"
+          },
+          "qty": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "belt": {
+      "type": "object",
+      "required": [
+        "slots",
+        "selected"
+      ],
+      "properties": {
+        "slots": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "selected": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        }
+      },
+      "additionalProperties": false
+    },
+    "flags": {
+      "type": "object",
+      "required": [
+        "lv9_wall_broken",
+        "alpha_cleared",
+        "void_seen",
+        "rot_seen",
+        "ford_cleared",
+        "rumors"
+      ],
+      "properties": {
+        "taught_rps": {
+          "type": "boolean"
+        },
+        "lv9_wall_broken": {
+          "type": "boolean"
+        },
+        "alpha_cleared": {
+          "type": "boolean"
+        },
+        "void_seen": {
+          "type": "boolean"
+        },
+        "rot_seen": {
+          "type": "boolean"
+        },
+        "ford_cleared": {
+          "type": "boolean"
+        },
+        "stream_shrine_attuned": {
+          "type": "boolean"
+        },
+        "tutorial_free_tonic_given": {
+          "type": "boolean"
+        },
+        "rumors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "adaptation": {
+      "type": "object",
+      "required": [
+        "verdant"
+      ],
+      "properties": {
+        "verdant": {
+          "enum": [
+            0,
+            1
+          ]
+        }
+      },
+      "description": "Air's verdant_adaptation == adaptation.verdant",
+      "additionalProperties": false
+    },
+    "world": {
+      "type": "object",
+      "required": [
+        "encounters_cleared",
+        "respawn_at_total_minutes",
+        "shop_stock",
+        "cluster_time_s"
+      ],
+      "properties": {
+        "encounters_cleared": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "respawn_at_total_minutes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "shop_stock": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "cluster_time_s": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "combat_wins_in_5a": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "tutorial_seen": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "cultivation": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "combat": {
+      "type": "null",
+      "description": "No mid-fight save in M4"
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "pc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instance_id",
+        "species",
+        "stats",
+        "mana",
+        "hp",
+        "strain",
+        "strain_state",
+        "rot",
+        "void",
+        "shattered_circuits",
+        "traits",
+        "methods",
+        "weapon_arts",
+        "active_power",
+        "active_effects",
+        "cooldowns",
+        "pill_state",
+        "breakthrough",
+        "loadout",
+        "hotbar"
+      ],
+      "properties": {
+        "instance_id": {
+          "type": "string"
+        },
+        "species": {
+          "enum": [
+            "human",
+            "dwarf",
+            "elf"
+          ]
+        },
+        "stats": {
+          "type": "object",
+          "required": [
+            "str",
+            "con",
+            "dex",
+            "int",
+            "luk"
+          ],
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "mana": {
+          "type": "object",
+          "required": [
+            "level",
+            "xp",
+            "stream_pct",
+            "stream_xp",
+            "path",
+            "circle",
+            "lower_core_open",
+            "imbued",
+            "learned_attributes"
+          ],
+          "properties": {
+            "level": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 19
+            },
+            "xp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "stream_pct": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 79
+            },
+            "stream_xp": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "path": {
+              "enum": [
+                "martialist",
+                "mage"
+              ]
+            },
+            "circle": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "lower_core_open": {
+              "type": "boolean"
+            },
+            "imbued": {
+              "type": "array",
+              "maxItems": 3,
+              "items": {
+                "type": "string"
+              }
+            },
+            "learned_attributes": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "attribute_id",
+                  "source_id"
+                ],
+                "properties": {
+                  "attribute_id": {
+                    "type": "string"
+                  },
+                  "source_id": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "hp": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "strain": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "strain_state": {
+          "enum": [
+            "safe",
+            "overload",
+            "rot"
+          ]
+        },
+        "rot": {
+          "type": "object",
+          "required": [
+            "tier"
+          ],
+          "properties": {
+            "tier": {
+              "enum": [
+                "none",
+                "mild",
+                "severe"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "void": {
+          "type": "object",
+          "required": [
+            "seen",
+            "active",
+            "turns_left",
+            "available"
+          ],
+          "properties": {
+            "seen": {
+              "type": "boolean"
+            },
+            "active": {
+              "type": "boolean"
+            },
+            "turns_left": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "available": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "shattered_circuits": {
+          "type": "boolean"
+        },
+        "traits": {
+          "type": "array",
+          "maxItems": 1,
+          "items": {
+            "enum": [
+              "trait_far_sight",
+              "trait_forged_body",
+              "trait_mana_reader",
+              "trait_wanderer"
+            ]
+          }
+        },
+        "crests": {
+          "type": "array",
+          "maxItems": 0,
+          "description": "Reserved for Phase 2; must stay empty in M4"
+        },
+        "methods": {
+          "type": "object",
+          "required": [
+            "equipped_id",
+            "learned"
+          ],
+          "properties": {
+            "equipped_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "learned": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "method_id",
+                  "uses"
+                ],
+                "properties": {
+                  "method_id": {
+                    "type": "string"
+                  },
+                  "uses": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "pips": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "weapon_arts": {
+          "type": "object",
+          "required": [
+            "equipped_id",
+            "active_stance",
+            "learned"
+          ],
+          "properties": {
+            "equipped_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "active_stance": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 3
+            },
+            "learned": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "weapon_art_id",
+                  "highest_stance"
+                ],
+                "properties": {
+                  "weapon_art_id": {
+                    "type": "string"
+                  },
+                  "highest_stance": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 3
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "spells": {
+          "type": "object",
+          "properties": {
+            "known_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "loadout_ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "active_power": {
+          "enum": [
+            "strength",
+            "defence",
+            "speed",
+            null
+          ]
+        },
+        "active_effects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "effect_id",
+              "source_item_id",
+              "type",
+              "bonus",
+              "remaining_turns",
+              "remaining_minutes"
+            ],
+            "properties": {
+              "effect_id": {
+                "type": "string"
+              },
+              "source_item_id": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "cluster_resistance"
+                ]
+              },
+              "bonus": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "remaining_turns": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "remaining_minutes": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "cooldowns": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "turns_left": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "minutes_left": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "pill_state": {
+          "type": "object",
+          "required": [
+            "toxicity",
+            "tolerance"
+          ],
+          "properties": {
+            "toxicity": {
+              "type": "null"
+            },
+            "tolerance": {
+              "type": "object",
+              "maxProperties": 0
+            }
+          },
+          "description": "Reserved; balance.pills.tolerance.enabled=false",
+          "additionalProperties": false
+        },
+        "breakthrough": {
+          "type": "object",
+          "required": [
+            "lv9_wall_broken",
+            "attempts",
+            "stream_shrine_attempts",
+            "stream_walls_broken_pct"
+          ],
+          "properties": {
+            "lv9_wall_broken": {
+              "type": "boolean"
+            },
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "pity_bonus": {
+              "type": "number"
+            },
+            "stream_shrine_attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "stream_walls_broken_pct": {
+              "type": "array",
+              "items": {
+                "type": "integer"
+              }
+            },
+            "unspent_attribute_points": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "unlocked_power_tier": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "loadout": {
+          "type": "object",
+          "properties": {
+            "weapon": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "hotbar": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "string"
+          }
+        },
+        "bonus_max_hp": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
     }
   }
 }

@@ -13,11 +13,31 @@ func _initialize() -> void:
 	_run("strain_void_walls", preload("res://tests/test_strain_void_walls.gd"), balance, failures)
 	_run("presentation", preload("res://tests/test_presentation.gd"), balance, failures)
 	_run("shell", preload("res://tests/test_shell.gd"), balance, failures)
+	for contract in [
+		"test_schema_and_refs",
+		"test_no_mp_steam",
+		"test_lore_denylist",
+		"test_phase1_whitelist",
+		"test_walk_cap_and_tick",
+		"test_mage_budget_and_burst",
+		"test_mana_reversal",
+		"test_zeroth_and_stances",
+		"test_active_effects_and_pills",
+		"test_attribute_match",
+		"test_breakthrough_flow",
+		"test_stream_shrine_machine",
+		"test_economy_defeat_extract",
+		"test_save_roundtrip_migration",
+		"test_world_hud_stealth",
+		"test_creation_cameo",
+	]:
+		_run(contract, load("res://tests/contracts/%s.gd" % contract), balance, failures)
 	if failures.is_empty():
 		print("M1 tests passed")
+		print("M4 tests passed")
 		quit(0)
 	else:
-		print("M1 tests failed: %d" % failures.size())
+		print("tests failed: %d" % failures.size())
 		for item in failures:
 			print(" - ", item)
 		quit(1)

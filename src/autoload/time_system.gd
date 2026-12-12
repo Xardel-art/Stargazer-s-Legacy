@@ -22,7 +22,7 @@ func set_clock(next_hour: int, next_minute: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if Game.paused:
+	if Game.paused or Game.inventory_open:
 		return
 	_acc += delta
 	while _acc >= _rate:

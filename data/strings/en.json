@@ -77,7 +77,14 @@
     "pause": "Pause",
     "esc": "Esc",
     "hint_resume": "Esc resumes",
-    "hint_back": "Esc goes back"
+    "hint_back": "Esc goes back",
+    "save": "Save",
+    "load": "Load",
+    "slot1": "Slot 1",
+    "slot2": "Slot 2",
+    "slot3": "Slot 3",
+    "flash": "Flash",
+    "notes": "Notes"
   },
   "tooltips": {
     "hp": "HP {current}/{max}. Hub rest refills it.",

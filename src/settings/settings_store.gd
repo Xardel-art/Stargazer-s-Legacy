@@ -29,7 +29,7 @@ static func defaults() -> Dictionary:
 	return {
 		"audio": {"master": 80, "music": 70, "sfx": 80},
 		"graphics": {"scale": 4, "fullscreen": false, "vsync": true},
-		"gameplay": {"walk": "normal", "tooltips": true, "hud_scale": 1},
+		"gameplay": {"walk": "normal", "tooltips": true, "hud_scale": 1, "reduce_flash": false},
 		"controls": default_bindings(),
 	}
 
@@ -97,6 +97,7 @@ static func sanitize(data: Dictionary) -> void:
 	data["gameplay"]["walk"] = walk
 	data["gameplay"]["tooltips"] = bool(data["gameplay"]["tooltips"])
 	data["gameplay"]["hud_scale"] = clampi(int(data["gameplay"]["hud_scale"]), 1, 2)
+	data["gameplay"]["reduce_flash"] = bool(data["gameplay"].get("reduce_flash", false))
 	var base := default_bindings()
 	var clean := {}
 	var incoming: Dictionary = data["controls"]
@@ -128,6 +129,8 @@ static func nudge(data: Dictionary, page: String, id: String, direction: int) ->
 				data["gameplay"]["tooltips"] = not bool(data["gameplay"]["tooltips"])
 			elif id == "hud_scale":
 				data["gameplay"]["hud_scale"] = clampi(int(data["gameplay"]["hud_scale"]) + step, 1, 2)
+			elif id == "reduce_flash":
+				data["gameplay"]["reduce_flash"] = not bool(data["gameplay"]["reduce_flash"])
 	sanitize(data)
 
 

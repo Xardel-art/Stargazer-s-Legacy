@@ -1,0 +1,7 @@
+{
+  "$schema": "schemas/ability.schema.json",
+  "id": "wa_stargazer_celestial",
+  "display_name": "Stargazer Celestial",
+  "kind": "weapon_art",
+  "phase": 2
+}

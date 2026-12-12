@@ -53,6 +53,114 @@
     },
     "camera": {
       "type": "object"
+    },
+    "supersedes": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "_provenance": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "stealth": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "circles": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "stream": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "breakthrough_lv9": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "rot": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "shattered_circuits": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "economy": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "xp": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "road_events": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "methods": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "martial_mastery": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "heritage_traits": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "attributes": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "pills": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "phase_gates": {
+      "type": [
+        "object",
+        "string"
+      ]
+    },
+    "hud": {
+      "type": [
+        "object",
+        "string"
+      ]
     }
   }
 }

@@ -77,8 +77,243 @@
     "hood": "#243868",
     "hood_light": "#4E70BA",
     "skin": "#E0C0A0",
-    "power_strength": "#D04545",
-    "power_defence": "#E0B050",
-    "power_speed": "#40A868"
-  }
+    "power_strength": "#B5332A",
+    "power_defence": "#D4A64A",
+    "power_speed": "#3E8E41"
+  },
+  "version": "1.1",
+  "virtual_resolution": [
+    384,
+    216
+  ],
+  "tile_size": [
+    32,
+    16
+  ],
+  "integer_scales_allowed": [
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "qa_scales": [
+    3,
+    4,
+    5
+  ],
+  "rules": {
+    "missing_path_falls_back_to_fallback_color": true,
+    "no_hardcoded_asset_paths_in_src": true,
+    "power_palette": {
+      "strength": {
+        "hex": "#B5332A",
+        "shape": "triangle"
+      },
+      "defence": {
+        "hex": "#D4A64A",
+        "shape": "square"
+      },
+      "speed": {
+        "hex": "#3E8E41",
+        "shape": "diamond"
+      }
+    },
+    "cyan_reserved_for": [
+      "mana",
+      "cluster",
+      "quick_vial"
+    ],
+    "outline": "#1D1715",
+    "chrome_panel": "#1C1A18"
+  },
+  "lighting_presets": {
+    "hub": {
+      "engineered_lamps": true
+    },
+    "ley_ruins": {
+      "engineered_lamps": true,
+      "dim": true
+    },
+    "verdant_5a": {
+      "engineered_lamps": false,
+      "sources": [
+        "bioluminescent_flora"
+      ]
+    },
+    "verdant_5b": {
+      "engineered_lamps": false,
+      "sources": [
+        "bioluminescent_flora",
+        "monolith_glow"
+      ]
+    }
+  },
+  "assets": {
+    "pc_martial_idle": {
+      "category": "characters",
+      "path": "assets/art/characters/pc_martial_idle.png",
+      "frame_w": 32,
+      "frame_h": 32,
+      "anchor_x": 16,
+      "anchor_y": 30,
+      "frames": 2,
+      "fps": 4,
+      "mirror_diagonals": true,
+      "fallback_color": "#3B5B8C",
+      "palette_hooks": [
+        "power_rim",
+        "void_clay_rim",
+        "aura_tier"
+      ]
+    },
+    "mob_verdant_alpha": {
+      "category": "characters",
+      "path": "assets/art/characters/mob_verdant_alpha.png",
+      "frame_w": 48,
+      "frame_h": 48,
+      "anchor_x": 24,
+      "anchor_y": 46,
+      "frames": 2,
+      "fps": 3,
+      "mirror_diagonals": true,
+      "fallback_color": "#2F6B4F",
+      "footprint_tiles": [
+        2,
+        2
+      ],
+      "core_hex": "#4CE0D2"
+    },
+    "ui_icon_pill_tonic": {
+      "category": "ui",
+      "path": "assets/art/ui/icons/pill_tonic.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "frames": 1,
+      "fallback_color": "#4CE0D2"
+    },
+    "ui_icon_pill_purifying": {
+      "category": "ui",
+      "path": "assets/art/ui/icons/pill_purifying.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "frames": 1,
+      "fallback_color": "#E8E2D0"
+    },
+    "ui_icon_pill_sisyphe": {
+      "category": "ui",
+      "path": "assets/art/ui/icons/pill_sisyphe.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "frames": 1,
+      "fallback_color": "#B5835A"
+    },
+    "ui_icon_pill_flowing_river": {
+      "category": "ui",
+      "path": "assets/art/ui/icons/pill_flowing_river.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "frames": 1,
+      "fallback_color": "#8FB8C9"
+    },
+    "ui_icon_pill_blooming": {
+      "category": "ui",
+      "path": "assets/art/ui/icons/pill_blooming.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "frames": 1,
+      "fallback_color": "#C98FA3"
+    },
+    "ui_icon_power_str": {
+      "category": "ui",
+      "path": "assets/art/ui/icons/power_str.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "frames": 1,
+      "fallback_color": "#B5332A"
+    },
+    "ui_icon_power_def": {
+      "category": "ui",
+      "path": "assets/art/ui/icons/power_def.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "frames": 1,
+      "fallback_color": "#D4A64A"
+    },
+    "ui_icon_power_spd": {
+      "category": "ui",
+      "path": "assets/art/ui/icons/power_spd.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "frames": 1,
+      "fallback_color": "#3E8E41"
+    },
+    "ui_status_10": {
+      "category": "ui",
+      "path": "assets/art/ui/status_10.png",
+      "frame_w": 10,
+      "frame_h": 10,
+      "frames": 8,
+      "fallback_color": "#734B9C"
+    },
+    "ui_slot2_lock_clasp": {
+      "category": "ui",
+      "path": "assets/art/ui/slot2_lock_clasp.png",
+      "frame_w": 24,
+      "frame_h": 24,
+      "frames": 1,
+      "fallback_color": "#8A6B2F"
+    },
+    "fx_mana_reversal": {
+      "category": "vfx",
+      "path": "assets/art/vfx/mana_reversal.png",
+      "frame_w": 32,
+      "frame_h": 32,
+      "frames": 6,
+      "fallback_color": "#3B1C4A",
+      "fps": 12
+    },
+    "fx_trait_flash": {
+      "category": "vfx",
+      "path": "assets/art/vfx/trait_flash.png",
+      "frame_w": 16,
+      "frame_h": 16,
+      "frames": 8,
+      "fallback_color": "#D4A64A",
+      "fps": 16
+    },
+    "fx_void_rim": {
+      "category": "vfx",
+      "path": "assets/art/vfx/void_rim.png",
+      "frame_w": 32,
+      "frame_h": 32,
+      "frames": 2,
+      "fallback_color": "#734B9C",
+      "fps": 4,
+      "rim_hexes": [
+        "#3B1C4A",
+        "#734B9C"
+      ]
+    }
+  },
+  "vfx_events": [
+    "wall_prepare",
+    "wall_pulse_1",
+    "wall_pulse_2",
+    "wall_pulse_3",
+    "wall_silence",
+    "wall_crack",
+    "wall_hold",
+    "stream_gas_reveal",
+    "tier_up_adept",
+    "imbue_pick",
+    "mana_reversal",
+    "trait_proc",
+    "void_start",
+    "void_end",
+    "overload_crackle",
+    "rot_overlay",
+    "adapted_toast",
+    "sealed_fissure_warning"
+  ]
 }

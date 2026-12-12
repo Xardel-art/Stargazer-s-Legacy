@@ -1,0 +1,8 @@
+{
+  "$schema": "schemas/trait.schema.json",
+  "id": "trait_forged_body",
+  "display_name": "Forged Body",
+  "phase": 1,
+  "passive": true,
+  "effect": "max_hp_and_defence"
+}

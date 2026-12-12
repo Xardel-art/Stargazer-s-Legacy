@@ -51,7 +51,7 @@ static func _compact() -> Dictionary:
 		"strain": Rect2i(2, 14, 116, 10),
 		"stream": Rect2i(2, 24, 116, 14),
 		"gold": Rect2i(120, 2, 48, 12),
-		"chip": Rect2i(120, 16, 100, 12),
+		"chip": Rect2i(2, 42, 168, 12),
 		"portraits": [Rect2i(222, 2, 20, 26), Rect2i(244, 2, 20, 26), Rect2i(266, 2, 20, 26)],
 		"vial": Rect2i(288, 2, 22, 26),
 		"clock": Rect2i(312, 2, 70, 26),

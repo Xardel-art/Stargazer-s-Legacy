@@ -1,0 +1,389 @@
+{
+  "$schema": "schemas/items_catalog.schema.json",
+  "id": "items_m4",
+  "phase": 1,
+  "items": [
+    {
+      "id": "item_crossroads_tonic",
+      "display_name": "Cluster Resistance Tonic",
+      "short_name": "Resist. Tonic",
+      "phase": 1,
+      "icon_id": "ui_icon_pill_tonic",
+      "slot": "consumable",
+      "stack": 20,
+      "grade": "common",
+      "clan": "plum_blossom",
+      "usable_in": [
+        "exploration",
+        "combat"
+      ],
+      "magic_tool": false,
+      "effects": [
+        {
+          "type": "cluster_resistance",
+          "bonus": 1,
+          "duration_turns": 15,
+          "duration_minutes": 180,
+          "biome_tags": [
+            "any"
+          ]
+        }
+      ],
+      "stack_rule": "refresh",
+      "expires": "either",
+      "cooldown": null,
+      "toxicity": null,
+      "tolerance_group": null,
+      "acquisition": {
+        "kind": "shop",
+        "shop_ids": [
+          "shop_crossroads_apothecary"
+        ],
+        "price_gold": 20
+      },
+      "tags": [
+        "pill",
+        "apothecary",
+        "mvp"
+      ]
+    },
+    {
+      "id": "item_purifying_pill",
+      "display_name": "Purifying Pill",
+      "short_name": "Purifying",
+      "phase": 1,
+      "icon_id": "ui_icon_pill_purifying",
+      "slot": "consumable",
+      "stack": 20,
+      "grade": "clan_exclusive",
+      "clan": "sons_of_the_wild",
+      "usable_in": [
+        "exploration",
+        "combat"
+      ],
+      "magic_tool": false,
+      "effects": [
+        {
+          "type": "strain_delta",
+          "delta": -30
+        }
+      ],
+      "stack_rule": "no_stack",
+      "expires": "either",
+      "cooldown": null,
+      "toxicity": null,
+      "tolerance_group": null,
+      "acquisition": {
+        "kind": "traveling_apothecary",
+        "shop_ids": [
+          "shop_crossroads_apothecary"
+        ],
+        "price_gold": 15
+      },
+      "tags": [
+        "pill"
+      ]
+    },
+    {
+      "id": "item_sisyphe_recovery_pill",
+      "display_name": "Sisyphe Recovery Pill",
+      "short_name": "Sisyphe Pill",
+      "phase": 1,
+      "icon_id": "ui_icon_pill_sisyphe",
+      "slot": "consumable",
+      "stack": 20,
+      "grade": "clan_exclusive",
+      "clan": "sisyphe",
+      "usable_in": [
+        "exploration",
+        "combat"
+      ],
+      "magic_tool": false,
+      "effects": [
+        {
+          "type": "heal_hp_frac",
+          "frac": 0.4
+        },
+        {
+          "type": "clear_status",
+          "status": "shattered_circuits"
+        }
+      ],
+      "stack_rule": "no_stack",
+      "expires": "either",
+      "cooldown": null,
+      "toxicity": null,
+      "tolerance_group": null,
+      "acquisition": {
+        "kind": "traveling_apothecary",
+        "shop_ids": [
+          "shop_crossroads_apothecary"
+        ],
+        "price_gold": 25
+      },
+      "tags": [
+        "pill"
+      ]
+    },
+    {
+      "id": "item_flowing_river_pill",
+      "display_name": "Flowing River Pill",
+      "short_name": "Flowing River",
+      "phase": 1,
+      "icon_id": "ui_icon_pill_flowing_river",
+      "slot": "consumable",
+      "stack": 20,
+      "grade": "clan_exclusive",
+      "clan": "sons_of_the_wild",
+      "usable_in": [
+        "exploration",
+        "combat"
+      ],
+      "magic_tool": false,
+      "effects": [
+        {
+          "type": "clear_status",
+          "status": "rot_mild"
+        },
+        {
+          "type": "clear_status",
+          "status": "rot_severe"
+        },
+        {
+          "type": "strain_delta",
+          "delta": -50
+        }
+      ],
+      "stack_rule": "no_stack",
+      "expires": "either",
+      "cooldown": null,
+      "toxicity": null,
+      "tolerance_group": null,
+      "acquisition": {
+        "kind": "traveling_apothecary",
+        "shop_ids": [
+          "shop_crossroads_apothecary"
+        ],
+        "price_gold": 40,
+        "stock_per_day": 2
+      },
+      "tags": [
+        "pill"
+      ]
+    },
+    {
+      "id": "item_refined_blooming_pill",
+      "display_name": "Refined Blooming Pill",
+      "short_name": "Blooming Pill",
+      "phase": 1,
+      "icon_id": "ui_icon_pill_blooming",
+      "slot": "consumable",
+      "stack": 3,
+      "grade": "clan_exclusive",
+      "clan": "plum_blossom",
+      "usable_in": [
+        "breakthrough_prepare"
+      ],
+      "magic_tool": false,
+      "effects": [
+        {
+          "type": "breakthrough_odds_bonus",
+          "add": 0.15
+        }
+      ],
+      "stack_rule": "no_stack",
+      "expires": "either",
+      "cooldown": null,
+      "toxicity": null,
+      "tolerance_group": null,
+      "acquisition": {
+        "kind": "drop",
+        "shop_ids": [],
+        "price_gold": null,
+        "drop_hooks": [
+          {
+            "source_type": "chest",
+            "source_id": "chest_verdant_5b_rare",
+            "weight": 1
+          }
+        ]
+      },
+      "tags": [
+        "pill",
+        "rare"
+      ]
+    },
+    {
+      "id": "item_herb_verdant_common",
+      "display_name": "Verdant Herb",
+      "short_name": "Verdant Herb",
+      "phase": 1,
+      "icon_id": "ui_icon_herb",
+      "slot": "material",
+      "stack": 99,
+      "effects": [],
+      "acquisition": {
+        "kind": "drop",
+        "sell_gold": 4
+      },
+      "tags": [
+        "material",
+        "WATER-DEFAULT"
+      ]
+    },
+    {
+      "id": "item_herb_verdant_rare",
+      "display_name": "Rare Verdant Herb",
+      "short_name": "Rare Verdant Her",
+      "phase": 1,
+      "icon_id": "ui_icon_herb_rare",
+      "slot": "material",
+      "stack": 99,
+      "effects": [],
+      "acquisition": {
+        "kind": "drop",
+        "sell_gold": 12
+      },
+      "tags": [
+        "material",
+        "WATER-DEFAULT"
+      ]
+    },
+    {
+      "id": "item_magic_crystal",
+      "display_name": "Magic Crystal",
+      "short_name": "Magic Crystal",
+      "phase": 1,
+      "icon_id": "ui_icon_crystal",
+      "slot": "material",
+      "stack": 99,
+      "effects": [],
+      "acquisition": {
+        "kind": "drop",
+        "sell_gold": 10
+      },
+      "tags": [
+        "material",
+        "WATER-DEFAULT"
+      ]
+    },
+    {
+      "id": "item_academy_sword",
+      "display_name": "Academy Sword",
+      "short_name": "Academy Sword",
+      "phase": 1,
+      "icon_id": "ui_icon_sword",
+      "slot": "weapon",
+      "weapon_class": "sword",
+      "stack": 1,
+      "effects": [],
+      "acquisition": {
+        "kind": "creation"
+      },
+      "tags": [
+        "weapon",
+        "cosmetic_no_stats"
+      ]
+    },
+    {
+      "id": "item_ford_bandit_blade",
+      "display_name": "Bandit Blade",
+      "short_name": "Bandit Blade",
+      "phase": 1,
+      "icon_id": "ui_icon_sword_b",
+      "slot": "weapon",
+      "weapon_class": "sword",
+      "stack": 1,
+      "effects": [],
+      "acquisition": {
+        "kind": "drop",
+        "drop_hooks": [
+          {
+            "source_type": "loot_table",
+            "source_id": "loot_ford_martialist",
+            "weight": 1
+          }
+        ]
+      },
+      "tags": [
+        "weapon",
+        "cosmetic_no_stats"
+      ]
+    },
+    {
+      "id": "item_manual_heavy_sword",
+      "display_name": "Heavy Sword Manual",
+      "short_name": "Heavy Manual",
+      "phase": 1,
+      "icon_id": "ui_icon_manual",
+      "slot": "manual",
+      "stack": 1,
+      "effects": [
+        {
+          "type": "teach_method",
+          "method_id": "method_heavy_sword"
+        }
+      ],
+      "acquisition": {
+        "kind": "drop",
+        "drop_hooks": [
+          {
+            "source_type": "loot_table",
+            "source_id": "loot_ford_martialist",
+            "weight": 1
+          }
+        ]
+      },
+      "tags": [
+        "manual"
+      ]
+    },
+    {
+      "id": "item_manual_forge_god",
+      "display_name": "Forge God Primer",
+      "short_name": "Forge Primer",
+      "phase": 1,
+      "icon_id": "ui_icon_manual",
+      "slot": "manual",
+      "stack": 1,
+      "effects": [
+        {
+          "type": "teach_weapon_art",
+          "weapon_art_id": "wa_forge_god",
+          "max_stance_scripted": 0,
+          "learned_attribute": "fire"
+        }
+      ],
+      "acquisition": {
+        "kind": "chest",
+        "drop_hooks": [
+          {
+            "source_type": "chest",
+            "source_id": "chest_ley_ruins_back_chamber",
+            "weight": 1
+          }
+        ]
+      },
+      "tags": [
+        "manual"
+      ]
+    }
+  ],
+  "shops": [
+    {
+      "id": "shop_crossroads_apothecary",
+      "display_name": "Traveling Apothecary",
+      "zone_id": "crossroads",
+      "stock": [
+        "item_crossroads_tonic",
+        "item_purifying_pill",
+        "item_sisyphe_recovery_pill",
+        "item_flowing_river_pill"
+      ],
+      "buys_slots": [
+        "material"
+      ],
+      "sell_mult": 0.4
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "$schema": "schemas/ability.schema.json",
+  "id": "wa_snow_break",
+  "display_name": "Snow Break",
+  "kind": "weapon_art",
+  "phase": 2
+}

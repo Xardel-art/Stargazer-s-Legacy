@@ -43,7 +43,11 @@
   "alpha": {
     "unit_id": "mob_verdant_alpha",
     "level": 9,
-    "zone_id": "verdant_5b_heart"
+    "zone_id": "verdant_5b_heart",
+    "footprint": [
+      2,
+      2
+    ]
   },
   "anomalies": [
     {
@@ -52,7 +56,8 @@
       "density": "D3",
       "enterable": false,
       "min_mana_level": 14,
-      "tease": "come_back_later"
+      "tease": "come_back_later",
+      "tooltip": "Dense D3 Mana — Lv 14+\nrecommended (Phase 2)"
     }
   ],
   "adaptation_biome_key": "verdant",

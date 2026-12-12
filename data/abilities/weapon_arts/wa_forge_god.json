@@ -1,0 +1,7 @@
+{
+  "$schema": "schemas/ability.schema.json",
+  "id": "wa_forge_god",
+  "display_name": "Forge God",
+  "kind": "weapon_art",
+  "phase": 1
+}

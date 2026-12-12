@@ -39,7 +39,7 @@ static func run(balance: Dictionary) -> Array:
 	_ok(Resistance.density_rank("D2", balance) == 2, "D2", failed)
 	_ok(Resistance.density_rank("D3", balance) == 3, "D3", failed)
 	_ok(Resistance.density_rank("D4", balance) == 4, "D4", failed)
-	_ok(str(balance["cluster"]["earth_cosign"]) == "pending", "earth cosign pending", failed)
+	_ok(str(balance["cluster"]["earth_cosign"]) == "signed_2026-12-12", "earth cosign signed", failed)
 	_ok(bool(balance["cluster"]["decay_while_pressured_or_worse"]) == false, "decay flag", failed)
 	return failed
 

@@ -1,0 +1,147 @@
+{
+  "$schema": "schemas/save_state.schema.json",
+  "version": 2,
+  "slot": 0,
+  "rng_seed": 1017,
+  "calendar": {
+    "year": 1017,
+    "total_minutes": 600,
+    "tod": "day"
+  },
+  "location": {
+    "mode": "exploration",
+    "overworld_node": "node_academy",
+    "zone_id": "academy_courtyard",
+    "cell": [
+      4,
+      4
+    ],
+    "facing": "se",
+    "last_hub": "node_academy"
+  },
+  "explore_tick_accum_s": 0,
+  "party": [
+    {
+      "instance_id": "pc_1",
+      "species": "human",
+      "stats": {
+        "str": 7,
+        "con": 6,
+        "dex": 6,
+        "int": 4,
+        "luk": 5
+      },
+      "mana": {
+        "level": 4,
+        "xp": 0,
+        "stream_pct": 5,
+        "stream_xp": 0,
+        "path": "martialist",
+        "circle": 0,
+        "lower_core_open": false,
+        "imbued": [],
+        "learned_attributes": []
+      },
+      "hp": 100,
+      "strain": 0,
+      "strain_state": "safe",
+      "rot": {
+        "tier": "none"
+      },
+      "void": {
+        "seen": false,
+        "active": false,
+        "turns_left": 0,
+        "available": false
+      },
+      "shattered_circuits": false,
+      "traits": [
+        "trait_forged_body"
+      ],
+      "crests": [],
+      "methods": {
+        "equipped_id": "method_basic_sword",
+        "learned": [
+          {
+            "method_id": "method_basic_sword",
+            "uses": 0,
+            "pips": 0
+          }
+        ]
+      },
+      "weapon_arts": {
+        "equipped_id": null,
+        "active_stance": null,
+        "learned": []
+      },
+      "active_power": "strength",
+      "active_effects": [],
+      "cooldowns": {},
+      "pill_state": {
+        "toxicity": null,
+        "tolerance": {}
+      },
+      "breakthrough": {
+        "lv9_wall_broken": false,
+        "attempts": 0,
+        "pity_bonus": 0,
+        "stream_shrine_attempts": 0,
+        "stream_walls_broken_pct": [],
+        "unspent_attribute_points": 0,
+        "unlocked_power_tier": "novice"
+      },
+      "loadout": {
+        "weapon": "item_academy_sword"
+      },
+      "hotbar": [
+        "method_basic_sword",
+        "power_cycle",
+        "stance_0",
+        "tech_guard",
+        "item_crossroads_tonic"
+      ],
+      "bonus_max_hp": 0
+    }
+  ],
+  "gold": 50,
+  "inventory": [
+    {
+      "item_id": "item_academy_sword",
+      "qty": 1
+    }
+  ],
+  "belt": {
+    "slots": [
+      null,
+      null,
+      null
+    ],
+    "selected": 0
+  },
+  "flags": {
+    "taught_rps": false,
+    "lv9_wall_broken": false,
+    "alpha_cleared": false,
+    "void_seen": false,
+    "rot_seen": false,
+    "ford_cleared": false,
+    "stream_shrine_attuned": false,
+    "tutorial_free_tonic_given": false,
+    "rumors": []
+  },
+  "adaptation": {
+    "verdant": 0
+  },
+  "world": {
+    "encounters_cleared": [],
+    "respawn_at_total_minutes": {},
+    "shop_stock": {
+      "item_flowing_river_pill": 2
+    },
+    "cluster_time_s": {},
+    "combat_wins_in_5a": 0
+  },
+  "tutorial_seen": [],
+  "cultivation": null,
+  "combat": null
+}

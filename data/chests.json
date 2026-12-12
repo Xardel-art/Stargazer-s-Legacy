@@ -1,0 +1,17 @@
+{
+  "$schema": "schemas/chests.schema.json",
+  "id": "chests_m4",
+  "phase": 1,
+  "chests": [
+    {
+      "id": "chest_ley_ruins_back_chamber",
+      "zone_id": "ley_ruins",
+      "item_id": "item_manual_forge_god"
+    },
+    {
+      "id": "chest_verdant_5b_rare",
+      "zone_id": "verdant_5b_heart",
+      "item_id": "item_refined_blooming_pill"
+    }
+  ]
+}

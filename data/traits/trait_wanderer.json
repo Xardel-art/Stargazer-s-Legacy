@@ -1,0 +1,8 @@
+{
+  "$schema": "schemas/trait.schema.json",
+  "id": "trait_wanderer",
+  "display_name": "Wanderer",
+  "phase": 1,
+  "passive": true,
+  "effect": "free_points"
+}

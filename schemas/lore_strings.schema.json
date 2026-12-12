@@ -38,6 +38,9 @@
     },
     "forbiddenTerms": {
       "type": "array"
+    },
+    "uiLines": {
+      "type": "array"
     }
   }
 }

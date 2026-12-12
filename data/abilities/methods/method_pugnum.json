@@ -1,0 +1,7 @@
+{
+  "$schema": "schemas/ability.schema.json",
+  "id": "method_pugnum",
+  "display_name": "Pugnum",
+  "kind": "method",
+  "phase": 1
+}

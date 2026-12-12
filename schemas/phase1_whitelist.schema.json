@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "phase1_whitelist.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "year_sc",
+    "IN",
+    "OUT"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "year_sc": {
+      "const": 1017
+    },
+    "IN": {
+      "type": "object"
+    },
+    "OUT": {
+      "type": "object"
+    }
+  }
+}

@@ -61,12 +61,13 @@ func _draw() -> void:
 	var chip: Dictionary = vm["cluster_chip"]
 	if bool(chip["visible"]):
 		_panel(layout["chip"])
-		var chip_text := "%s R%d %s" % [str(chip["density"]), int(chip["resistance"]), str(chip["gap_label"])]
+		var chip_text := "%s vs R%d %s" % [str(chip["density"]), int(chip["resistance"]), str(chip["gap_label"])]
 		PixelFont.draw(self, Vector2i(int(layout["chip"].position.x) + 4, int(layout["chip"].position.y) + 3), chip_text, _gap_color(str(chip["gap_state"])))
 	_portraits(vm, layout)
 	var vial_key := str(vm["hints"]["vial_key"])
 	_vial(layout["vial"], int(vm["quick_item"]["qty"]), vial_key)
 	_clock(layout["clock"], vm)
+	_status_row(layout)
 	if not Game.paused:
 		_hotbar(vm, layout, hover)
 		_tooltip(vm, layout, hover)
@@ -102,6 +103,7 @@ func _vitals(vm: Dictionary, layout: Dictionary) -> void:
 		PixelFont.draw(self, Vector2i(label_x, int(layout["subtitle_y"])), str(stream["subtitle"]), _c("stream"))
 	else:
 		PixelFont.draw(self, Vector2i(label_x, int(label_ys[2])), str(stream["circle_label"]), _c("stream"))
+		_circle_pips(Vector2i(int(layout["bar_x"]), int(bar_ys[2])), int(stream.get("circle_label", "C0").substr(1)))
 
 
 func _gold(rect: Rect2i, amount: int) -> void:
@@ -213,6 +215,8 @@ func _hotbar(vm: Dictionary, layout: Dictionary, hover: String) -> void:
 			PixelFont.draw(self, Vector2i(rect.position.x + 3, rect.position.y + 4), key, _c("brass"))
 			_icon_for(str(slot["id"]), Vector2i(rect.position.x + 11, rect.position.y + 3), vm)
 			PixelFont.draw(self, Vector2i(rect.position.x + 25, rect.position.y + 4), label, _c("brass_hi"))
+		if i == 1 and Game.mode == "combat":
+			draw_rect(Rect2(rect.position.x + 2, rect.position.y + 1, rect.size.x - 4, 1), _c("brass"), true)
 
 
 func _icon_for(action: String, at: Vector2i, vm: Dictionary) -> void:
@@ -220,7 +224,7 @@ func _icon_for(action: String, at: Vector2i, vm: Dictionary) -> void:
 		"attack":
 			_icon_sword(at)
 		"power_cycle":
-			_icon_flame(at, _power_color(str(vm["active_power"])))
+			_power_shape(at, str(vm["active_power"]))
 		"stance_toggle":
 			_icon_cog(at)
 		"guard_or_ward":
@@ -269,6 +273,10 @@ func _tooltip(vm: Dictionary, layout: Dictionary, hover: String) -> void:
 
 func _stream_bar(rect: Rect2, pct: int, cap: int) -> void:
 	draw_rect(rect, _c("slate_mid"), true)
+	var ticks: Array = Balance.data.get("stream", {}).get("hud_ticks_pct", [50, 60, 70])
+	for tick in ticks:
+		var tx := int(rect.position.x + rect.size.x * (float(tick) / 100.0))
+		draw_rect(Rect2(tx, rect.position.y - 1, 1, rect.size.y + 2), _c("brass"), true)
 	var lock_x := rect.position.x + rect.size.x * (float(cap) / 100.0)
 	var fill_w := rect.size.x * (float(pct) / 100.0)
 	if fill_w > 0.0:
@@ -288,7 +296,11 @@ func _bar(rect: Rect2, frac: float, fill: Color, track: Color, markers: Array) -
 		var mx := int(rect.position.x + rect.size.x * float(marker))
 		if float(marker) >= 0.999:
 			mx = int(rect.position.x + rect.size.x) - 1
-		draw_rect(Rect2(mx, rect.position.y - 1, 1, rect.size.y + 2), _c("brass_hi"), true)
+		if absf(float(marker) - 0.75) < 0.02:
+			draw_rect(Rect2(mx, rect.position.y, 1, 1), _c("brass_hi"), true)
+			draw_rect(Rect2(mx + 1, rect.position.y + 2, 1, 1), _c("brass_hi"), true)
+		else:
+			draw_rect(Rect2(mx, rect.position.y - 1, 1, rect.size.y + 2), _c("brass_hi"), true)
 
 
 func _panel(rect: Rect2i, lit: bool = false) -> void:
@@ -305,6 +317,53 @@ func _gap_color(state: String) -> Color:
 			return _c("strain_rot")
 		_:
 			return _c("stream")
+
+
+func _circle_pips(at: Vector2i, filled: int) -> void:
+	for i in 4:
+		var color := _c("stream") if i < filled else _c("stream_locked")
+		draw_rect(Rect2(at.x + i * 8, at.y, 6, 6), color, true)
+
+
+func _power_shape(at: Vector2i, power: String) -> void:
+	var color := _power_color(power)
+	if power == "defence":
+		draw_rect(Rect2(at.x + 2, at.y + 2, 8, 8), color, true)
+	elif power == "speed":
+		for y in 5:
+			var span := 1 + y * 2 if y < 3 else 1 + (4 - y) * 2
+			draw_rect(Rect2(at.x + 6 - int(span / 2.0), at.y + 1 + y * 2, span, 2), color, true)
+	else:
+		draw_rect(Rect2(at.x + 5, at.y, 2, 2), color, true)
+		draw_rect(Rect2(at.x + 3, at.y + 2, 6, 2), color, true)
+		draw_rect(Rect2(at.x + 1, at.y + 4, 10, 2), color, true)
+		draw_rect(Rect2(at.x, at.y + 6, 12, 2), color, true)
+
+
+func _status_row(layout: Dictionary) -> void:
+	if Game.session.is_empty():
+		return
+	var pc: Dictionary = Game.session["party"][0]
+	var active: Array = []
+	if str(pc["rot"]["tier"]) != "none":
+		active.append("rot")
+	if bool(pc["void"]["active"]):
+		active.append("void")
+	if int(pc["strain"]) >= 70 and int(pc["strain"]) < 100:
+		active.append("overload")
+	if bool(pc["shattered_circuits"]):
+		active.append("shattered_circuits")
+	if not pc["active_effects"].is_empty():
+		active.append("pill_timer")
+	if int(Game.session["adaptation"]["verdant"]) == 1:
+		active.append("adaptation")
+	var row: Dictionary = WorldRules.status_row(active, Balance.data)
+	var x := 4
+	var y := 72
+	for entry in row["icons"]:
+		draw_rect(Rect2(x, y, 10, 10), _c("slate"), true)
+		draw_rect(Rect2(x + 2, y + 2, 6, 6), _c("strain_rot") if str(entry) == "rot" else _c("brass"), true)
+		x += 12
 
 
 func _power_color(power: String) -> Color:

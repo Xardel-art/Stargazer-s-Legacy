@@ -1,0 +1,62 @@
+{
+  "id": "lore_denylist",
+  "scan_paths": [
+    "data/",
+    "src/",
+    "ui/"
+  ],
+  "docs_exempt": true,
+  "exempt_files": [
+    "data/optional/xardel_flags.json"
+  ],
+  "profile_only_names": [
+    "Uri",
+    "Martha",
+    "Alessia",
+    "Henry Sinal",
+    "Akilis",
+    "Anna",
+    "Clara",
+    "Boris",
+    "Freya",
+    "William",
+    "Richard",
+    "Maria"
+  ],
+  "profile_only_terms": [
+    "Taming Contest",
+    "Absolute Severance",
+    "Demon King crown",
+    "Sage"
+  ],
+  "forbidden_ui_terms": [
+    "MP",
+    "Mana Points",
+    "Steam",
+    "Lightness Technique"
+  ],
+  "forbidden_json_keys": [
+    "mp",
+    "steam"
+  ],
+  "spelling": {
+    "canonical": [
+      "Lemegeton",
+      "Héphaïstos",
+      "Defence",
+      "Alphere Ouranos"
+    ],
+    "lemegeton_pattern": "(?i)\\bLem[a-z]{2,8}ton\\b",
+    "lemegeton_allowed_exact": [
+      "Lemegeton",
+      "lemegeton"
+    ],
+    "rule": "A regex match not byte-identical to an allowed form fails the build. No misspelled forms are stored in this file by design."
+  },
+  "timeline": {
+    "present_year_sc": 1017,
+    "max_section": 2,
+    "forbid_year_gt": 1017
+  },
+  "$schema": "schemas/lore_denylist.schema.json"
+}

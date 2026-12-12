@@ -42,6 +42,11 @@
   "rewards": {
     "xp": 40,
     "gold": 24,
-    "loot_table_id": "loot_ford_martialist"
-  }
+    "loot_table_id": "loot_ford_martialist",
+    "drops": [
+      "item_ford_bandit_blade",
+      "item_manual_heavy_sword"
+    ]
+  },
+  "on_clear_set_flag": "ford_cleared"
 }

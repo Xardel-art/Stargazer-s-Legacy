@@ -1,0 +1,8 @@
+{
+  "$schema": "schemas/trait.schema.json",
+  "id": "trait_mana_reader",
+  "display_name": "Mana Reader",
+  "phase": 1,
+  "passive": true,
+  "effect": "intent_peek"
+}

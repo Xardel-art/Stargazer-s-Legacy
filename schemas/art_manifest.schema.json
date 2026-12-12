@@ -44,6 +44,69 @@
     },
     "palette": {
       "type": "object"
+    },
+    "version": {
+      "type": [
+        "object",
+        "array",
+        "string"
+      ]
+    },
+    "virtual_resolution": {
+      "type": [
+        "object",
+        "array",
+        "string"
+      ]
+    },
+    "tile_size": {
+      "type": [
+        "object",
+        "array",
+        "string"
+      ]
+    },
+    "integer_scales_allowed": {
+      "type": [
+        "object",
+        "array",
+        "string"
+      ]
+    },
+    "qa_scales": {
+      "type": [
+        "object",
+        "array",
+        "string"
+      ]
+    },
+    "rules": {
+      "type": [
+        "object",
+        "array",
+        "string"
+      ]
+    },
+    "lighting_presets": {
+      "type": [
+        "object",
+        "array",
+        "string"
+      ]
+    },
+    "assets": {
+      "type": [
+        "object",
+        "array",
+        "string"
+      ]
+    },
+    "vfx_events": {
+      "type": [
+        "object",
+        "array",
+        "string"
+      ]
     }
   }
 }

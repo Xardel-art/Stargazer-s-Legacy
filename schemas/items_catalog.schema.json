@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "items_catalog.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "phase",
+    "items",
+    "shops"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "phase": {
+      "type": "integer"
+    },
+    "items": {
+      "type": "array"
+    },
+    "shops": {
+      "type": "array"
+    }
+  }
+}

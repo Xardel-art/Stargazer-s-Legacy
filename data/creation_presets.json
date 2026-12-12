@@ -1,0 +1,64 @@
+{
+  "id": "creation_presets",
+  "presets": [
+    {
+      "id": "preset_blade",
+      "display_name": "Blade Student",
+      "path": "martialist",
+      "species": "human",
+      "stats": {
+        "str": 7,
+        "con": 6,
+        "dex": 6,
+        "int": 4,
+        "luk": 5
+      },
+      "method": "method_basic_sword",
+      "weapon": "item_academy_sword",
+      "heritage_trait": "trait_forged_body"
+    },
+    {
+      "id": "preset_fist",
+      "display_name": "Fist Student",
+      "path": "martialist",
+      "species": "human",
+      "stats": {
+        "str": 6,
+        "con": 6,
+        "dex": 8,
+        "int": 4,
+        "luk": 4
+      },
+      "method": "method_pugnum",
+      "weapon": null,
+      "heritage_trait": "trait_far_sight"
+    },
+    {
+      "id": "preset_mage",
+      "display_name": "Circle Student",
+      "path": "mage",
+      "species": "human",
+      "stats": {
+        "str": 3,
+        "con": 4,
+        "dex": 6,
+        "int": 9,
+        "luk": 6
+      },
+      "method": null,
+      "circle": 1,
+      "heritage_trait": "trait_mana_reader"
+    }
+  ],
+  "customize": {
+    "species": [
+      "human",
+      "dwarf",
+      "elf"
+    ],
+    "free_points": 15,
+    "stat_min": 1,
+    "stat_max_at_create": 10
+  },
+  "$schema": "schemas/creation_presets.schema.json"
+}

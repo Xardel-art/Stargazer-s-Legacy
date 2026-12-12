@@ -1,0 +1,7 @@
+{
+  "$schema": "schemas/ability.schema.json",
+  "id": "wa_heavenly_dragon",
+  "display_name": "Heavenly Dragon",
+  "kind": "weapon_art",
+  "phase": 2
+}

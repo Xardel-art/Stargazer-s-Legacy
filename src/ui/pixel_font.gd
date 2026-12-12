@@ -51,6 +51,9 @@ const GLYPHS := {
 	"+": ["00100", "00100", "11111", "00100", "00100", "00000", "00000"],
 	"<": ["00010", "00100", "01000", "10000", "01000", "00100", "00010"],
 	">": ["01000", "00100", "00010", "00001", "00010", "00100", "01000"],
+	"'": ["00100", "00100", "01000", "00000", "00000", "00000", "00000"],
+	"(": ["00110", "01000", "10000", "10000", "10000", "01000", "00110"],
+	")": ["01100", "00010", "00001", "00001", "00001", "00010", "01100"],
 }
 
 
@@ -81,7 +84,11 @@ static func wrap(text: String, max_px: int) -> PackedStringArray:
 static func draw(canvas: CanvasItem, origin: Vector2i, text: String, color: Color) -> void:
 	var x := origin.x
 	for i in text.length():
-		var glyph := text.substr(i, 1).to_upper()
+		var glyph := text.substr(i, 1)
+		if glyph == "—" or glyph == "–":
+			glyph = "-"
+		else:
+			glyph = glyph.to_upper()
 		var rows: Array = GLYPHS.get(glyph, GLYPHS[" "])
 		for row in rows.size():
 			var bits: String = rows[row]

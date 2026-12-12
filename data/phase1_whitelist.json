@@ -1,0 +1,115 @@
+{
+  "id": "phase1_whitelist",
+  "year_sc": 1017,
+  "IN": {
+    "items": [
+      "item_crossroads_tonic",
+      "item_purifying_pill",
+      "item_sisyphe_recovery_pill",
+      "item_flowing_river_pill",
+      "item_refined_blooming_pill",
+      "item_herb_verdant_common",
+      "item_herb_verdant_rare",
+      "item_magic_crystal",
+      "item_academy_sword",
+      "item_ford_bandit_blade",
+      "item_manual_heavy_sword",
+      "item_manual_forge_god"
+    ],
+    "methods": [
+      "method_basic_sword",
+      "method_pugnum",
+      "method_heavy_sword"
+    ],
+    "methods_data_only_not_obtainable": [
+      "method_swift_sword",
+      "method_strong_sword"
+    ],
+    "weapon_arts": {
+      "wa_forge_god": {
+        "stances_scripted": [
+          0
+        ],
+        "stances_systems": [
+          0,
+          1,
+          2,
+          3
+        ]
+      }
+    },
+    "heritage_traits": [
+      "trait_far_sight",
+      "trait_forged_body",
+      "trait_mana_reader",
+      "trait_wanderer"
+    ],
+    "circles": [
+      1,
+      2,
+      3
+    ],
+    "spell_categories": [
+      "basic",
+      "advanced"
+    ],
+    "npcs": [
+      "Alphere Ouranos"
+    ],
+    "noticeboard_rumors_only": [
+      "Rotfather's Cluster in Atlas land",
+      "a Church-less Tepes",
+      "green-mana Cultists in the north",
+      "the Northern Battle Front"
+    ]
+  },
+  "OUT": {
+    "items": [
+      "item_void_pill",
+      "item_frost_walker_pill",
+      "item_emerald_gourd",
+      "item_secret_journal",
+      "item_explosive_dagger",
+      "item_iron_sand",
+      "item_drought_darts",
+      "item_seven_sorrows",
+      "item_river_blockade",
+      "item_soul_breaker_sand",
+      "item_bone_sword",
+      "item_star_edge",
+      "item_sword_of_destruction"
+    ],
+    "methods": [
+      "method_gentle_sword",
+      "method_exploding_heart",
+      "method_fallen_leaves",
+      "method_calce",
+      "method_luctatio",
+      "method_hand_blade",
+      "method_returning"
+    ],
+    "mechanics": [
+      "method_vs_method_rps",
+      "martial_mastery",
+      "manual_void_trigger",
+      "pill_tolerance",
+      "pill_toxicity",
+      "hit_miss_roll",
+      "crest_transformation",
+      "master_servant_crest_grant",
+      "unique_power",
+      "complex_spell_golem",
+      "circle_gt_3",
+      "stance_4_5",
+      "aura_gte_80",
+      "lightness"
+    ],
+    "weapon_arts_phase2_data_only": [
+      "wa_plum_blossom",
+      "wa_snow_break",
+      "wa_heavenly_dragon",
+      "wa_stargazer_celestial"
+    ]
+  },
+  "$schema": "schemas/phase1_whitelist.schema.json"
+}

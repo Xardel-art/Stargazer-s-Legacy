@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lore_denylist.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "profile_only_names",
+    "spelling"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "scan_paths": {
+      "type": "array"
+    },
+    "docs_exempt": {
+      "type": "boolean"
+    },
+    "exempt_files": {
+      "type": "array"
+    },
+    "profile_only_names": {
+      "type": "array"
+    },
+    "profile_only_terms": {
+      "type": "array"
+    },
+    "forbidden_ui_terms": {
+      "type": "array"
+    },
+    "forbidden_json_keys": {
+      "type": "array"
+    },
+    "spelling": {
+      "type": "object"
+    },
+    "timeline": {
+      "type": "object"
+    }
+  }
+}

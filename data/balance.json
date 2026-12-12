@@ -1,55 +1,169 @@
 {
   "$schema": "schemas/balance.schema.json",
-  "id": "balance_v1",
+  "id": "balance_v2",
   "phase": 1,
   "derived": {
-    "base_atk":   { "add": 10, "str": 2.5 },
-    "base_def":   { "add": 6,  "con": 2.0 },
-    "max_hp":     { "add": 50, "con": 10, "mana_level": 8 },
-    "base_spd":   { "add": 100, "dex": 2.0 },
-    "base_spell": { "add": 10, "int": 2.5 }
+    "base_atk": {
+      "add": 10,
+      "str": 2.5
+    },
+    "base_def": {
+      "add": 6,
+      "con": 2.0
+    },
+    "max_hp": {
+      "add": 50,
+      "con": 10,
+      "mana_level": 8
+    },
+    "base_spd": {
+      "add": 100,
+      "dex": 2.0
+    },
+    "base_spell": {
+      "add": 10,
+      "int": 2.5
+    }
   },
   "combat": {
     "K": 6,
     "rps_shift": 6,
-    "rps_order": ["strength", "defence", "speed"],
-    "rps_wins": { "strength": "defence", "defence": "speed", "speed": "strength" },
-    "delta_mult_clamp": [0.25, 4.0],
+    "rps_order": [
+      "strength",
+      "defence",
+      "speed"
+    ],
+    "rps_wins": {
+      "strength": "defence",
+      "defence": "speed",
+      "speed": "strength"
+    },
+    "delta_mult_clamp": [
+      0.25,
+      4.0
+    ],
     "atb_speed_coeff": 0.08,
-    "atb_fill_clamp": [0.65, 1.75],
+    "atb_fill_clamp": [
+      0.65,
+      1.75
+    ],
     "atb_hard_cap_vs_baseline": 2.0,
     "ratio_defense_k": 50,
-    "mid_combo_power_swap_atb_delay": 0.10,
+    "mid_combo_power_swap_atb_delay": 0.1,
     "base_move_tiles": 3,
-    "speed_power_extra_move_tiles": { "novice": 1, "adept": 2, "advanced": 3 },
+    "speed_power_extra_move_tiles": {
+      "novice": 1,
+      "adept": 2,
+      "advanced": 3
+    },
     "weapon_art_move_bonus": 0,
     "melee_range_tiles": 1,
     "aura_sword_range_tiles": 3,
-    "aura_sword_range_band": [2, 4],
-    "spell_ranges": { "c1_bolt": 4, "c2_range": 5, "c2_aoe_radius": 2, "c2_aoe_throw": 3, "c3_nuke": 6, "c3_ward": 1 },
+    "aura_sword_range_band": [
+      2,
+      4
+    ],
+    "spell_ranges": {
+      "c1_bolt": 4,
+      "c2_range": 5,
+      "c2_aoe_radius": 2,
+      "c2_aoe_throw": 3,
+      "c3_nuke": 6,
+      "c3_ward": 1
+    },
     "exploration_tiles_per_second": 3,
     "spell_eml_per_circle": 3,
-    "power_tier_eml": { "novice": 3, "adept": 6, "advanced": 9 },
+    "power_tier_eml": {
+      "novice": 3,
+      "adept": 6,
+      "advanced": 9
+    },
     "aura_bands": [
-      { "state": "none", "max_inclusive": 49 },
-      { "state": "gas", "max_inclusive": 59 },
-      { "state": "liquid", "max_inclusive": 69 },
-      { "state": "aura_sword", "max_inclusive": 79 }
-    ]
+      {
+        "state": "none",
+        "max_inclusive": 49
+      },
+      {
+        "state": "gas",
+        "max_inclusive": 59
+      },
+      {
+        "state": "liquid",
+        "max_inclusive": 69
+      },
+      {
+        "state": "aura_sword",
+        "max_inclusive": 79
+      }
+    ],
+    "powers_range_with_aura_sword_tiles": 3,
+    "phase1_combo_ceiling_eml": 27,
+    "combo_theoretical_max_eml": 66,
+    "stance_combine": {
+      "zeroth_allowed_with_powers": false,
+      "overdrive_applies_to_zeroth": false,
+      "overdrive_strain_spike": 30
+    },
+    "guard_wait": {
+      "ends_turn": true,
+      "damage_mult_until_next_turn": 0.75,
+      "extra_strain_delta": 0
+    },
+    "weapon_swap_in_combat_enabled": false,
+    "weapon_swap_turn_cost_reserved": 1,
+    "crit": {
+      "base": 0.05,
+      "per_luk": 0.01,
+      "max": 0.3,
+      "mult": 1.5
+    },
+    "stream_passives": {
+      "crit_per_10pct_stream": 0.01,
+      "parry_per_10pct_stream": 0.01,
+      "mortal_stream_users_only": true,
+      "max_bonus_phase1": 0.07,
+      "parry_effect": {
+        "damage_mult": 0.5,
+        "counter": false
+      }
+    },
+    "attr_mult": {
+      "weak_to": 1.25,
+      "otherwise": 1
+    },
+    "retreat": {
+      "allowed_on_normal_fights": true,
+      "via": "arena_edge_retreat_tile",
+      "costs_turn": true,
+      "free_enemy_attack": false,
+      "forbidden_in": [
+        "breakthrough_ritual"
+      ]
+    },
+    "atb_item_use_cost_frac": 0.5
   },
   "strain": {
     "min": 0,
     "max": 100,
     "safe_decay_per_turn": -15,
-    "over_tier_per_turn": [20, 35],
+    "over_tier_per_turn": [
+      20,
+      35
+    ],
     "overload_min": 70,
     "rot_at": 100,
-    "overload_stream_penalty": 0.10,
+    "overload_stream_penalty": 0.1,
     "rot_stream_multiplier": 0.5
   },
   "cluster": {
-    "earth_cosign": "pending",
-    "density_rank": { "D0": 0, "D1": 1, "D2": 2, "D3": 3, "D4": 4 },
+    "earth_cosign": "signed_2026-12-12",
+    "density_rank": {
+      "D0": 0,
+      "D1": 1,
+      "D2": 2,
+      "D3": 3,
+      "D4": 4
+    },
     "resistance": {
       "con_div": 4,
       "mana_level_div": 10,
@@ -58,11 +172,40 @@
       "pill_max": 2,
       "adaptation_max": 1
     },
-    "strain_per_turn_by_delta": { "0": 0, "1": 8, "2": 20, "3": 35 },
+    "strain_per_turn_by_delta": {
+      "0": 0,
+      "1": 8,
+      "2": 20,
+      "3": 35
+    },
     "decay_while_pressured_or_worse": false,
     "harsh_chip_max_hp_frac": 0.01,
-    "exploration_tick_seconds": 4,
-    "cultivation_mult": [1.5, 3.0]
+    "exploration_tick_seconds": 6,
+    "cultivation_mult": [
+      1.5,
+      3.0
+    ],
+    "exploration_tick_in_game_minutes": 3,
+    "exploration_strain_cap": 75,
+    "exploration_hp_chip_floor": 1,
+    "lamps_in_clusters": false,
+    "lit_tile_bonus_in_clusters": false,
+    "adaptation": {
+      "verdant": {
+        "bonus": 1,
+        "scope_zone_id": "verdant_5a_outer",
+        "realtime_seconds": 60,
+        "alt_combat_wins_in_5a": 1,
+        "alt_requires_clean_extract_via": "to_overworld",
+        "toast": "Adapted to Verdant Mana\n(+1 Resistance)",
+        "max_per_cluster": 1
+      }
+    },
+    "cultivation_mult_range": [
+      1.5,
+      3
+    ],
+    "cultivation_mult_v01": 1.5
   },
   "void_state": {
     "hp_trigger": 0.15,
@@ -70,15 +213,39 @@
     "eml_bonus": 6,
     "phase1_manual": false
   },
-  "walls": { "mana_levels": [9, 19, 29], "stream_mod_9": true },
-  "creation": { "stat_min": 1, "stat_max_at_create": 10, "free_points": 15 },
+  "walls": {
+    "mana_levels": [
+      9,
+      19,
+      29
+    ],
+    "stream_mod_9": true
+  },
+  "creation": {
+    "stat_min": 1,
+    "stat_max_at_create": 10,
+    "free_points": 15
+  },
   "phase1_caps": {
     "mana_level_max_implemented": 19,
     "mana_level_playable_slice": 9,
     "stream_pct": 79,
-    "powers": ["novice", "adept", "advanced"],
-    "stances": ["stance_0", "stance_1", "stance_2", "stance_3"],
-    "circles": [1, 2, 3]
+    "powers": [
+      "novice",
+      "adept",
+      "advanced"
+    ],
+    "stances": [
+      "stance_0",
+      "stance_1",
+      "stance_2",
+      "stance_3"
+    ],
+    "circles": [
+      1,
+      2,
+      3
+    ]
   },
   "camera": {
     "virtual_width": 384,
@@ -88,7 +255,367 @@
     "sprite_cell": 32,
     "body_height_px": 24,
     "outline": "#1D1715",
-    "allowed_integer_scales": [2, 3, 4, 5, 6],
+    "allowed_integer_scales": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ],
     "projection": "iso_2_1"
+  },
+  "supersedes": "balance_v1",
+  "_provenance": "Merge into data/balance.json. Keys not listed keep their Bible 5.3 values.",
+  "stealth": {
+    "cone_angle_deg": 90,
+    "day_cone_tiles": 5,
+    "night_cone_tiles": 3,
+    "lit_tile_bonus_tiles": 2,
+    "rear_radius_tiles": 1,
+    "suspicious_grace_s": 1.5,
+    "ambush_atb_bonus_frac": 0.25,
+    "states": [
+      "unaware",
+      "suspicious",
+      "alert"
+    ]
+  },
+  "circles": {
+    "capacity_model": "binary_pips",
+    "binary_pips": {
+      "capacity_formula": "2^(circle-1)",
+      "cost_formula": "2^(spell_circle-1)",
+      "max_queued_casts_per_turn": 3
+    },
+    "linear_rank": {
+      "capacity_formula": "circle",
+      "cost_formula": "spell_circle",
+      "max_queued_casts_per_turn": 3
+    },
+    "spell_bonus_per_circle": 3,
+    "phase1_max": 3,
+    "spell_base_mult": {
+      "enabled": true,
+      "base": 1.5,
+      "formula": "base^(spell_circle-1)",
+      "tags": [
+        "EARTH-PROPOSED"
+      ],
+      "note": "Not in the Circles profile (Scorpio flag). Locked ON for M4 so Earth/Xardel can playtest; enabled=false gives pure Spell_EML scaling."
+    },
+    "c1_instant": true,
+    "unlocks_by_mana_level": {
+      "c1": 1,
+      "c2": 5,
+      "c3": 9
+    },
+    "mana_reversal": {
+      "enabled": true,
+      "c1_immune": true,
+      "by_circle": {
+        "2": {
+          "max_hp_frac": 0.05,
+          "strain": 15
+        },
+        "3": {
+          "max_hp_frac": 0.1,
+          "strain": 25
+        }
+      },
+      "triggers": [
+        "explicit_interrupt",
+        "stagger",
+        "knockback",
+        "ward_break",
+        "single_hit_ge_15pct_max_hp"
+      ],
+      "excludes": [
+        "dot"
+      ],
+      "hp_floor": 1,
+      "rot_only_via_strain": true
+    },
+    "magic_tools_fail_in_cluster_density_min": 1
+  },
+  "stream": {
+    "start_pct": 5,
+    "stream_xp_ratio_of_combat_xp": 0.5,
+    "stream_xp_per_pct": 25,
+    "walls_pct": [
+      9,
+      19,
+      29,
+      39,
+      49,
+      59,
+      69,
+      79
+    ],
+    "shrine_walls_pct": [
+      9,
+      19,
+      29,
+      39,
+      49
+    ],
+    "legit_cap_pct_v01": 59,
+    "gas_milestone_pct": 50,
+    "hud_ticks_pct": [
+      50,
+      60,
+      70
+    ],
+    "shrine": {
+      "odds": {
+        "base": 0.55,
+        "per_int_plus_luk": 0.02,
+        "min": 0.25,
+        "max": 0.95
+      },
+      "failure_strain": 35,
+      "success": "stream_to_wall_plus_1",
+      "if_stream_below_wall": "attunement_once_then_ritual",
+      "attunement": {
+        "one_time": true,
+        "effect": "set_stream_xp_to_next_wall"
+      },
+      "repeatable_per_wall": true,
+      "one_success_per_wall": true
+    }
+  },
+  "breakthrough_lv9": {
+    "odds": {
+      "base": 0.4,
+      "per_con_int_luk": 0.015,
+      "min": 0.1,
+      "max": 0.95
+    },
+    "monolith_mult": {
+      "cleared_5b_active": 1.5,
+      "forced_with_strain_gt_0": 0.5
+    },
+    "refined_blooming_bonus": 0.15,
+    "hold_to_confirm_s": 0.8,
+    "cost_gold": 0,
+    "success": {
+      "mana_level_to": 10,
+      "unlock_power_tier": "adept",
+      "free_attribute_points": 3,
+      "max_hp_add": 15,
+      "strain_set": 0,
+      "lower_core_open": true,
+      "imbued_pick": {
+        "cards_max": 3,
+        "default_policy": "pick",
+        "auto_fallback_attribute": "wood"
+      },
+      "level_cap_lifted_to": 19
+    },
+    "failure": {
+      "strain_add": 50,
+      "shattered_circuits": true,
+      "xp_loss": 0,
+      "retryable_after": "hub_rest_or_purifying_pill"
+    },
+    "ritual_pauses_cluster_ticks": true,
+    "retreat_allowed": false,
+    "preconditions": [
+      "alpha_cleared",
+      "mana_level_9_xp_capped",
+      "on_monolith_plinth"
+    ],
+    "pity_per_fail": 0.05
+  },
+  "rot": {
+    "tiers": [
+      "none",
+      "mild",
+      "severe"
+    ],
+    "on_strain_100": {
+      "tier_step": 1,
+      "strain_after": 70
+    },
+    "mild": {
+      "max_hp_mult": 0.9,
+      "safe_decay_per_turn": -7
+    },
+    "severe": {
+      "max_hp_mult": 0.75,
+      "safe_decay_per_turn": 0,
+      "effective_stream_penalty_pts": 10
+    },
+    "clears": {
+      "mild": [
+        "dorm_rest",
+        "inn_rest",
+        "church_shrine",
+        "item_flowing_river_pill"
+      ],
+      "severe": [
+        "church_shrine",
+        "item_flowing_river_pill"
+      ]
+    }
+  },
+  "shattered_circuits": {
+    "power_tier_cap": "novice",
+    "safe_decay_mult": 0.5,
+    "clears": [
+      "dorm_rest",
+      "inn_rest",
+      "item_sisyphe_recovery_pill",
+      "church_shrine"
+    ]
+  },
+  "economy": {
+    "starting_gold": 50,
+    "gold_cap": 9999,
+    "sell_mult": 0.4,
+    "services": {
+      "academy_rest": 0,
+      "hamlet_inn": 10,
+      "church_shrine": 25
+    },
+    "church_shrine_charge_rule": "min(gold, 25); never refuses",
+    "defeat_fee": {
+      "frac": 0.1,
+      "min": 5,
+      "max": 25,
+      "capped_by_gold": true
+    },
+    "tutorial_free_item": "item_crossroads_tonic",
+    "tutorial_free_qty": 1,
+    "flowing_river_stock_per_day": 2,
+    "restock_at_tod": "07:00"
+  },
+  "xp": {
+    "formula": "round(12 * L^1.5)",
+    "cap_at_level_9_until_flag": "lv9_wall_broken",
+    "training_yard": {
+      "spars_per_day": 3,
+      "xp_each": 15,
+      "loot": false
+    }
+  },
+  "road_events": {
+    "max_ambush_per_edge_traversal": 1,
+    "academy_crossroads_after_first_crossing": 0,
+    "first_crossing_chance": 0.4,
+    "later_crossing_chance": 0.25
+  },
+  "methods": {
+    "numeric_bonus": false,
+    "second_rps_layer": false,
+    "mastery_pips_max": 3,
+    "mastery_pip_uses": [
+      10,
+      25,
+      50
+    ],
+    "human_mastery_xp_mult": 1.25
+  },
+  "martial_mastery": {
+    "enabled": false,
+    "max_level_diff": 9
+  },
+  "heritage_traits": {
+    "far_sight": {
+      "enemy_cone_overlay_extra_tiles": 2,
+      "thrown_range_bonus_tiles": 1,
+      "no_hit_roll": true
+    },
+    "forged_body": {
+      "max_hp_add": 10,
+      "base_def_add": 2,
+      "touches_raw_con": false
+    },
+    "mana_reader": {
+      "intent_peek": true
+    },
+    "wanderer": {
+      "free_points": 2
+    },
+    "max_per_pc": 1,
+    "grant_revoke_enabled": false
+  },
+  "attributes": {
+    "imbued_max_schema": 3,
+    "imbued_max_phase1": 1,
+    "imbued_counts_for_resistance": "always",
+    "learned_counts_for_resistance": "while_source_active",
+    "attribute_match_bonus": 1,
+    "exploration_ticks_use": "imbued_only"
+  },
+  "pills": {
+    "active_pill_stack_rule": "max_not_sum",
+    "active_pill_resistance_clamp": [
+      0,
+      2
+    ],
+    "max_active_resistance_pills": 1,
+    "tolerance": {
+      "enabled": false
+    },
+    "toxicity": {
+      "enabled": false
+    },
+    "phase1_forbidden_effects": [
+      "force_void_state",
+      "poison_apply",
+      "stream_cap"
+    ]
+  },
+  "phase_gates": {
+    "forbidden_in_p1_content": [
+      "item_void_pill",
+      "method_exploding_heart",
+      "method_gentle_sword",
+      "method_fallen_leaves",
+      "martial_mastery",
+      "circle>3",
+      "stance>3",
+      "power_tier>advanced",
+      "stream_pct>79",
+      "complex_spell_golem",
+      "wa_stargazer_celestial",
+      "unique_power",
+      "crest_active_ability"
+    ]
+  },
+  "hud": {
+    "max_chars_per_line": 26,
+    "max_item_display_name_chars": 24,
+    "max_item_short_name_chars": 16,
+    "max_toast_lines": 2,
+    "status_icons_max": 4,
+    "banner_max_s": 3,
+    "status_priority": [
+      "rot",
+      "void",
+      "overload",
+      "shattered_circuits",
+      "mana_reversal",
+      "overdrive",
+      "pill_timer",
+      "adaptation"
+    ],
+    "inventory_panel": {
+      "x": 24,
+      "y": 20,
+      "w": 336,
+      "h": 176
+    },
+    "combat_drawer": {
+      "w": 176,
+      "h": 150
+    },
+    "satchel_grid": {
+      "cols": 8,
+      "rows": 4,
+      "cell": 16,
+      "pitch": 20
+    },
+    "quick_belt_slots": 3
   }
 }

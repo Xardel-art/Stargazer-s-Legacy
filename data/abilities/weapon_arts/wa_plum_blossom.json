@@ -1,0 +1,7 @@
+{
+  "$schema": "schemas/ability.schema.json",
+  "id": "wa_plum_blossom",
+  "display_name": "Plum Blossom",
+  "kind": "weapon_art",
+  "phase": 2
+}

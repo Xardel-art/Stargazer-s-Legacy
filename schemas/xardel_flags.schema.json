@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "xardel_flags.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "flags",
+    "preset_uri",
+    "cameo_henry_sinal"
+  ],
+  "properties": {
+    "$schema": {
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "flags": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "preset_uri_enabled",
+        "cameo_henry_sinal_enabled",
+        "imbued_attribute_policy"
+      ],
+      "properties": {
+        "preset_uri_enabled": {
+          "type": "boolean"
+        },
+        "cameo_henry_sinal_enabled": {
+          "type": "boolean"
+        },
+        "imbued_attribute_policy": {
+          "enum": [
+            "pick",
+            "auto"
+          ]
+        }
+      }
+    },
+    "preset_uri": {
+      "type": "object"
+    },
+    "cameo_henry_sinal": {
+      "type": "object"
+    }
+  }
+}

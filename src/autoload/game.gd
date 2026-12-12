@@ -1,6 +1,9 @@
 extends Node
 
 var zone_id := "dummy_room"
+var mode := "explore"
+var inventory_open := false
+var session: Dictionary = {}
 var hp := 1
 var max_hp := 1
 var strain := 0
@@ -53,6 +56,8 @@ func resistance_points() -> int:
 
 
 func view_state() -> Dictionary:
+	if not session.is_empty():
+		return _session_view()
 	var here: Dictionary = DataIndex.zone(zone_id)
 	return {
 		"hp": hp,
@@ -72,6 +77,39 @@ func view_state() -> Dictionary:
 		"quick_id": quick_id,
 		"quick_qty": quick_qty,
 		"void_state": void_active,
+		"portrait_id": "pc",
+	}
+
+
+func _session_view() -> Dictionary:
+	var pc: Dictionary = session["party"][0]
+	var mana: Dictionary = pc["mana"]
+	var zone_name := str(session["location"]["zone_id"])
+	var here: Dictionary = DataIndex.zone(zone_name)
+	var density := str(session.get("runtime_density", here["density"]))
+	var pill := EffectRules.active_pill(pc["active_effects"], Balance.data)
+	var matched := CombatRules.attribute_match(str(DataIndex.zone(zone_name).get("density", "")), mana["imbued"], mana["learned_attributes"], false, true)
+	var resist := Resistance.resistance_points(int(pc["stats"]["con"]), int(mana["level"]), matched, pill, int(session["adaptation"]["verdant"]), Balance.data)
+	var power = pc["active_power"]
+	var power_name := "strength" if power == null else str(power)
+	return {
+		"hp": int(pc["hp"]),
+		"max_hp": Formulas.max_hp(pc["stats"], int(mana["level"]), Balance.data) + int(pc.get("bonus_max_hp", 0)),
+		"strain": int(pc["strain"]),
+		"rot_stacks": 0 if str(pc["rot"]["tier"]) == "none" else 1,
+		"stream_pct": int(mana["stream_pct"]),
+		"path": str(mana["path"]),
+		"circle": int(mana["circle"]),
+		"gold": int(session["gold"]),
+		"density": density,
+		"resistance": resist,
+		"active_power": power_name,
+		"stance": int(pc["weapon_arts"]["active_stance"]) if pc["weapon_arts"]["active_stance"] != null else 0,
+		"period": TimeSystem.period(),
+		"clock_display": TimeSystem.display(),
+		"quick_id": str(session["belt"]["slots"][int(session["belt"]["selected"])]) if session["belt"]["slots"][int(session["belt"]["selected"])] != null else "",
+		"quick_qty": 1,
+		"void_state": bool(pc["void"]["active"]),
 		"portrait_id": "pc",
 	}
 

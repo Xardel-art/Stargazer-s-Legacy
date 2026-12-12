@@ -48,6 +48,7 @@ static func rows_for(page: String) -> Array:
 				{"id": "walk", "kind": "choice"},
 				{"id": "tooltips", "kind": "toggle"},
 				{"id": "hud_scale", "kind": "choice"},
+				{"id": "reduce_flash", "kind": "toggle"},
 				{"id": "back", "kind": "button"},
 			]
 		"controls":

@@ -1,0 +1,7 @@
+{
+  "$schema": "schemas/ability.schema.json",
+  "id": "method_heavy_sword",
+  "display_name": "Heavy Sword",
+  "kind": "method",
+  "phase": 1
+}

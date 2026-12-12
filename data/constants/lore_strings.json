@@ -20,14 +20,62 @@
     "Tiamat"
   ],
   "forbiddenTerms": [
-    "Lemegaton",
-    "Lemegethon",
-    "Lemegton",
-    "Lemegeaton",
     "MP",
     "Mana Points",
     "Steam",
     "Steam Power",
     "Lightness Technique"
+  ],
+  "uiLines": [
+    {
+      "id": "tab_satchel",
+      "text": "SATCHEL",
+      "max_chars": 7
+    },
+    {
+      "id": "tab_arms",
+      "text": "ARMS",
+      "max_chars": 4
+    },
+    {
+      "id": "tab_path",
+      "text": "PATH",
+      "max_chars": 4
+    },
+    {
+      "id": "tab_notes",
+      "text": "FIELD NOTES",
+      "max_chars": 11
+    },
+    {
+      "id": "combat_badge",
+      "text": "COMBAT — VIEW ONLY",
+      "max_chars": 20
+    },
+    {
+      "id": "customize",
+      "text": "CUSTOMIZE",
+      "max_chars": 9
+    },
+    {
+      "id": "banner_reversal",
+      "text": "MANA REVERSAL",
+      "max_chars": 13
+    },
+    {
+      "id": "wall_holds",
+      "text": "The wall does not give.",
+      "max_chars": 23
+    },
+    {
+      "id": "attunement",
+      "text": "Your Stream finds its wall.",
+      "max_chars": 27
+    },
+    {
+      "id": "view_only",
+      "text": "VIEW ONLY",
+      "max_chars": 9
+    }
   ]
 }
