@@ -16,13 +16,139 @@
   "tileset_id": "tilesets/valley",
   "density": "D0",
   "day_night": true,
-  "stealth_enabled": false,
+  "stealth_enabled": true,
+  "blocked": [
+    "#",
+    "T",
+    "B",
+    "L",
+    "C",
+    "F",
+    "D"
+  ],
+  "elevation": {
+    "^": 1
+  },
+  "tiles": {
+    "#": "wall",
+    "T": "timber",
+    "B": "boiler",
+    "L": "lamp",
+    "C": "crate",
+    "F": "fire",
+    "D": "dummy",
+    ".": "stone",
+    ",": "dirt",
+    "v": "vent",
+    "^": "dais"
+  },
+  "lit": [
+    "L",
+    "B",
+    "F"
+  ],
+  "hooks": [
+    "noticeboard",
+    "director"
+  ],
+  "stub": false,
   "exits": [
     {
       "id": "to_yard",
-      "x": 16,
-      "y": 30,
-      "to": "zone:academy_yard"
+      "x": 0,
+      "y": 0,
+      "to": "zone:academy_yard",
+      "entry": "from_court"
+    },
+    {
+      "id": "to_road",
+      "x": 31,
+      "y": 31,
+      "to": "overworld:node_academy"
     }
-  ]
+  ],
+  "markers": [
+    {
+      "id": "director",
+      "kind": "npc",
+      "unit_id": "npc_alphere_ouranos",
+      "x": 12,
+      "y": 4,
+      "title": "Alphere Ouranos",
+      "body": "The Academy holds the valley in 1017. Train in the yard. Rest in the dorm. The gate road leads to the hamlet."
+    },
+    {
+      "id": "notice",
+      "kind": "notice",
+      "x": 11,
+      "y": 14,
+      "title": "Noticeboard",
+      "body": "Atlas Rotfather Cluster is spoken of up north. No-Church Tepes keeps its own seat. Green-mana Cultists are only a rumor. Year 1017."
+    }
+  ],
+  "patrols": [
+    {
+      "id": "gate_guard",
+      "name": "Gate Guard",
+      "encounter_id": "enc_gate_watch",
+      "path": [
+        {
+          "x": 20,
+          "y": 20
+        },
+        {
+          "x": 26,
+          "y": 26
+        }
+      ]
+    }
+  ],
+  "entries": {
+    "from_yard": {
+      "x": 2,
+      "y": 2
+    },
+    "from_overworld": {
+      "x": 29,
+      "y": 29
+    }
+  },
+  "rows": [
+    ",###############################",
+    "#,.............................#",
+    "#.,......TTTTTTTTTT............#",
+    "#..,....T.........T......,.....#",
+    "#...,...T.........T.....,......#",
+    "#....,..T.........T....,.......#",
+    "#.....,.T.........T...,........#",
+    "#......,TTTTTTTTTTT..,.........#",
+    "#.......,...........,..........#",
+    "#........,.........,...........#",
+    "#.........,.......,............#",
+    "#..........,.....,.............#",
+    "#...........,...,....TTTTTTT...#",
+    "#..........C.,.,....T......T...#",
+    "#.............,.....T.L....T...#",
+    "#............,.,.Bv.T......T...#",
+    "#.......TTTT,TT.,...T......T...#",
+    "#.......T..,..T..,..T......T...#",
+    "#.......T.,v..T...,.TTTTTTTT...#",
+    "#.......T,....T....,...........#",
+    "#.......,.....T.....,..........#",
+    "#......,T.....T......,.........#",
+    "#.....,.TTTTTTT.......,........#",
+    "#....,.................,.......#",
+    "#...,...................,......#",
+    "#..,.....................,.....#",
+    "#.,.......................,..T.#",
+    "#..........................,...#",
+    "#...........................,..#",
+    "#.........................T..,.#",
+    "#.............................,#",
+    "###############################,"
+  ],
+  "spawn": {
+    "x": 14,
+    "y": 14
+  }
 }

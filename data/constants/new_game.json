@@ -14,9 +14,9 @@
   ],
   "location": {
     "kind": "exploration",
-    "zone_id": "dummy_room",
-    "x": 9,
-    "y": 10
+    "zone_id": "academy_courtyard",
+    "x": 16,
+    "y": 14
   },
   "flags": {
     "lv9_wall_broken": false,

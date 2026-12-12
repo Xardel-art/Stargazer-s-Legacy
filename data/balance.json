@@ -90,5 +90,14 @@
     "outline": "#1D1715",
     "allowed_integer_scales": [2, 3, 4, 5, 6],
     "projection": "iso_2_1"
+  },
+  "stealth": {
+    "earth_cosign": "pending",
+    "cone_degrees": 90,
+    "cone_range_tiles": 4,
+    "rear_radius_tiles": 2,
+    "night_range_delta": -2,
+    "lit_range_bonus": 2,
+    "min_cone_range": 1
   }
 }

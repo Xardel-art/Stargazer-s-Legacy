@@ -13,11 +13,12 @@ func _initialize() -> void:
 	_run("strain_void_walls", preload("res://tests/test_strain_void_walls.gd"), balance, failures)
 	_run("presentation", preload("res://tests/test_presentation.gd"), balance, failures)
 	_run("shell", preload("res://tests/test_shell.gd"), balance, failures)
+	_run("milestone2", preload("res://tests/test_milestone2.gd"), balance, failures)
 	if failures.is_empty():
-		print("M1 tests passed")
+		print("tests passed")
 		quit(0)
 	else:
-		print("M1 tests failed: %d" % failures.size())
+		print("tests failed: %d" % failures.size())
 		for item in failures:
 			print(" - ", item)
 		quit(1)
