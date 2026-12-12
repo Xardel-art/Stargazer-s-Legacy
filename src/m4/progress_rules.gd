@@ -8,16 +8,16 @@ static func xp_to_next(level: int) -> int:
 	return Formulas.round_half_away(12.0 * pow(float(level), 1.5))
 
 
-static func monolith_odds(con: int, iq: int, luk: int, strain: int, pill: bool, cleared_monolith: bool, balance: Dictionary) -> float:
+static func monolith_odds(con: int, iq: int, luk: int, strain: int, pill: bool, cleared_monolith: bool, balance: Dictionary, force: bool = false, pity: float = 0.0) -> float:
 	var odds: Dictionary = balance["breakthrough_lv9"]["odds"]
 	var mult := 1.0
 	var table: Dictionary = balance["breakthrough_lv9"]["monolith_mult"]
 	if cleared_monolith:
 		mult *= float(table["cleared_5b_active"])
-	if strain > 0:
+	if force and strain > 0:
 		mult *= float(table["forced_with_strain_gt_0"])
 	var bonus := float(balance["breakthrough_lv9"]["refined_blooming_bonus"]) if pill else 0.0
-	var raw := (float(odds["base"]) + float(odds["per_con_int_luk"]) * float(con + iq + luk)) * mult + bonus
+	var raw := (float(odds["base"]) + float(odds["per_con_int_luk"]) * float(con + iq + luk)) * mult + bonus + pity
 	return clampf(raw, float(odds["min"]), float(odds["max"]))
 
 
@@ -26,6 +26,8 @@ static func preconditions(state: Dictionary, on_plinth: bool, balance: Dictionar
 	var mana: Dictionary = pc["mana"]
 	var flags: Dictionary = state["flags"]
 	if not bool(flags.get("alpha_cleared", false)) or not on_plinth:
+		return false
+	if bool(pc.get("breakthrough", {}).get("retry_locked", false)):
 		return false
 	if int(mana["level"]) != 9:
 		return false
@@ -92,15 +94,18 @@ static func apply_success(state: Dictionary, balance: Dictionary, options: Array
 	var mana: Dictionary = pc["mana"]
 	var spec: Dictionary = balance["breakthrough_lv9"]["success"]
 	mana["level"] = int(spec["mana_level_to"])
+	mana["xp"] = 0
 	mana["lower_core_open"] = true
 	pc["strain"] = int(spec["strain_set"])
 	pc["strain_state"] = "safe"
 	pc["bonus_max_hp"] = int(pc.get("bonus_max_hp", 0)) + int(spec["max_hp_add"])
+	pc["hp"] = mini(int(pc.get("hp", 1)) + int(spec["max_hp_add"]), Formulas.max_hp(pc["stats"], int(mana["level"]), balance) + int(pc["bonus_max_hp"]))
 	var bt: Dictionary = pc["breakthrough"]
 	bt["lv9_wall_broken"] = true
 	bt["unspent_attribute_points"] = int(bt.get("unspent_attribute_points", 0)) + int(spec["free_attribute_points"])
 	bt["unlocked_power_tier"] = str(spec["unlock_power_tier"])
 	bt["pity_bonus"] = 0
+	bt["retry_locked"] = false
 	next["flags"]["lv9_wall_broken"] = true
 	var policy := _policy()
 	var fallback := str(spec["imbued_pick"]["auto_fallback_attribute"])
@@ -142,6 +147,7 @@ static func apply_failure(state: Dictionary, balance: Dictionary) -> Dictionary:
 	pc["shattered_circuits"] = true
 	pc["breakthrough"]["attempts"] = int(pc["breakthrough"]["attempts"]) + 1
 	pc["breakthrough"]["pity_bonus"] = float(pc["breakthrough"].get("pity_bonus", 0)) + float(balance["breakthrough_lv9"]["pity_per_fail"])
+	pc["breakthrough"]["retry_locked"] = true
 	next["flags"]["lv9_wall_broken"] = bool(next["flags"]["lv9_wall_broken"])
 	next["events"] = ["wall_prepare", "wall_pulse_1", "wall_pulse_2", "wall_pulse_3", "wall_silence", "wall_hold"]
 	return next
@@ -198,32 +204,28 @@ static func shrine_visit(state: Dictionary, success: bool, balance: Dictionary) 
 	var mana: Dictionary = pc["mana"]
 	var pct := int(mana["stream_pct"])
 	var shrine_walls: Array = balance["stream"]["shrine_walls_pct"]
-	var all_walls: Array = balance["stream"]["walls_pct"]
 	next["events"] = []
 	next["offered"] = true
 	if pct >= 50 and not _has_int(shrine_walls, pct):
 		next["offered"] = false
 		return next
-	var nxt := _next_wall(pct, all_walls)
-	if nxt > int(balance["stream"]["shrine_walls_pct"][-1]) and not _has_int(shrine_walls, pct):
-		next["offered"] = false
-		return next
-	if not _has_int(shrine_walls, pct):
-		if bool(next["flags"].get("stream_shrine_attuned", false)):
+	var broken: Array = pc["breakthrough"]["stream_walls_broken_pct"]
+	if _has_int(shrine_walls, pct):
+		if _has_int(broken, pct):
+			next["offered"] = false
+			return next
+		next["attuned"] = false
+	else:
+		if bool(next["flags"].get("stream_shrine_attuned", false)) or pct >= 49:
 			next["offered"] = false
 			next["attuned"] = false
 			return next
-		var target := _next_wall(pct, shrine_walls)
-		if target > int(shrine_walls[-1]):
-			next["offered"] = false
-			return next
+		var target := 49
 		mana["stream_pct"] = target
 		mana["stream_xp"] = target * int(balance["stream"]["stream_xp_per_pct"])
 		next["flags"]["stream_shrine_attuned"] = true
 		next["attuned"] = true
-	else:
-		next["attuned"] = false
-	pct = int(mana["stream_pct"])
+		pct = target
 	if not success:
 		pc["strain"] = mini(100, int(pc["strain"]) + int(balance["stream"]["shrine"]["failure_strain"]))
 		next["events"] = ["wall_prepare", "wall_hold"]
@@ -231,7 +233,6 @@ static func shrine_visit(state: Dictionary, success: bool, balance: Dictionary) 
 	var wall := pct
 	mana["stream_pct"] = wall + 1
 	mana["stream_xp"] = int(mana["stream_pct"]) * int(balance["stream"]["stream_xp_per_pct"])
-	var broken: Array = pc["breakthrough"]["stream_walls_broken_pct"]
 	if not _has_int(broken, wall):
 		broken.append(wall)
 	next["events"] = ["wall_prepare", "wall_crack"]

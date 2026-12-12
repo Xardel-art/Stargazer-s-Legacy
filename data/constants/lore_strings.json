@@ -76,6 +76,66 @@
       "id": "view_only",
       "text": "VIEW ONLY",
       "max_chars": 9
+    },
+    {
+      "id": "beat_walk",
+      "text": "WASD walks the yard.",
+      "max_chars": 26
+    },
+    {
+      "id": "beat_powers",
+      "text": "Q W E set the Powers.",
+      "max_chars": 26
+    },
+    {
+      "id": "beat_strain",
+      "text": "Strain fills as danger.",
+      "max_chars": 26
+    },
+    {
+      "id": "beat_inventory",
+      "text": "I opens the satchel.",
+      "max_chars": 26
+    },
+    {
+      "id": "beat_belt",
+      "text": "F uses the quick belt.",
+      "max_chars": 26
+    },
+    {
+      "id": "beat_cluster",
+      "text": "Chip shows D versus R.",
+      "max_chars": 26
+    },
+    {
+      "id": "beat_ford",
+      "text": "The ford teaches RPS.",
+      "max_chars": 26
+    },
+    {
+      "id": "beat_wall",
+      "text": "Hold at the monolith.",
+      "max_chars": 26
+    },
+    {
+      "id": "spar_1",
+      "text": "First year. Mind the yard.",
+      "max_chars": 26
+    },
+    {
+      "id": "spar_2",
+      "text": "Circle one. No duel yet.",
+      "max_chars": 26
+    },
+    {
+      "id": "ouranos_1",
+      "text": "Welcome to the Academy.",
+      "max_chars": 26
+    },
+    {
+      "id": "ouranos_2",
+      "text": "The valley is your class.",
+      "max_chars": 26
     }
   ]
 }

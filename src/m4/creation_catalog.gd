@@ -51,7 +51,7 @@ static func yard_npc(zone_id: String) -> Dictionary:
 		"display_name": str(cameo.get("display_name", "")),
 		"role": str(cameo.get("role", "")),
 		"lines_max": int(cameo.get("lines_max", 2)),
-		"lines": [],
+		"lines": lore_lines(["spar_1", "spar_2"]),
 		"grants_unique_power": false,
 	}
 
@@ -87,7 +87,57 @@ static func start_state(preset: Dictionary, balance: Dictionary) -> Dictionary:
 		pc["bonus_max_hp"] = int(balance["heritage_traits"]["forged_body"]["max_hp_add"])
 	save["location"]["zone_id"] = "academy_courtyard"
 	save["location"]["overworld_node"] = "node_academy"
+	WorldRules.restock(save, balance)
 	return save
+
+
+static func custom_state(species: String, stats: Dictionary, balance: Dictionary) -> Dictionary:
+	var options: Array = customize().get("species", [])
+	if options.find(species) < 0:
+		return {"ok": false}
+	var heritage := "trait_forged_body"
+	if species != "human":
+		heritage = "trait_wanderer"
+	var points := free_points(heritage, balance)
+	var total := 0
+	for key in ["str", "con", "dex", "int", "luk"]:
+		var value := int(stats.get(key, 0))
+		if value < int(balance["creation"]["stat_min"]) or value > int(balance["creation"]["stat_max_at_create"]):
+			return {"ok": false}
+		total += value
+	if total != 5 + points:
+		return {"ok": false}
+	var preset := {
+		"species": species,
+		"path": "martialist",
+		"stats": stats,
+		"heritage_trait": heritage,
+		"method": "method_basic_sword",
+		"weapon": "item_academy_sword",
+		"grants_unique_power": false,
+	}
+	return {"ok": true, "save": start_state(preset, balance)}
+
+
+static func lore_lines(ids: Array) -> Array:
+	if not FileAccess.file_exists("res://data/constants/lore_strings.json"):
+		return []
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/constants/lore_strings.json"))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return []
+	var out: Array = []
+	for id in ids:
+		for row in parsed.get("uiLines", []):
+			if str(row.get("id", "")) == str(id):
+				out.append(str(row.get("text", "")))
+	return out
+
+
+static func beat_text(beat_id: String) -> String:
+	var lines := lore_lines([beat_id])
+	if lines.is_empty():
+		return beat_id
+	return str(lines[0])
 
 
 static func _start_level() -> int:

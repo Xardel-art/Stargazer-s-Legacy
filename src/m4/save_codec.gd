@@ -9,7 +9,7 @@ static func migrate_save(doc: Dictionary) -> Dictionary:
 	if version > 2:
 		return {"ok": false, "error": "unsupported_save_version"}
 	if version == 2:
-		return {"ok": true, "save": doc.duplicate(true)}
+		return accept_loaded(doc)
 	return {"ok": true, "save": _from_v1(doc)}
 
 
@@ -21,6 +21,39 @@ static func save_document(state: Dictionary) -> Dictionary:
 	doc["combat"] = null
 	doc["version"] = 2
 	return {"ok": true, "save": doc}
+
+
+static func accept_loaded(doc: Dictionary) -> Dictionary:
+	if int(doc.get("version", 0)) != 2:
+		return {"ok": false, "error": "version"}
+	var party = doc.get("party")
+	if typeof(party) != TYPE_ARRAY or party.is_empty() or typeof(party[0]) != TYPE_DICTIONARY:
+		return {"ok": false, "error": "party"}
+	var pc: Dictionary = party[0]
+	if typeof(pc.get("mana")) != TYPE_DICTIONARY or typeof(pc.get("stats")) != TYPE_DICTIONARY:
+		return {"ok": false, "error": "pc"}
+	var coerced = _coerce(doc)
+	var save := _blank()
+	_overlay(save, coerced)
+	var merged_pc := _blank_pc()
+	_overlay(merged_pc, coerced["party"][0])
+	merged_pc["crests"] = []
+	save["party"] = [merged_pc]
+	save["version"] = 2
+	save["combat"] = null
+	return {"ok": true, "save": save}
+
+
+static func _overlay(base: Dictionary, incoming: Dictionary) -> void:
+	for key in base.keys():
+		if not incoming.has(key):
+			continue
+		var left = base[key]
+		var right = incoming[key]
+		if typeof(left) == TYPE_DICTIONARY and typeof(right) == TYPE_DICTIONARY:
+			_overlay(left, right)
+		elif right == null or left == null or typeof(left) == typeof(right):
+			base[key] = right
 
 
 static func load_document(doc: Dictionary) -> Dictionary:
@@ -178,6 +211,7 @@ static func _coerce(value):
 static func _blank() -> Dictionary:
 	return {
 		"version": 2,
+		"migrated_from": null,
 		"slot": 0,
 		"rng_seed": 1017,
 		"calendar": {"year": 1017, "total_minutes": 600, "tod": "day"},

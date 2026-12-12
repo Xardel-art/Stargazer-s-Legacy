@@ -22,6 +22,14 @@
   "lighting": "verdant_5b",
   "retreat_to": "verdant_5a_outer",
   "retreat_density_immediate": "D1",
+  "exits": [
+    {
+      "id": "retreat_to_outer",
+      "x": 10,
+      "y": 20,
+      "to": "zone:verdant_5a_outer"
+    }
+  ],
   "anomalies": [
     {
       "id": "sealed_d3_fissure",

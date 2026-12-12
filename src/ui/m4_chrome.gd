@@ -1,13 +1,13 @@
 class_name M4Chrome
 extends Control
 
-## Creation, inventory, and the Breakthrough ritual on the 384×216 canvas.
-## TODO(UX): Combat drawer origin is unspecified; the exploration inventory origin is (24, 20).
+## Creation, inventory, travel, shop, and the Breakthrough ritual.
 
 var mode := ""
 var tab := 0
 var ritual_note := ""
 var odds_line := ""
+var lines: Array = []
 
 
 func _ready() -> void:
@@ -32,23 +32,31 @@ func _draw() -> void:
 		_ritual()
 	elif mode == "notes":
 		_notes()
+	elif mode == "travel" or mode == "shop" or mode == "talk":
+		_list_panel(mode.to_upper())
 
 
 func _creation() -> void:
 	_panel(Rect2i(16, 16, 352, 184))
 	_text(24, 24, str(DataIndex.lore["title"]), _col("brass_hi"))
 	var y := 40
+	var index := 1
 	for preset in CreationCatalog.presets():
-		_text(24, y, str(preset["display_name"]), _col("brass"))
+		_text(24, y, "%d %s" % [index, str(preset["display_name"])], _col("brass"))
 		y += 12
-	_text(24, y + 4, _ui("customize"), _col("stream"))
+		index += 1
+	_text(24, y + 4, "5 %s" % _ui("customize"), _col("stream"))
 	var species: Array = CreationCatalog.customize()["species"]
 	_text(24, y + 16, " ".join(species).to_upper(), _col("brass"))
+	var extra_y := y + 32
+	for line in lines:
+		_text(24, extra_y, str(line), _col("brass_hi"))
+		extra_y += 12
 
 
 func _inventory(combat: bool) -> void:
 	var chrome: Dictionary = WorldRules.inventory_chrome("combat" if combat else "exploration", Balance.data)
-	var rect := Rect2i(208, 36, int(chrome["w"]), int(chrome["h"])) if combat else Rect2i(int(chrome["x"]), int(chrome["y"]), int(chrome["w"]), int(chrome["h"]))
+	var rect := Rect2i(204, 30, int(chrome["w"]), int(chrome["h"])) if combat else Rect2i(int(chrome["x"]), int(chrome["y"]), int(chrome["w"]), int(chrome["h"]))
 	_panel(rect)
 	var labels: Array = [_ui("tab_satchel"), _ui("tab_arms"), _ui("tab_path")]
 	var x := rect.position.x + 8
@@ -58,14 +66,13 @@ func _inventory(combat: bool) -> void:
 		x += PixelFont.width(str(labels[i])) + 8
 	if combat:
 		_text(rect.position.x + 8, rect.position.y + 20, _ui("combat_badge"), _col("strain"))
-	elif tab == 0:
-		_grid(rect.position.x + 8, rect.position.y + 28)
-	elif tab == 1:
-		_text(rect.position.x + 8, rect.position.y + 28, "QUICK BELT", _col("brass_hi"))
-		_text(rect.position.x + 8, rect.position.y + 42, "1 2 3", _col("stream"))
-	else:
-		_text(rect.position.x + 8, rect.position.y + 28, "METHOD", _col("brass_hi"))
-		_text(rect.position.x + 8, rect.position.y + 42, "TRAIT", _col("brass"))
+	var text_y := rect.position.y + (32 if combat else 22)
+	if not combat and tab == 0:
+		_grid(rect.position.x + 8, rect.position.y + 22)
+		text_y = rect.position.y + 96
+	for line in lines:
+		_text(rect.position.x + 8, text_y, str(line), _col("brass"))
+		text_y += 10
 
 
 func _grid(x: int, y: int) -> void:
@@ -91,11 +98,20 @@ func _notes() -> void:
 	_panel(Rect2i(24, 20, 336, 176))
 	_text(32, 28, _ui("tab_notes"), _col("brass_hi"))
 	var y := 44
-	var seen: Array = Game.session.get("tutorial_seen", []) if not Game.session.is_empty() else []
-	if seen.is_empty():
+	if lines.is_empty():
 		_text(32, y, "NONE YET", _col("brass"))
-	for entry in seen:
-		_text(32, y, str(entry).to_upper(), _col("brass"))
+	for entry in lines:
+		_text(32, y, str(entry), _col("brass"))
+		y += 12
+
+
+func _list_panel(title: String) -> void:
+	_panel(Rect2i(48, 36, 288, 150))
+	_text(56, 44, title, _col("brass_hi"))
+	var y := 60
+	for i in lines.size():
+		var color := _col("brass_hi") if i == tab else _col("brass")
+		_text(56, y, str(lines[i]), color)
 		y += 12
 
 

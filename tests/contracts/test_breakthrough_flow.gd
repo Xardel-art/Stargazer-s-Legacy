@@ -4,8 +4,10 @@ static func run(balance: Dictionary) -> Array:
 	var failed: Array = []
 	var odds := ProgressRules.monolith_odds(6, 4, 5, 0, false, true, balance)
 	_ok(absf(odds - 0.9375) < 0.001, "odds cleared", failed)
-	var forced := ProgressRules.monolith_odds(6, 4, 5, 10, false, true, balance)
+	var forced := ProgressRules.monolith_odds(6, 4, 5, 10, false, true, balance, true)
 	_ok(absf(forced - 0.46875) < 0.001, "odds forced", failed)
+	var unforced := ProgressRules.monolith_odds(6, 4, 5, 10, false, true, balance, false)
+	_ok(absf(unforced - 0.9375) < 0.001, "strain without force", failed)
 	var state := _ready(balance)
 	_ok(ProgressRules.preconditions(state, true, balance), "preconditions", failed)
 	_ok(not ProgressRules.preconditions(state, false, balance), "needs plinth", failed)

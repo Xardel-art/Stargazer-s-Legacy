@@ -9,7 +9,7 @@ var overworld := {}
 var new_game := {}
 
 
-func _ready() -> void:
+func _init() -> void:
 	new_game = _read("res://data/constants/new_game.json")
 	ui = _read("res://data/strings/en.json")
 	lore = _read("res://data/constants/lore_strings.json")
@@ -29,6 +29,8 @@ func unit(id: String) -> Dictionary:
 
 func validate_or_die() -> String:
 	var errors: Array = []
+	if not Balance.data.has("camera"):
+		return "balance"
 	var cam: Dictionary = Balance.data["camera"]
 	if int(cam["virtual_width"]) != 384 or int(cam["virtual_height"]) != 216:
 		errors.append("virtual canvas")

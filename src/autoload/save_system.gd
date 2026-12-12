@@ -52,7 +52,7 @@ func request_load(slot: int) -> bool:
 	var migrated: Dictionary = SaveCodec.migrate_save(parsed)
 	if not bool(migrated.get("ok", false)):
 		return false
-	Game.session = migrated["save"]
+	Game.session = SaveCodec.load_document(migrated["save"])
 	Game.mode = "explore"
 	return true
 

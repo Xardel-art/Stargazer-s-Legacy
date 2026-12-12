@@ -1,26 +1,47 @@
 class_name M4Boot
 extends Node
 
-## Playable valley slice. Creation reads the optional preset from data when its flag is on.
+## Playable valley slice. Keys 1-4 confirm presets. 5 opens species customization.
 
 const _Chrome := preload("res://src/ui/m4_chrome.gd")
+const _Fight := preload("res://src/m4/atb_fight.gd")
 
 var _viewport: VirtualViewport
 var _room: IsoRoom
 var _menu: PauseMenu
 var _chrome
 var _node := "node_academy"
+var _fight
+var _ritual: Dictionary = {}
+var _ritual_kind := ""
+var _hold := 0.0
+var _holding := false
+var _beat_acc := 0.0
+var _force := false
+var _custom := false
+var _species_i := 0
+var _stat_i := 0
+var _build := {"str": 1, "con": 1, "dex": 1, "int": 1, "luk": 1}
+var _bag_i := 0
+var _cluster_acc := 0.0
+var _seen_hour := -1
 
 
 func _ready() -> void:
+	boot_now()
+
+
+func boot_now() -> void:
+	if _chrome != null:
+		return
 	var problem := DataIndex.validate_or_die()
 	if problem != "":
 		push_error(problem)
-		get_tree().quit(1)
 		return
 	_viewport = VirtualViewport.new()
 	_viewport.name = "VirtualViewport"
 	add_child(_viewport)
+	_viewport.build()
 	var hud := HudChrome.new()
 	hud.name = "HudChrome"
 	_viewport.hud_layer.add_child(hud)
@@ -39,40 +60,25 @@ func _ready() -> void:
 	_viewport.clicked.connect(_on_click)
 	Game.gold = int(Balance.data["economy"]["starting_gold"])
 	Game.paused = true
-	# TODO(UX): Which eight onboarding beat ids and what copy belong in FIELD NOTES?
+	_refresh_creation()
 
 
-func confirm_preset(index: int) -> void:
-	var offered: Array = CreationCatalog.presets()
-	Game.session = CreationCatalog.start_state(offered[index], Balance.data)
-	_sync_clock()
-	Game.paused = false
-	Game.mode = "explore"
-	_chrome.mode = ""
-	_node = "node_academy"
-	_enter_zone("academy_courtyard")
-	_mark("creation")
-
-
-func _enter_zone(zone_id: String) -> void:
-	if _room != null:
-		_room.queue_free()
-		_room = null
-	Game.session["location"]["zone_id"] = zone_id
-	Game.zone_id = zone_id
-	if zone_id.begins_with("verdant_5b"):
-		Game.session.erase("runtime_density")
-	elif zone_id == "verdant_5a_outer" and str(Game.session.get("runtime_density", "")) == "D1":
-		pass
-	_room = IsoRoom.new()
-	_viewport.world.add_child(_room)
-	_room.setup(DataIndex.zone(zone_id))
-	Game.mode = "explore"
-	SaveSystem.request_save()
-	if zone_id == "whispering_ford" and not bool(Game.session["flags"]["ford_cleared"]):
-		Game.mode = "combat"
-	if zone_id == "academy_yard" and not CreationCatalog.yard_npc(zone_id).is_empty():
-		_mark("yard_spar")
+func _process(delta: float) -> void:
+	if not _ritual.is_empty():
+		_ritual_tick(delta)
+		return
+	if Game.paused or Game.session.is_empty():
+		return
+	if _fight != null and Game.mode == "combat":
+		_fight.tick(delta, Balance.data)
+		_sync_fight_hp()
+		if _fight.outcome == "victory":
+			_on_victory()
+		elif _fight.outcome == "defeat":
+			_on_defeat()
+		return
+	_cluster_tick(delta)
+	_watch_restock()
 
 
 func _on_click(virtual_position: Vector2) -> void:
@@ -81,150 +87,25 @@ func _on_click(virtual_position: Vector2) -> void:
 	_room.on_click(virtual_position)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if _menu != null and _menu.handle_input(event):
+func confirm_preset(index: int) -> void:
+	var offered: Array = CreationCatalog.presets()
+	if index < 0 or index >= offered.size():
 		return
-	if not event.is_pressed() or event.is_echo():
-		return
-	if event is InputEventKey and event.keycode == KEY_I:
-		_toggle_inventory()
-		return
-	if event is InputEventKey and event.keycode == KEY_C:
-		_chrome.mode = "" if _chrome.mode == "notes" else "notes"
-		Game.inventory_open = _chrome.mode == "notes"
-		return
-	if _chrome.mode == "creation" and event is InputEventKey and event.keycode == KEY_1:
-		confirm_preset(0)
-		return
-	if _chrome.mode == "creation" and event is InputEventKey and event.keycode == KEY_4:
-		confirm_preset(mini(3, CreationCatalog.presets().size() - 1))
-		return
+	_begin(CreationCatalog.start_state(offered[index], Balance.data))
+
+
+func confirm_custom(species: String, stats: Dictionary) -> bool:
+	var built: Dictionary = CreationCatalog.custom_state(species, stats, Balance.data)
+	if not bool(built.get("ok", false)):
+		return false
+	_begin(built["save"])
+	return true
+
+
+func travel_choices() -> Array:
+	var out: Array = []
 	if Game.session.is_empty():
-		return
-	if event is InputEventKey and event.keycode == KEY_M:
-		_travel_next()
-		return
-	if event is InputEventKey and event.keycode == KEY_E and Game.mode != "combat":
-		_interact()
-		return
-	if Game.mode == "combat":
-		if event.keycode == KEY_Q:
-			_set_power("strength")
-		elif event.keycode == KEY_W:
-			_set_power("defence")
-		elif event.keycode == KEY_E:
-			_set_power("speed")
-		elif event.keycode == KEY_R:
-			_toggle_stance()
-		elif event.keycode == KEY_1:
-			_strike()
-
-
-func _toggle_inventory() -> void:
-	if _chrome.mode == "inventory" or _chrome.mode == "combat_bag":
-		_chrome.mode = ""
-		Game.inventory_open = false
-		return
-	_chrome.mode = "combat_bag" if Game.mode == "combat" else "inventory"
-	Game.inventory_open = Game.mode != "combat"
-	_mark("inventory")
-
-
-func _set_power(power: String) -> void:
-	Game.session["party"][0]["active_power"] = power
-	Game.active_power = power
-
-
-func _toggle_stance() -> void:
-	var arts: Dictionary = Game.session["party"][0]["weapon_arts"]
-	var stream := int(Game.session["party"][0]["mana"]["stream_pct"])
-	var next := 0 if arts["active_stance"] == null else int(arts["active_stance"])
-	var opened: Dictionary = CombatRules.enter_stance(stream, next, Balance.data)
-	if bool(opened["ok"]) and bool(opened["powers_off"]):
-		Game.session["party"][0]["active_power"] = null
-	arts["active_stance"] = next
-
-
-func _strike() -> void:
-	if str(Game.session["location"]["zone_id"]) != "whispering_ford":
-		return
-	Game.session = WorldRules.clear_ford(Game.session, Balance.data)
-	Game.mode = "explore"
-	_mark("ford")
-
-
-func _interact() -> void:
-	var zone := str(Game.session["location"]["zone_id"])
-	if zone == "academy_courtyard":
-		Game.session = WorldRules.rest("dorm", Game.session, Balance.data)
-		_sync_clock()
-		SaveSystem.request_save()
-	elif zone == "crossroads":
-		Game.session = WorldRules.give_free_tonic(Game.session, Balance.data)
-		_mark("tonic")
-	elif zone == "ley_ruins":
-		_open_shrine()
-	elif zone == "verdant_5b_heart":
-		_open_ritual()
-
-
-func _open_shrine() -> void:
-	Game.session = ProgressRules.shrine_visit(Game.session, true, Balance.data)
-	_chrome.mode = "ritual"
-	_chrome.odds_line = "SHRINE"
-	_chrome.ritual_note = _ui("attunement") if bool(Game.session.get("attuned", false)) else _ui("wall_holds")
-
-
-func _open_ritual() -> void:
-	SaveSystem.request_save()
-	var pc: Dictionary = Game.session["party"][0]
-	var odds := ProgressRules.monolith_odds(int(pc["stats"]["con"]), int(pc["stats"]["int"]), int(pc["stats"]["luk"]), int(pc["strain"]), false, true, Balance.data)
-	_chrome.mode = "ritual"
-	_chrome.odds_line = "ODDS %d" % int(round(odds * 100.0))
-	_chrome.ritual_note = "PREPARE"
-	Game.paused = true
-
-
-func show_ritual_card() -> void:
-	if Game.session.is_empty():
-		confirm_preset(0)
-	Game.session["flags"]["alpha_cleared"] = true
-	Game.session["party"][0]["mana"]["level"] = 9
-	Game.session["party"][0]["mana"]["xp"] = ProgressRules.xp_to_next(9)
-	_open_ritual()
-	Game.paused = true
-
-
-func show_verdant() -> void:
-	if Game.session.is_empty():
-		confirm_preset(0)
-	_node = "node_verdant"
-	Game.session["location"]["overworld_node"] = "node_verdant"
-	_enter_zone("verdant_5b_heart")
-	_chrome.mode = ""
-	Game.paused = false
-	Game.inventory_open = false
-
-
-func show_inventory(tab: int) -> void:
-	if Game.session.is_empty():
-		confirm_preset(0)
-	Game.mode = "explore"
-	_chrome.mode = "inventory"
-	_chrome.tab = tab
-	Game.inventory_open = true
-
-
-func show_combat() -> void:
-	if Game.session.is_empty():
-		confirm_preset(0)
-	_enter_zone("whispering_ford")
-	Game.mode = "combat"
-	_chrome.mode = ""
-	Game.paused = false
-
-
-func _travel_next() -> void:
+		return out
 	var graph: Dictionary = DataIndex.overworld
 	for edge in graph["edges"]:
 		var forward := str(edge["from"]) == _node
@@ -233,19 +114,747 @@ func _travel_next() -> void:
 			continue
 		if not WorldRules.travel_open(edge, Game.session["flags"]):
 			continue
-		var dest := str(edge["to"]) if forward else str(edge["from"])
+		var dest := str(edge["to"] if forward else edge["from"])
 		if dest == _node:
 			continue
-		_node = dest
-		var hours := int(edge["hours"])
-		Game.session["calendar"]["total_minutes"] = int(Game.session["calendar"]["total_minutes"]) + hours * 60
-		_sync_clock()
-		var zone := str(graph["nodes"][0]["zones"][0])
-		for node in graph["nodes"]:
-			if str(node["id"]) == dest:
-				zone = str(node["zones"][0])
-		_enter_zone(zone)
+		out.append({"dest": dest, "hours": int(edge["hours"]), "label": _node_name(dest)})
+	return out
+
+
+func travel_to(index: int) -> bool:
+	var choices := travel_choices()
+	if index < 0 or index >= choices.size():
+		return false
+	var choice: Dictionary = choices[index]
+	_node = str(choice["dest"])
+	Game.session["calendar"]["total_minutes"] = int(Game.session["calendar"]["total_minutes"]) + int(choice["hours"]) * 60
+	_sync_clock()
+	_close_modal()
+	_enter_zone(_zone_for_node(_node), true)
+	return true
+
+
+func shop_buy(item_id: String) -> bool:
+	if Game.session.is_empty():
+		return false
+	var bought: Dictionary = WorldRules.buy(Game.session, item_id, Balance.data)
+	if not bool(bought.get("ok", false)):
+		return false
+	Game.session = bought
+	_refresh_shop()
+	return true
+
+
+func shop_sell(item_id: String) -> bool:
+	if Game.session.is_empty():
+		return false
+	var sold: Dictionary = WorldRules.sell(Game.session, item_id, Balance.data)
+	if not bool(sold.get("ok", false)):
+		return false
+	Game.session = sold
+	_refresh_shop()
+	return true
+
+
+func save_slot(slot: int) -> bool:
+	return SaveSystem.request_save(slot)
+
+
+func load_slot(slot: int) -> bool:
+	if not SaveSystem.request_load(slot):
+		return false
+	_rebuild_from_session()
+	return true
+
+
+func handle_esc() -> bool:
+	if not _ritual.is_empty():
+		var result: Dictionary = ProgressRules.ritual_esc(_ritual)
+		if bool(result.get("ignored", false)):
+			return true
+		_close_ritual()
+		return true
+	if _chrome.mode == "creation":
+		return true
+	if _chrome.mode != "":
+		_close_modal()
+		return true
+	return false
+
+
+func arrive(cell: Vector2i) -> void:
+	if Game.session.is_empty() or _room == null or Game.mode == "combat":
 		return
+	_mark("beat_walk")
+	_apply_exit(cell)
+	_apply_char(_room.char_at(cell), cell)
+
+
+func show_inventory(tab: int) -> void:
+	if Game.session.is_empty():
+		confirm_preset(0)
+	if Game.mode == "combat":
+		_chrome.mode = "combat_bag"
+		Game.inventory_open = false
+	else:
+		_chrome.mode = "inventory"
+		Game.inventory_open = true
+	_chrome.tab = tab
+	_refresh_bag()
+
+
+func show_combat() -> void:
+	if Game.session.is_empty():
+		confirm_preset(0)
+	_node = "node_ford"
+	_enter_zone("whispering_ford", true)
+
+
+func show_verdant() -> void:
+	if Game.session.is_empty():
+		confirm_preset(0)
+	_node = "node_verdant"
+	Game.session["location"]["overworld_node"] = "node_verdant"
+	_enter_zone("verdant_5b_heart", true)
+	_chrome.mode = ""
+	Game.paused = false
+
+
+func show_ritual_card() -> void:
+	if Game.session.is_empty():
+		confirm_preset(0)
+	Game.session["flags"]["alpha_cleared"] = true
+	Game.session["party"][0]["mana"]["level"] = 9
+	Game.session["party"][0]["mana"]["xp"] = ProgressRules.xp_to_next(9)
+	Game.session["party"][0]["breakthrough"]["retry_locked"] = false
+	_node = "node_verdant"
+	_enter_zone("verdant_5b_heart", false)
+	_begin_monolith()
+
+
+func _begin(state: Dictionary) -> void:
+	Game.session = state
+	_sync_clock()
+	Game.paused = false
+	Game.mode = "explore"
+	_custom = false
+	_chrome.mode = ""
+	_node = "node_academy"
+	_enter_zone("academy_courtyard", true)
+	_mark("beat_walk")
+
+
+func _enter_zone(zone_id: String, autosave: bool) -> void:
+	_fight = null
+	if _room != null:
+		_room.queue_free()
+		_room = null
+	Game.session["location"]["zone_id"] = zone_id
+	Game.session["location"]["mode"] = "exploration"
+	Game.zone_id = zone_id
+	if zone_id == "academy_courtyard":
+		Game.session["location"]["last_hub"] = "node_academy"
+		Game.session["location"]["overworld_node"] = "node_academy"
+		_node = "node_academy"
+	elif zone_id == "crossroads":
+		Game.session["location"]["last_hub"] = "node_crossroads"
+		Game.session["location"]["overworld_node"] = "node_crossroads"
+		_node = "node_crossroads"
+	if zone_id == "verdant_5b_heart":
+		Game.session.erase("runtime_density")
+	_room = IsoRoom.new()
+	_viewport.world.add_child(_room)
+	_room.setup(DataIndex.zone(zone_id))
+	_room.stepped.connect(arrive)
+	_place_people(zone_id)
+	Game.mode = "explore"
+	if autosave:
+		SaveSystem.request_save()
+	if zone_id == "whispering_ford" and not bool(Game.session["flags"].get("ford_cleared", false)):
+		_start_fight("enc_ford_bandit_bridge")
+		_mark("beat_ford")
+	if zone_id == "verdant_5a_outer":
+		_mark("beat_cluster")
+
+
+func _rebuild_from_session() -> void:
+	_node = str(Game.session["location"].get("overworld_node", "node_academy"))
+	_sync_clock()
+	Game.mode = "explore"
+	Game.paused = false
+	_close_modal()
+	_enter_zone(str(Game.session["location"]["zone_id"]), false)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_echo():
+		return
+	if event is InputEventKey and event.keycode == KEY_ESCAPE:
+		if event.pressed and handle_esc():
+			return
+		if _menu != null and _menu.page() == "" and handle_esc():
+			return
+	if _menu != null and _menu.page() != "" :
+		_menu.handle_input(event)
+		return
+	if _menu != null and _menu.handle_input(event):
+		return
+	if not (event is InputEventKey) or not event.pressed:
+		if event is InputEventKey and not event.pressed and (event.keycode == KEY_ENTER or event.keycode == KEY_SPACE):
+			_holding = false
+		return
+	var key: Key = event.keycode
+	if _chrome.mode == "creation":
+		_creation_key(key)
+		return
+	if Game.session.is_empty():
+		return
+	if _chrome.mode == "inventory":
+		_bag_key(key)
+		return
+	if _chrome.mode == "travel" and key == KEY_ENTER:
+		travel_to(_chrome.tab)
+		return
+	if _chrome.mode == "travel" and key == KEY_UP:
+		_chrome.tab = maxi(0, _chrome.tab - 1)
+		return
+	if _chrome.mode == "travel" and key == KEY_DOWN:
+		_chrome.tab += 1
+		return
+	if _chrome.mode == "shop" and key == KEY_ENTER:
+		var goods := WorldRules.shop_goods()
+		if _chrome.tab < goods.size():
+			shop_buy(str(goods[_chrome.tab]))
+		return
+	if not _ritual.is_empty():
+		if key == KEY_F and str(_ritual.get("phase", "")) == "prepare":
+			_force = not _force
+			_chrome.ritual_note = "FORCE" if _force else "PREPARE"
+		elif key == KEY_ENTER or key == KEY_SPACE:
+			_holding = true
+		return
+	if key == KEY_M:
+		_open_travel()
+		return
+	if key == KEY_I:
+		_toggle_inventory()
+		return
+	if key == KEY_C:
+		_chrome.mode = "" if _chrome.mode == "notes" else "notes"
+		Game.inventory_open = _chrome.mode == "notes"
+		_refresh_notes()
+		return
+	if key == KEY_E and Game.mode != "combat":
+		_interact()
+		return
+	if key == KEY_F:
+		if event.shift_pressed:
+			_cycle_belt()
+		else:
+			_use_belt()
+		return
+	if Game.mode != "combat":
+		return
+	if key == KEY_Q:
+		_set_power("strength")
+	elif key == KEY_W:
+		_set_power("defence")
+	elif key == KEY_E:
+		_set_power("speed")
+	elif key == KEY_R:
+		_toggle_stance()
+	elif key == KEY_1:
+		if _fight != null:
+			_fight.player_strike(Balance.data)
+			_sync_fight_hp()
+	elif key == KEY_ENTER or key == KEY_SPACE:
+		_holding = true
+
+
+func _creation_key(key: Key) -> void:
+	if not _custom and key == KEY_1:
+		confirm_preset(0)
+	elif not _custom and key == KEY_2:
+		confirm_preset(1)
+	elif not _custom and key == KEY_3:
+		confirm_preset(2)
+	elif not _custom and key == KEY_4:
+		confirm_preset(3)
+	elif key == KEY_5:
+		_custom = true
+		_build = {"str": 1, "con": 1, "dex": 1, "int": 1, "luk": 1}
+		_refresh_creation()
+	elif _custom and key == KEY_S:
+		var species: Array = CreationCatalog.customize()["species"]
+		_species_i = (_species_i + 1) % species.size()
+		_refresh_creation()
+	elif _custom and key == KEY_UP:
+		_stat_i = maxi(0, _stat_i - 1)
+		_refresh_creation()
+	elif _custom and key == KEY_DOWN:
+		_stat_i = mini(4, _stat_i + 1)
+		_refresh_creation()
+	elif _custom and (key == KEY_LEFT or key == KEY_RIGHT):
+		_nudge_stat(1 if key == KEY_RIGHT else -1)
+	elif _custom and key == KEY_ENTER:
+		var species_name := str(CreationCatalog.customize()["species"][_species_i])
+		confirm_custom(species_name, _build)
+
+
+func _nudge_stat(dir: int) -> void:
+	var keys := ["str", "con", "dex", "int", "luk"]
+	var key := str(keys[_stat_i])
+	var nxt := int(_build[key]) + dir
+	if nxt < int(Balance.data["creation"]["stat_min"]) or nxt > int(Balance.data["creation"]["stat_max_at_create"]):
+		return
+	_build[key] = nxt
+	_refresh_creation()
+
+
+func _bag_key(key: Key) -> void:
+	if key == KEY_RIGHT:
+		_chrome.tab = (_chrome.tab + 1) % 3
+	elif key == KEY_LEFT:
+		_chrome.tab = (_chrome.tab + 2) % 3
+	elif key == KEY_UP:
+		_bag_i = maxi(0, _bag_i - 1)
+	elif key == KEY_DOWN:
+		_bag_i += 1
+	elif _chrome.tab == 1 and key >= KEY_1 and key <= KEY_3:
+		_assign_belt(key - KEY_1)
+	_refresh_bag()
+
+
+func _assign_belt(slot: int) -> void:
+	var items: Array = Game.session["inventory"]
+	if _bag_i < 0 or _bag_i >= items.size():
+		return
+	Game.session["belt"]["slots"][slot] = str(items[_bag_i]["item_id"])
+	Game.session["belt"]["selected"] = slot
+
+
+func _toggle_inventory() -> void:
+	if _chrome.mode == "inventory" or _chrome.mode == "combat_bag":
+		_close_modal()
+		return
+	show_inventory(0)
+	_mark("beat_inventory")
+
+
+func _set_power(power: String) -> void:
+	if _powers_blocked():
+		return
+	Game.session["party"][0]["active_power"] = power
+	Game.active_power = power
+	if _fight != null:
+		_fight.set_power(power)
+	_mark("beat_powers")
+
+
+func _powers_blocked() -> bool:
+	var arts: Dictionary = Game.session["party"][0]["weapon_arts"]
+	if arts["active_stance"] == null:
+		return false
+	var opened: Dictionary = CombatRules.enter_stance(int(Game.session["party"][0]["mana"]["stream_pct"]), int(arts["active_stance"]), Balance.data)
+	return bool(opened.get("powers_off", false))
+
+
+func _toggle_stance() -> void:
+	if not _primer_known():
+		return
+	var arts: Dictionary = Game.session["party"][0]["weapon_arts"]
+	var stream := int(Game.session["party"][0]["mana"]["stream_pct"])
+	if arts["active_stance"] != null:
+		arts["active_stance"] = null
+		if Game.session["party"][0]["active_power"] == null:
+			Game.session["party"][0]["active_power"] = "strength"
+		return
+	var opened: Dictionary = CombatRules.enter_stance(stream, 0, Balance.data)
+	if not bool(opened.get("ok", false)):
+		return
+	arts["active_stance"] = 0
+	arts["equipped_id"] = "wa_forge_god"
+	if bool(opened.get("powers_off", false)):
+		Game.session["party"][0]["active_power"] = null
+
+
+func _primer_known() -> bool:
+	for row in Game.session["party"][0]["weapon_arts"]["learned"]:
+		if str(row.get("weapon_art_id", "")) == "wa_forge_god":
+			return true
+	return false
+
+
+func _use_belt() -> void:
+	var slots: Array = Game.session["belt"]["slots"]
+	var selected := int(Game.session["belt"]["selected"])
+	if slots[selected] == null:
+		return
+	var used: Dictionary = WorldRules.use_item(Game.session, str(slots[selected]), Game.mode == "combat", Balance.data)
+	if not bool(used.get("ok", false)):
+		return
+	Game.session = used
+	if not WorldRules._has_item(Game.session, str(slots[selected])):
+		Game.session["belt"]["slots"][selected] = null
+	if _fight != null:
+		_fight.units[0]["atb"] = maxf(0.0, float(_fight.units[0]["atb"]) - float(used.get("atb_cost", 0.0)) * 100.0)
+		_fight.units[0]["hp"] = int(Game.session["party"][0]["hp"])
+	_mark("beat_belt")
+
+
+func _cycle_belt() -> void:
+	var selected := int(Game.session["belt"]["selected"])
+	Game.session["belt"]["selected"] = (selected + 1) % 3
+
+
+func _interact() -> void:
+	if _room == null:
+		return
+	var origin := _room.cell()
+	var spots: Array = [origin]
+	for delta in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i(-1, -1), Vector2i(1, 1)]:
+		spots.append(origin + delta)
+	for spot in spots:
+		if _apply_exit(spot):
+			return
+		var ch := _room.char_at(spot)
+		if ch != "" and ch != "." and ch != "," and _apply_char(ch, spot):
+			return
+
+
+func _apply_exit(cell: Vector2i) -> bool:
+	var zone: Dictionary = DataIndex.zone(str(Game.session["location"]["zone_id"]))
+	for exit_row in zone.get("exits", []):
+		if int(exit_row.get("x", -1)) != cell.x or int(exit_row.get("y", -1)) != cell.y:
+			continue
+		var dest := str(exit_row.get("to", ""))
+		if dest.begins_with("zone:"):
+			var zone_id := dest.trim_prefix("zone:")
+			if str(exit_row.get("id", "")) == "retreat_to_outer":
+				Game.session = WorldRules.retreat_heart(Game.session)
+			_enter_zone(zone_id, true)
+			return true
+		if dest.begins_with("overworld:"):
+			Game.session = WorldRules.extract_adaptation(Game.session, "to_overworld", Balance.data)
+			_node = dest.trim_prefix("overworld:")
+			Game.session["location"]["overworld_node"] = _node
+			_open_travel()
+			return true
+	return false
+
+
+func _apply_char(ch: String, _cell: Vector2i) -> bool:
+	var zone := str(Game.session["location"]["zone_id"])
+	if ch == "D" and zone == "academy_courtyard":
+		Game.session = WorldRules.rest("dorm", Game.session, Balance.data)
+		_sync_clock()
+		SaveSystem.request_save()
+		return true
+	if ch == "I" and zone == "crossroads":
+		Game.session = WorldRules.rest("inn", Game.session, Balance.data)
+		_sync_clock()
+		SaveSystem.request_save()
+		return true
+	if ch == "K" and zone == "crossroads":
+		Game.session = WorldRules.give_free_tonic(Game.session, Balance.data)
+		_open_shop()
+		return true
+	if ch == "R" and zone == "crossroads":
+		Game.session = WorldRules.rest("shrine", Game.session, Balance.data)
+		return true
+	if ch == "R" and zone == "ley_ruins":
+		_begin_shrine()
+		return true
+	if ch == "O":
+		_open_travel()
+		return true
+	if ch == "M" and zone == "verdant_5b_heart":
+		_begin_monolith()
+		return true
+	if ch == "A" and zone == "verdant_5b_heart" and not bool(Game.session["flags"].get("alpha_cleared", false)):
+		_start_fight("")
+		return true
+	if ch == "Y" and zone == "academy_yard":
+		_talk(CreationCatalog.yard_npc(zone).get("lines", []))
+		return true
+	if ch == "C" and zone == "ley_ruins":
+		_learn_primer()
+		return true
+	if ch == "N":
+		_mark("beat_cluster")
+		var note := str(DataIndex.zone(zone).get("scout_note", ""))
+		_talk(note.split("\n"))
+		return true
+	if zone == "academy_courtyard" and _cell == Vector2i(12, 10):
+		_talk(CreationCatalog.lore_lines(["ouranos_1", "ouranos_2"]))
+		return true
+	if zone == "academy_yard" and _cell == Vector2i(17, 16):
+		_talk(CreationCatalog.yard_npc(zone).get("lines", []))
+		return true
+	return false
+
+
+func _learn_primer() -> void:
+	var arts: Dictionary = Game.session["party"][0]["weapon_arts"]
+	if not _primer_known():
+		arts["learned"].append({"weapon_art_id": "wa_forge_god", "highest_stance": 0})
+	arts["equipped_id"] = "wa_forge_god"
+	WorldRules._add_item(Game.session, "item_manual_forge_god", 1)
+
+
+func _start_fight(encounter_id: String) -> void:
+	_fight = _Fight.new()
+	if encounter_id == "":
+		_fight.setup_alpha(Game.session["party"][0], Balance.data)
+	else:
+		_fight.setup_encounter(encounter_id, Game.session["party"][0], Balance.data)
+	Game.mode = "combat"
+	_chrome.mode = ""
+
+
+func _sync_fight_hp() -> void:
+	if _fight == null or _fight.units.is_empty():
+		return
+	Game.session["party"][0]["hp"] = maxi(1, int(_fight.units[0]["hp"])) if _fight.outcome != "defeat" else 1
+
+
+func _on_victory() -> void:
+	var zone := str(Game.session["location"]["zone_id"])
+	_fight = null
+	Game.mode = "explore"
+	if zone == "whispering_ford":
+		Game.session = WorldRules.clear_ford(Game.session, Balance.data)
+	elif zone == "verdant_5b_heart":
+		Game.session["flags"]["alpha_cleared"] = true
+		Game.session["world"]["combat_wins_in_5a"] = int(Game.session["world"].get("combat_wins_in_5a", 0))
+	_mark("beat_strain")
+
+
+func _on_defeat() -> void:
+	_fight = null
+	Game.session = WorldRules.defeat(Game.session, Balance.data)
+	Game.mode = "explore"
+	_node = str(Game.session["location"]["overworld_node"])
+	_enter_zone(str(Game.session["location"]["zone_id"]), true)
+
+
+func _begin_shrine() -> void:
+	var pc: Dictionary = Game.session["party"][0]
+	var odds := ProgressRules.shrine_odds(int(pc["stats"]["int"]), int(pc["stats"]["luk"]), Balance.data)
+	_ritual_kind = "shrine"
+	_force = false
+	_hold = 0.0
+	_beat_acc = 0.0
+	_holding = false
+	_ritual = ProgressRules.ritual_new()
+	_chrome.mode = "ritual"
+	_chrome.odds_line = "ODDS %d" % int(round(odds * 100.0))
+	_chrome.ritual_note = "PREPARE"
+	Game.paused = true
+	_mark("beat_wall")
+
+
+func _begin_monolith() -> void:
+	var pc: Dictionary = Game.session["party"][0]
+	if not bool(Game.session["flags"].get("alpha_cleared", false)):
+		_talk(["The beast still stands."])
+		return
+	if not ProgressRules.preconditions(Game.session, true, Balance.data):
+		_talk([_ui("wall_holds")])
+		return
+	SaveSystem.request_save()
+	var pity := float(pc["breakthrough"].get("pity_bonus", 0.0))
+	var odds := ProgressRules.monolith_odds(int(pc["stats"]["con"]), int(pc["stats"]["int"]), int(pc["stats"]["luk"]), int(pc["strain"]), false, true, Balance.data, _force, pity)
+	_ritual_kind = "monolith"
+	_hold = 0.0
+	_beat_acc = 0.0
+	_holding = false
+	_ritual = ProgressRules.ritual_new()
+	_chrome.mode = "ritual"
+	_chrome.odds_line = "ODDS %d" % int(round(odds * 100.0))
+	_chrome.ritual_note = "PREPARE"
+	Game.paused = true
+	_mark("beat_wall")
+
+
+func _ritual_tick(delta: float) -> void:
+	if str(_ritual.get("phase", "")) == "prepare" and _holding:
+		_hold += delta
+		_ritual = ProgressRules.ritual_hold(_ritual, _hold, Balance.data)
+		_chrome.ritual_note = "PREPARE"
+	elif str(_ritual.get("phase", "")) == "ritual":
+		_beat_acc += delta
+		if _beat_acc >= 1.2:
+			_beat_acc = 0.0
+			_ritual = ProgressRules.ritual_beat(_ritual)
+			_chrome.ritual_note = "BEAT %d" % int(_ritual.get("beats", 0))
+			if str(_ritual.get("phase", "")) == "payoff":
+				_resolve_ritual()
+
+
+func _resolve_ritual() -> void:
+	var pc: Dictionary = Game.session["party"][0]
+	if _ritual_kind == "shrine":
+		var odds := ProgressRules.shrine_odds(int(pc["stats"]["int"]), int(pc["stats"]["luk"]), Balance.data)
+		var success := _roll() <= odds
+		Game.session = ProgressRules.shrine_visit(Game.session, success, Balance.data)
+		_chrome.ritual_note = _ui("attunement") if bool(Game.session.get("attuned", false)) and success else (_ui("wall_holds") if not success else "STREAM")
+	else:
+		var pity := float(pc["breakthrough"].get("pity_bonus", 0.0))
+		var odds := ProgressRules.monolith_odds(int(pc["stats"]["con"]), int(pc["stats"]["int"]), int(pc["stats"]["luk"]), int(pc["strain"]), false, true, Balance.data, _force, pity)
+		if _roll() <= odds:
+			Game.session = ProgressRules.apply_success(Game.session, Balance.data, [])
+			_chrome.ritual_note = "LEVEL 10"
+		else:
+			Game.session = ProgressRules.apply_failure(Game.session, Balance.data)
+			_chrome.ritual_note = _ui("wall_holds")
+	_ritual = {}
+	Game.paused = false
+
+
+func _roll() -> float:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(Game.session.get("rng_seed", 1)) + int(Game.session["party"][0]["breakthrough"].get("attempts", 0))
+	return rng.randf()
+
+
+func _close_ritual() -> void:
+	_ritual = {}
+	_holding = false
+	_chrome.mode = ""
+	Game.paused = false
+
+
+func _open_travel() -> void:
+	var choices := travel_choices()
+	var lines: Array = []
+	for choice in choices:
+		lines.append("%s %dh" % [str(choice["label"]), int(choice["hours"])])
+	if lines.is_empty():
+		lines.append("NO ROAD")
+	_chrome.lines = lines
+	_chrome.tab = 0
+	_chrome.mode = "travel"
+	Game.inventory_open = true
+
+
+func _open_shop() -> void:
+	_refresh_shop()
+	_chrome.mode = "shop"
+	_chrome.tab = 0
+	Game.inventory_open = true
+
+
+func _talk(lines: Array) -> void:
+	_chrome.lines = lines
+	_chrome.mode = "talk"
+	Game.inventory_open = true
+
+
+func _close_modal() -> void:
+	if _chrome.mode == "creation":
+		return
+	_chrome.mode = ""
+	Game.inventory_open = false
+
+
+func _refresh_creation() -> void:
+	var lines: Array = []
+	if not _custom:
+		return
+	var species: Array = CreationCatalog.customize()["species"]
+	lines.append(str(species[_species_i]).to_upper())
+	var keys := ["str", "con", "dex", "int", "luk"]
+	for i in keys.size():
+		var mark := ">" if i == _stat_i else " "
+		lines.append("%s%s %d" % [mark, str(keys[i]).to_upper(), int(_build[keys[i]])])
+	_chrome.lines = lines
+
+
+func _refresh_shop() -> void:
+	var lines: Array = []
+	for item_id in WorldRules.shop_goods():
+		var qty := ""
+		if str(item_id) == "item_flowing_river_pill":
+			qty = " x%d" % int(Game.session["world"]["shop_stock"].get(item_id, 0))
+		lines.append("%s %dg%s" % [str(item_id).trim_prefix("item_"), WorldRules.item_price(str(item_id)), qty])
+	_chrome.lines = lines
+
+
+func _refresh_bag() -> void:
+	var lines: Array = []
+	if Game.session.is_empty():
+		_chrome.lines = lines
+		return
+	if _chrome.tab == 0 or _chrome.mode == "combat_bag":
+		var items: Array = Game.session["inventory"]
+		for i in items.size():
+			var mark := ">" if i == _bag_i else " "
+			lines.append("%s%s x%d" % [mark, str(items[i]["item_id"]).trim_prefix("item_"), int(items[i]["qty"])])
+	elif _chrome.tab == 1:
+		var slots: Array = Game.session["belt"]["slots"]
+		for i in slots.size():
+			var name := "-" if slots[i] == null else str(slots[i]).trim_prefix("item_")
+			lines.append("%d %s" % [i + 1, name])
+	else:
+		var pc: Dictionary = Game.session["party"][0]
+		lines.append(str(pc["methods"].get("equipped_id", "-")))
+		if not pc["traits"].is_empty():
+			lines.append(str(pc["traits"][0]))
+		lines.append("C%d" % int(pc["mana"]["circle"]))
+	_chrome.lines = lines
+
+
+func _refresh_notes() -> void:
+	var lines: Array = []
+	for beat in Game.session.get("tutorial_seen", []):
+		lines.append(CreationCatalog.beat_text(str(beat)))
+	_chrome.lines = lines
+
+
+func _place_people(zone_id: String) -> void:
+	var markers: Array = []
+	if zone_id == "academy_courtyard":
+		markers.append({"x": 12, "y": 10, "color": Color(0.85, 0.75, 0.45)})
+	elif zone_id == "academy_yard" and not CreationCatalog.yard_npc(zone_id).is_empty():
+		markers.append({"x": 17, "y": 16, "color": Color(0.45, 0.62, 0.9)})
+	if not markers.is_empty():
+		_room.place_markers(markers)
+
+
+func _cluster_tick(delta: float) -> void:
+	var zone := str(Game.session["location"]["zone_id"])
+	if not zone.begins_with("verdant_"):
+		_cluster_acc = 0.0
+		return
+	_cluster_acc += delta
+	var step := float(Balance.data["cluster"]["exploration_tick_seconds"])
+	if _cluster_acc < step:
+		return
+	_cluster_acc -= step
+	var pc: Dictionary = Game.session["party"][0]
+	var here: Dictionary = DataIndex.zone(zone)
+	var density := str(Game.session.get("runtime_density", here["density"]))
+	var pill := EffectRules.active_pill(pc["active_effects"], Balance.data)
+	var resist := Resistance.resistance_points(int(pc["stats"]["con"]), int(pc["mana"]["level"]), false, pill, int(Game.session["adaptation"]["verdant"]), Balance.data)
+	var gap: Dictionary = Resistance.gap(density, resist, Balance.data)
+	var max_hp := Formulas.max_hp(pc["stats"], int(pc["mana"]["level"]), Balance.data) + int(pc.get("bonus_max_hp", 0))
+	var ticked: Dictionary = EffectRules.explore_tick(int(pc["strain"]), gap, int(pc["hp"]), max_hp, Balance.data)
+	pc["strain"] = int(ticked["strain"])
+	pc["hp"] = int(ticked["hp"])
+	pc["active_effects"] = EffectRules.tick_minutes(pc["active_effects"], int(Balance.data["cluster"]["exploration_tick_in_game_minutes"]))
+	Game.session["calendar"]["total_minutes"] = int(Game.session["calendar"]["total_minutes"]) + int(Balance.data["cluster"]["exploration_tick_in_game_minutes"])
+	_sync_clock()
+	if zone == "verdant_5a_outer":
+		Game.session = WorldRules.accrue_adaptation(Game.session, zone, step, Balance.data)
+	_mark("beat_strain")
+
+
+func _watch_restock() -> void:
+	var hour := int(TimeSystem.hour)
+	if _seen_hour >= 0 and _seen_hour < 7 and hour >= 7:
+		WorldRules.restock(Game.session, Balance.data)
+	_seen_hour = hour
 
 
 func _sync_clock() -> void:
@@ -253,14 +862,30 @@ func _sync_clock() -> void:
 	TimeSystem.set_clock(int(minutes / 60), minutes % 60)
 
 
+func _zone_for_node(node_id: String) -> String:
+	for node in DataIndex.overworld["nodes"]:
+		if str(node["id"]) == node_id:
+			return str(node["zones"][0])
+	return "academy_courtyard"
+
+
+func _node_name(node_id: String) -> String:
+	for node in DataIndex.overworld["nodes"]:
+		if str(node["id"]) == node_id:
+			return str(node["display_name"])
+	return node_id
+
+
 func _mark(beat: String) -> void:
+	if Game.session.is_empty():
+		return
 	var seen: Array = Game.session["tutorial_seen"]
 	if seen.find(beat) < 0:
 		seen.append(beat)
 
 
 func _ui(id: String) -> String:
-	for row in DataIndex.lore.get("uiLines", []):
-		if str(row["id"]) == id:
-			return str(row["text"])
-	return ""
+	var lines: Array = CreationCatalog.lore_lines([id])
+	if lines.is_empty():
+		return ""
+	return str(lines[0])

@@ -215,7 +215,7 @@ func _hotbar(vm: Dictionary, layout: Dictionary, hover: String) -> void:
 			PixelFont.draw(self, Vector2i(rect.position.x + 3, rect.position.y + 4), key, _c("brass"))
 			_icon_for(str(slot["id"]), Vector2i(rect.position.x + 11, rect.position.y + 3), vm)
 			PixelFont.draw(self, Vector2i(rect.position.x + 25, rect.position.y + 4), label, _c("brass_hi"))
-		if i == 1 and Game.mode == "combat":
+		if i == 1 and Game.mode == "combat" and _stance_active():
 			draw_rect(Rect2(rect.position.x + 2, rect.position.y + 1, rect.size.x - 4, 1), _c("brass"), true)
 
 
@@ -317,6 +317,12 @@ func _gap_color(state: String) -> Color:
 			return _c("strain_rot")
 		_:
 			return _c("stream")
+
+
+func _stance_active() -> bool:
+	if Game.session.is_empty():
+		return false
+	return Game.session["party"][0]["weapon_arts"]["active_stance"] != null
 
 
 func _circle_pips(at: Vector2i, filled: int) -> void:

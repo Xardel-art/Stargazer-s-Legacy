@@ -1,6 +1,8 @@
 class_name IsoRoom
 extends Node2D
 
+signal stepped(cell: Vector2i)
+
 const NEIGHBOURS: Array[Vector2i] = [
 	Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1),
 	Vector2i(-1, 0), Vector2i(1, 0),
@@ -46,7 +48,8 @@ func setup(zone: Dictionary) -> void:
 	_build()
 	_place(1.0, _tile, _tile, _elev(_tile))
 	_camera.position = IsoMath.clamp_camera(_foot(_tile, _elev(_tile)), _bounds, Vector2(384, 216))
-	_camera.make_current()
+	if is_inside_tree():
+		_camera.make_current()
 
 
 func _process(delta: float) -> void:
@@ -69,12 +72,44 @@ func _process(delta: float) -> void:
 			_stepping = false
 			_step_t = 0.0
 			_place(1.0, _tile, _tile, _elev(_tile))
+			stepped.emit(_tile)
 		else:
 			_place(_step_t, _step_from, _step_to, _elev(_step_from) if _step_t < 0.5 else _elev(_step_to))
 	_update_marker()
 	var nxt := IsoMath.soft_follow(_camera.position, _host.position)
 	_camera.position = IsoMath.clamp_camera(nxt, _bounds, Vector2(384, 216))
 	modulate = TimeSystem.tint()
+
+
+func cell() -> Vector2i:
+	return _tile
+
+
+func char_at(at: Vector2i) -> String:
+	if at.y < 0 or at.y >= _rows.size():
+		return ""
+	var row := _rows[at.y]
+	if at.x < 0 or at.x >= row.length():
+		return ""
+	return row.substr(at.x, 1)
+
+
+func place_markers(cells: Array) -> void:
+	for entry in cells:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var at := Vector2i(int(entry["x"]), int(entry["y"]))
+		var host := Node2D.new()
+		host.position = IsoMath.project(at.x, at.y, 0, _origin, Balance.data)
+		var sprite := _sprite_tex("res://assets/art/characters/pc_hood.png", false)
+		sprite.hframes = 4
+		sprite.vframes = 2
+		sprite.frame = 0
+		sprite.position = Vector2(-16, -32)
+		sprite.modulate = entry.get("color", Color.WHITE)
+		host.add_child(sprite)
+		if _host != null and _host.get_parent() != null:
+			_host.get_parent().add_child(host)
 
 
 func queue_step(delta: Vector2i) -> void:

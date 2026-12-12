@@ -8,7 +8,11 @@ import re
 import sys
 from pathlib import Path
 
-from jsonschema import Draft202012Validator
+try:
+    from jsonschema import Draft202012Validator
+except ImportError:
+    print("validate_data: jsonschema is required. Install it with: pip install -r tools/requirements.txt")
+    sys.exit(1)
 
 ROOT = Path(__file__).resolve().parents[1]
 KEY_DENY = {"mp", "steam", "mana_points", "mana_point"}

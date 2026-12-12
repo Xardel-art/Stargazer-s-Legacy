@@ -108,10 +108,19 @@ func _session_view() -> Dictionary:
 		"period": TimeSystem.period(),
 		"clock_display": TimeSystem.display(),
 		"quick_id": str(session["belt"]["slots"][int(session["belt"]["selected"])]) if session["belt"]["slots"][int(session["belt"]["selected"])] != null else "",
-		"quick_qty": 1,
+		"quick_qty": _belt_qty(str(session["belt"]["slots"][int(session["belt"]["selected"])])),
 		"void_state": bool(pc["void"]["active"]),
 		"portrait_id": "pc",
 	}
+
+
+func _belt_qty(item_id: String) -> int:
+	if item_id == "":
+		return 0
+	for row in session.get("inventory", []):
+		if str(row.get("item_id", "")) == item_id:
+			return int(row.get("qty", 0))
+	return 0
 
 
 func cycle_power() -> void:

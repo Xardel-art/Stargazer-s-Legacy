@@ -4,20 +4,39 @@ extends RefCounted
 ## Economy, travel, stealth, adaptation, inventory chrome, and the status row.
 
 
+static func _catalog() -> Dictionary:
+	if not FileAccess.file_exists("res://data/items.json"):
+		return {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return parsed
+
+
+static func _item(item_id: String) -> Dictionary:
+	var catalog := _catalog()
+	for item in catalog.get("items", []):
+		if typeof(item) == TYPE_DICTIONARY and str(item.get("id", "")) == item_id:
+			return item
+	return {}
+
+
+static func _number(value) -> bool:
+	return typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT
+
+
 static func item_price(item_id: String) -> int:
-	var catalog = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
-	for item in catalog["items"]:
-		if str(item["id"]) == item_id:
-			return int(item["acquisition"].get("price_gold", item["acquisition"].get("sell_gold", 0)))
-	return 0
+	var price = _item(item_id).get("acquisition", {}).get("price_gold", null)
+	if not _number(price):
+		return 0
+	return int(price)
 
 
 static func sell_price(item_id: String) -> int:
-	var catalog = JSON.parse_string(FileAccess.get_file_as_string("res://data/items.json"))
-	for item in catalog["items"]:
-		if str(item["id"]) == item_id:
-			return int(item["acquisition"].get("sell_gold", 0))
-	return 0
+	var price = _item(item_id).get("acquisition", {}).get("sell_gold", null)
+	if not _number(price):
+		return 0
+	return int(price)
 
 
 static func service_price(service: String, gold: int, balance: Dictionary) -> int:
@@ -52,6 +71,8 @@ static func rest(kind: String, state: Dictionary, balance: Dictionary) -> Dictio
 			pc["rot"]["tier"] = "none"
 		next["calendar"]["total_minutes"] = _at_hour(int(next["calendar"]["total_minutes"]), 7)
 		next["calendar"]["tod"] = "day"
+		pc["breakthrough"]["retry_locked"] = false
+		restock(next, balance)
 	elif kind == "shrine":
 		pc["rot"]["tier"] = "none"
 		pc["shattered_circuits"] = false
@@ -66,20 +87,86 @@ static func _at_hour(total: int, hour: int) -> int:
 
 static func buy(state: Dictionary, item_id: String, balance: Dictionary) -> Dictionary:
 	var next := ProgressRules._clone(state)
-	var price := item_price(item_id)
-	if int(next["gold"]) < price:
-		next["ok"] = false
+	next["ok"] = false
+	var item := _item(item_id)
+	if item.is_empty() or int(item.get("phase", 1)) != 1:
+		return next
+	var acq: Dictionary = item.get("acquisition", {})
+	var shops: Array = acq.get("shop_ids", [])
+	if shops.find("shop_crossroads_apothecary") < 0:
+		return next
+	if not _number(acq.get("price_gold", null)):
+		return next
+	var price := int(acq["price_gold"])
+	if price < 0 or int(next["gold"]) < price:
 		return next
 	var stock: Dictionary = next["world"]["shop_stock"]
 	if item_id == "item_flowing_river_pill":
 		if int(stock.get(item_id, 0)) <= 0:
-			next["ok"] = false
 			return next
 		stock[item_id] = int(stock[item_id]) - 1
 	next["gold"] = int(next["gold"]) - price
 	_add_item(next, item_id, 1)
 	next["ok"] = true
 	return next
+
+
+static func sell(state: Dictionary, item_id: String, _balance: Dictionary) -> Dictionary:
+	var next := ProgressRules._clone(state)
+	next["ok"] = false
+	var price := sell_price(item_id)
+	if price <= 0 or not _has_item(next, item_id):
+		return next
+	_take_item(next, item_id, 1)
+	next["gold"] = mini(9999, int(next["gold"]) + price)
+	next["ok"] = true
+	return next
+
+
+static func use_item(state: Dictionary, item_id: String, in_combat: bool, balance: Dictionary) -> Dictionary:
+	var next := ProgressRules._clone(state)
+	next["ok"] = false
+	if not _has_item(next, item_id):
+		return next
+	var item := _item(item_id)
+	if item.is_empty():
+		return next
+	var pc: Dictionary = next["party"][0]
+	for effect in item.get("effects", []):
+		var kind := str(effect.get("type", ""))
+		if kind == "cluster_resistance":
+			pc["active_effects"] = EffectRules.use_tonic(pc["active_effects"], balance)
+		elif kind == "strain_delta":
+			pc["strain"] = clampi(int(pc["strain"]) + int(effect.get("delta", 0)), 0, 100)
+			pc["breakthrough"]["retry_locked"] = false
+		elif kind == "heal_hp_frac":
+			var max_hp := Formulas.max_hp(pc["stats"], int(pc["mana"]["level"]), balance) + int(pc.get("bonus_max_hp", 0))
+			pc["hp"] = mini(max_hp, int(pc["hp"]) + Formulas.round_half_away(float(max_hp) * float(effect.get("frac", 0))))
+		elif kind == "clear_status" and str(effect.get("status", "")) == "shattered_circuits":
+			pc["shattered_circuits"] = false
+		elif kind == "clear_status" and str(effect.get("status", "")) in ["rot_mild", "rot_severe"]:
+			pc["rot"]["tier"] = "none"
+	_take_item(next, item_id, 1)
+	next["atb_cost"] = EffectRules.item_atb_cost(in_combat, balance)
+	next["ok"] = true
+	return next
+
+
+static func shop_goods() -> Array:
+	var out: Array = []
+	for item in _catalog().get("items", []):
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var acq: Dictionary = item.get("acquisition", {})
+		var shops: Array = acq.get("shop_ids", [])
+		if shops.find("shop_crossroads_apothecary") < 0:
+			continue
+		if not _number(acq.get("price_gold", null)):
+			continue
+		if int(item.get("phase", 1)) != 1:
+			continue
+		out.append(str(item["id"]))
+	return out
 
 
 static func restock(state: Dictionary, balance: Dictionary) -> void:
@@ -90,9 +177,32 @@ static func give_free_tonic(state: Dictionary, balance: Dictionary) -> Dictionar
 	var next := ProgressRules._clone(state)
 	if bool(next["flags"].get("tutorial_free_tonic_given", false)):
 		return next
-	_add_item(next, str(balance["economy"]["tutorial_free_item"]), int(balance["economy"]["tutorial_free_qty"]))
+	var item_id := str(balance["economy"]["tutorial_free_item"])
+	_add_item(next, item_id, int(balance["economy"]["tutorial_free_qty"]))
+	if next["belt"]["slots"][0] == null:
+		next["belt"]["slots"][0] = item_id
 	next["flags"]["tutorial_free_tonic_given"] = true
 	return next
+
+
+static func _has_item(state: Dictionary, item_id: String) -> bool:
+	for row in state["inventory"]:
+		if str(row["item_id"]) == item_id and int(row["qty"]) > 0:
+			return true
+	return false
+
+
+static func _take_item(state: Dictionary, item_id: String, qty: int) -> void:
+	var kept: Array = []
+	for row in state["inventory"]:
+		if str(row["item_id"]) == item_id:
+			var left := int(row["qty"]) - qty
+			if left > 0:
+				row["qty"] = left
+				kept.append(row)
+		else:
+			kept.append(row)
+	state["inventory"] = kept
 
 
 static func _add_item(state: Dictionary, item_id: String, qty: int) -> void:

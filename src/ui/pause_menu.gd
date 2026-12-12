@@ -23,6 +23,8 @@ const LABEL_KEY := {
 var _model := MenuModel.new()
 var _pal: Dictionary = {}
 var _nav_at := {}
+var _menu_open := false
+var _pause_restore := false
 
 
 func _ready() -> void:
@@ -168,7 +170,11 @@ func _run(cmd: Dictionary) -> void:
 
 
 func _sync() -> void:
-	Game.paused = not _model.is_closed()
+	var open := not _model.is_closed()
+	if open and not _menu_open:
+		_pause_restore = Game.paused
+	_menu_open = open
+	Game.paused = true if open else _pause_restore
 	Audio.set_music_preview(_model.page() == "audio")
 
 

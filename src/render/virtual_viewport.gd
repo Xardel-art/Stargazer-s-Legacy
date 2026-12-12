@@ -17,6 +17,16 @@ var _root: Control
 
 
 func _ready() -> void:
+	build()
+	if get_window() != null:
+		if not get_window().size_changed.is_connected(_relayout):
+			get_window().size_changed.connect(_relayout)
+		_relayout()
+
+
+func build() -> void:
+	if hud_layer != null:
+		return
 	_sub = SubViewport.new()
 	_sub.name = "NativeFramebuffer"
 	_sub.size = Vector2i(int(Balance.data["camera"]["virtual_width"]), int(Balance.data["camera"]["virtual_height"]))
@@ -48,8 +58,9 @@ func _ready() -> void:
 	_display.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_display)
 	_root.gui_input.connect(_on_gui)
-	get_window().size_changed.connect(_relayout)
-	_relayout()
+	if is_inside_tree() and get_window() != null:
+		get_window().size_changed.connect(_relayout)
+		_relayout()
 
 
 func relayout() -> void:
