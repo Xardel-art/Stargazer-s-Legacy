@@ -107,6 +107,9 @@
     },
     "stub": {
       "type": "boolean"
+    },
+    "triggers": {
+      "type": "array"
     }
   }
 }

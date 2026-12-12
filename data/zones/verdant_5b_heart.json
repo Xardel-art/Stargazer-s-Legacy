@@ -18,5 +18,152 @@
   "day_night": true,
   "stealth_enabled": true,
   "cluster_id": "cluster_verdant",
-  "ring": "heart"
+  "ring": "heart",
+  "rows": [
+    "############################",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,T,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,X,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,T,,,,,,,,,,,,,,,,,T,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,m,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,L,,,,,,,,#",
+    "#,,,,,,,,,,,,^^^,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,^^^,,,,,,,,T,,#",
+    "#,,,,,,,,,,,,^^^,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,T,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,T,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "#,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+    "############################"
+  ],
+  "stub": false,
+  "spawn": {
+    "x": 24,
+    "y": 24
+  },
+  "entries": {
+    "from_5a": {
+      "x": 25,
+      "y": 24
+    }
+  },
+  "exits": [
+    {
+      "id": "to_outer",
+      "x": 26,
+      "y": 24,
+      "to": "zone:verdant_5a_outer",
+      "entry": "from_5b"
+    }
+  ],
+  "triggers": [
+    {
+      "id": "pack",
+      "x": 12,
+      "y": 20,
+      "encounter_id": "enc_verdant_heart"
+    },
+    {
+      "id": "alpha",
+      "x": 14,
+      "y": 17,
+      "encounter_id": "enc_verdant_alpha"
+    }
+  ],
+  "markers": [
+    {
+      "id": "monolith",
+      "kind": "service",
+      "service": "monolith",
+      "x": 14,
+      "y": 14,
+      "title": "Verdant Monolith",
+      "body": "The Active Monolith. The Lv 9 Hard Wall breaks here after the Alpha falls."
+    },
+    {
+      "id": "sealed_fissure",
+      "kind": "fissure",
+      "x": 7,
+      "y": 6,
+      "title": "Sealed Fissure",
+      "body": "Sealed D3 fissure. Lv 14 and above. It will not open."
+    },
+    {
+      "id": "rare_herb",
+      "kind": "pickup",
+      "item_id": "item_rare_herb",
+      "x": 20,
+      "y": 18,
+      "title": "Rare Herb",
+      "body": "A rare heart herb. Take it with E."
+    }
+  ],
+  "patrols": [
+    {
+      "id": "alpha",
+      "encounter_id": "enc_verdant_alpha",
+      "path": [
+        {
+          "x": 14,
+          "y": 16
+        },
+        {
+          "x": 15,
+          "y": 16
+        }
+      ]
+    },
+    {
+      "id": "heart_beast",
+      "encounter_id": "enc_verdant_heart",
+      "path": [
+        {
+          "x": 10,
+          "y": 20
+        },
+        {
+          "x": 11,
+          "y": 20
+        }
+      ]
+    }
+  ],
+  "tiles": {
+    "#": "wall",
+    "T": "timber",
+    "X": "fissure",
+    "L": "lamp",
+    ",": "dirt",
+    ".": "stone",
+    "m": "mote",
+    "^": "dais"
+  },
+  "blocked": [
+    "#",
+    "T",
+    "X"
+  ],
+  "elevation": {
+    "^": 1
+  },
+  "lit": [
+    "L"
+  ],
+  "hooks": [
+    "monolith",
+    "sealed_d3"
+  ]
 }

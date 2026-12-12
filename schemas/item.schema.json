@@ -19,6 +19,9 @@
     "display_name": {
       "type": "string"
     },
+    "label": {
+      "type": "string"
+    },
     "phase": {
       "type": "integer"
     },

@@ -42,6 +42,8 @@ func _on_click(virtual_position: Vector2) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _flow != null and _flow.handle_inventory(event):
+		return
 	if _flow != null and _flow.blocks_cancel() and event is InputEventKey and event.pressed and not event.echo:
 		if (event as InputEventKey).keycode == KEY_ESCAPE:
 			_flow.close_speech()
@@ -51,6 +53,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Game.paused:
 		return
 	if _flow != null and _flow.handle_input(event):
+		return
+	if _flow != null and Game.in_combat:
+		if event.is_action_pressed("hotbar_attack"):
+			_flow.combat_command("attack")
+			Game.flash(0)
+		elif event.is_action_pressed("hotbar_power") or event.is_action_pressed("power_cycle"):
+			_flow.combat_command("power")
+			Game.flash(1)
+		elif event.is_action_pressed("hotbar_stance"):
+			_flow.combat_command("stance")
+			Game.flash(2)
+		elif event.is_action_pressed("hotbar_guard"):
+			_flow.combat_command("guard")
+			Game.flash(3)
+		elif event.is_action_pressed("hotbar_item"):
+			_flow.combat_command("item")
+			Game.flash(4)
 		return
 	if event.is_action_pressed("hotbar_attack"):
 		if not _flow.try_strike():
@@ -68,5 +87,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		Game.flash(3)
 		Game.show_hint("guard_or_ward")
 	elif event.is_action_pressed("hotbar_item"):
+		if not Game.use_quick():
+			Game.show_hint("item")
 		Game.flash(4)
-		Game.show_hint("item")

@@ -1,0 +1,14 @@
+{
+  "$schema": "schemas/encounter.schema.json",
+  "id": "enc_verdant_outer",
+  "display_name": "Verdant Stalk",
+  "phase": 1,
+  "zone_id": "verdant_5a_outer",
+  "teach": ["density", "beast"],
+  "units": [
+    { "unit_id": "mob_verdant_beast", "x": 16, "y": 8, "facing": "sw" }
+  ],
+  "victory": "wipe_or_rout",
+  "retreat": true,
+  "rewards": { "xp": 30, "gold": 8, "items": [{ "id": "item_field_herb", "qty": 1 }] }
+}

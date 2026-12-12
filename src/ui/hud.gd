@@ -70,6 +70,7 @@ func _draw() -> void:
 	if not Game.paused:
 		_hotbar(vm, layout, hover)
 		_tooltip(vm, layout, hover)
+		_target_plate(vm)
 
 
 func _vitals(vm: Dictionary, layout: Dictionary) -> void:
@@ -102,6 +103,26 @@ func _vitals(vm: Dictionary, layout: Dictionary) -> void:
 		PixelFont.draw(self, Vector2i(label_x, int(layout["subtitle_y"])), str(stream["subtitle"]), _c("stream"))
 	else:
 		PixelFont.draw(self, Vector2i(label_x, int(label_ys[2])), str(stream["circle_label"]), _c("stream"))
+
+
+func _target_plate(vm: Dictionary) -> void:
+	var plate: Dictionary = vm.get("combat_target", {})
+	if str(plate.get("name", "")) == "":
+		return
+	var rect := Rect2i(132, 168, 140, 28)
+	_panel(rect)
+	var name := str(plate["name"])
+	if name.length() > 16:
+		name = name.substr(0, 16)
+	PixelFont.draw(self, Vector2i(rect.position.x + 4, rect.position.y + 3), name, _c("brass_hi"))
+	var hp_line := "%d" % int(plate.get("hp", 0))
+	PixelFont.draw(self, Vector2i(rect.position.x + 4, rect.position.y + 14), hp_line, _c("hp"))
+	var power := str(plate.get("power_label", ""))
+	if power != "":
+		PixelFont.draw(self, Vector2i(rect.position.x + 70, rect.position.y + 14), power, _power_color(str(plate.get("power", ""))))
+	var wind := str(plate.get("windup_label", ""))
+	if wind != "":
+		PixelFont.draw(self, Vector2i(rect.position.x + 96, rect.position.y + 3), wind, _c("strain_overload"))
 
 
 func _gold(rect: Rect2i, amount: int) -> void:

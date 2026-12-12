@@ -37,7 +37,7 @@ func advance_hours(count: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if Game.paused:
+	if Game.paused or Game.inventory_open or Game.in_combat:
 		return
 	_acc += delta
 	while _acc >= _rate:

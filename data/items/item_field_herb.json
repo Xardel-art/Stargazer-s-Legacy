@@ -1,0 +1,17 @@
+{
+  "$schema": "schemas/item.schema.json",
+  "id": "item_field_herb",
+  "display_name": "Field Herb",
+  "label": "Field Herb",
+  "phase": 1,
+  "icon_id": "ui/icons/herb",
+  "slot": "consumable",
+  "stack": 10,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 18
+    }
+  ],
+  "tags": ["herb", "verdant", "mvp"]
+}

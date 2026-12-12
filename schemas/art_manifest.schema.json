@@ -42,6 +42,9 @@
     "sprites": {
       "type": "array"
     },
+    "tiles": {
+      "type": "array"
+    },
     "palette": {
       "type": "object"
     }

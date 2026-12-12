@@ -6,6 +6,7 @@ extends Node2D
 
 signal exited(dest: String, entry_name: String)
 signal alerted(encounter_id: String)
+signal triggered(encounter_id: String)
 
 const NEIGHBOURS: Array[Vector2i] = [
 	Vector2i(-1, -1), Vector2i(0, -1), Vector2i(1, -1),
@@ -36,6 +37,9 @@ var _floaters: Array = []
 var _dummy_hp := 0
 var _dummy_max := 0
 var _overlay: Node2D
+var _tokens: Array = []
+var _combat_focus := Vector2i(-1, -1)
+var _fired := {}
 
 
 func setup(zone: Dictionary, entry_name: String = "spawn") -> void:
@@ -124,7 +128,13 @@ func debug_pose_guard(index: int, cell: Vector2i, facing: Vector2i) -> void:
 
 
 func _process(delta: float) -> void:
-	if Game.paused or suppress:
+	if Game.paused or Game.inventory_open:
+		_overlay.queue_redraw()
+		return
+	if suppress:
+		_tick_floaters(delta)
+		_follow(_combat_focus if _combat_focus.x >= 0 else tile)
+		_tint()
 		_overlay.queue_redraw()
 		return
 	_tiles_per_second = Formulas.exploration_tiles_per_second(Balance.data) * GameSettings.walk_pace()
@@ -132,9 +142,8 @@ func _process(delta: float) -> void:
 	_step_guards(delta)
 	_sense()
 	_tick_floaters(delta)
-	var nxt := IsoMath.soft_follow(_camera.position, _host.position)
-	_camera.position = IsoMath.clamp_camera(nxt, _bounds, Vector2(384, 216))
-	modulate = TimeSystem.tint()
+	_follow(tile)
+	_tint()
 	_overlay.queue_redraw()
 
 
@@ -158,6 +167,8 @@ func _step_player(delta: float) -> void:
 		if not gate.is_empty():
 			_path.clear()
 			exited.emit(str(gate["to"]), str(gate.get("entry", "")))
+			return
+		_check_trigger()
 	else:
 		var elev := map.elevation_at(_step_from) if _step_t < 0.5 else map.elevation_at(_step_to)
 		_place(_step_t, _step_from, _step_to, elev)
@@ -248,8 +259,26 @@ func _tick_floaters(delta: float) -> void:
 
 
 func paint_overlay(canvas: CanvasItem) -> void:
-	if map.stealth:
+	if _tokens.is_empty():
+		for y in map.height:
+			for x in map.width:
+				var cell := Vector2i(x, y)
+				if map.kind_at(cell) != "fissure":
+					continue
+				var at := _foot(cell, 0) + Vector2(-6, -28)
+				PixelFont.draw(canvas, Vector2i(at), "D3", Color(0.78, 0.45, 0.95))
+	if map.stealth and _tokens.is_empty():
 		_paint_cones(canvas)
+	for entry in _tokens:
+		var row: Dictionary = entry
+		if not bool(row["alive"]):
+			continue
+		var cell: Vector2i = row["cell"]
+		var color := Color(0.2, 0.75, 0.45, 0.45) if str(row["id"]) == "" else _power_tint(str(row["power"]))
+		color.a = 0.35
+		if int(row["windup"]) > 0:
+			color = Color(0.9, 0.35, 0.15, 0.45)
+		canvas.draw_colored_polygon(_diamond(cell), color)
 	for entry in _floaters:
 		var row: Dictionary = entry
 		var fade := 1.0 - float(row["age"]) / float(row["life"])
@@ -304,13 +333,19 @@ func _build() -> void:
 			max_p.x = maxf(max_p.x, foot.x + 16.0)
 			max_p.y = maxf(max_p.y, foot.y + 8.0)
 			var floor_name := "tile_stone"
-			if kind == "dirt":
+			if kind == "dirt" or kind == "mote":
 				floor_name = "tile_dirt"
-			elif kind == "vent":
+			elif kind == "vent" or kind == "water":
 				floor_name = "tile_vent"
 			elif kind == "dais":
 				floor_name = "tile_dais"
-			var floor := _sprite_tex("res://assets/art/tilesets/%s.png" % floor_name, true)
+			var floor := _sprite_tex("res://assets/art/tilesets/%s.png" % floor_name, true, "tilesets/%s" % floor_name)
+			if kind == "mote":
+				floor.modulate = Color(0.45, 0.9, 0.85)
+			elif kind == "water":
+				floor.modulate = Color(0.45, 0.62, 0.72)
+			elif kind == "fissure":
+				floor.modulate = Color(0.55, 0.3, 0.7)
 			floor.position = Vector2(roundf(foot.x), roundf(foot.y))
 			floors.add_child(floor)
 			_add_prop(cell, kind, foot)
@@ -350,6 +385,8 @@ func _add_prop(cell: Vector2i, kind: String, foot: Vector2) -> void:
 		"lamp": "prop_lamp",
 		"crate": "prop_crate",
 		"fire": "prop_lamp",
+		"pillar": "prop_timber",
+		"fissure": "prop_crate",
 	}
 	if kind == "dummy":
 		var post := Node2D.new()
@@ -371,6 +408,10 @@ func _add_prop(cell: Vector2i, kind: String, foot: Vector2) -> void:
 	sprite.position = Vector2(-16, -32)
 	if kind == "fire":
 		sprite.modulate = Color(1.0, 0.62, 0.28)
+	elif kind == "pillar":
+		sprite.modulate = Color(0.62, 0.64, 0.68)
+	elif kind == "fissure":
+		sprite.modulate = Color(0.45, 0.18, 0.62)
 	host.add_child(sprite)
 	_actors.add_child(host)
 
@@ -554,12 +595,121 @@ func _route(goal: Vector2i) -> Array[Vector2i]:
 	return out
 
 
-func _sprite_tex(path: String, centered: bool) -> Sprite2D:
+func _sprite_tex(path: String, centered: bool, manifest_id: String = "") -> Sprite2D:
 	var sprite := Sprite2D.new()
-	sprite.texture = load(path)
+	var resolved := ArtLibrary.resolve(DataIndex.art, manifest_id, path)
+	sprite.texture = load(resolved)
 	sprite.centered = centered
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	return sprite
+
+
+func show_combat(tokens: Array, focus: Vector2i) -> void:
+	_tokens = tokens
+	_combat_focus = focus
+	for entry in tokens:
+		var row: Dictionary = entry
+		if str(row.get("side", "")) == "player" and bool(row.get("alive", false)):
+			var cell: Vector2i = row["cell"]
+			if cell != tile:
+				tile = cell
+				_path.clear()
+				_stepping = false
+				_place(1.0, tile, tile, map.elevation_at(tile))
+	_sync_tokens()
+	_follow(focus)
+
+
+func hide_combat() -> void:
+	_tokens.clear()
+	_combat_focus = Vector2i(-1, -1)
+	for child in _actors.get_children():
+		if str(child.name).begins_with("Foe"):
+			child.queue_free()
+
+
+func camera_world(virtual_position: Vector2) -> Vector2:
+	return _camera.position + (virtual_position - Vector2(192, 108))
+
+
+func pick_tile(world: Vector2) -> Vector2i:
+	return _pick_tile(world)
+
+
+func _follow(cell: Vector2i) -> void:
+	if _camera == null:
+		return
+	var nxt := IsoMath.soft_follow(_camera.position, _foot(cell, map.elevation_at(cell)))
+	_camera.position = IsoMath.clamp_camera(nxt, _bounds, Vector2(384, 216))
+
+
+func _tint() -> void:
+	var tint := TimeSystem.tint()
+	if map.density != "D0" and map.density != "":
+		var gap: Dictionary = Resistance.gap(map.density, Game.resistance_points(), Balance.data)
+		var state := str(gap["state"])
+		if state == "pressured":
+			tint = tint.lerp(Color(1.0, 0.72, 0.35), 0.28)
+		elif state == "harsh" or state == "lethal":
+			tint = tint.lerp(Color(0.75, 0.28, 0.22), 0.34)
+	modulate = tint
+
+
+func _check_trigger() -> void:
+	for entry in map.triggers:
+		var row: Dictionary = entry
+		if int(row["x"]) != tile.x or int(row["y"]) != tile.y:
+			continue
+		var id := str(row["encounter_id"])
+		if _fired.has(id) or bool(Game.cleared.get(id, false)):
+			return
+		_fired[id] = true
+		_path.clear()
+		triggered.emit(id)
+		return
+
+
+func _sync_tokens() -> void:
+	if _actors == null:
+		return
+	var seen := {}
+	for entry in _tokens:
+		var row: Dictionary = entry
+		if str(row["side"]) != "foe" or not bool(row["alive"]):
+			continue
+		var node_name := "Foe_%s" % str(row["id"])
+		seen[node_name] = true
+		var host := _actors.get_node_or_null(node_name) as Node2D
+		if host == null:
+			host = Node2D.new()
+			host.name = node_name
+			var sprite := _sprite_tex("res://assets/art/characters/pc_hood.png", false, "characters/pc_hood")
+			sprite.name = "Body"
+			sprite.hframes = 4
+			sprite.vframes = 2
+			sprite.position = Vector2(-16, -32)
+			host.add_child(sprite)
+			_actors.add_child(host)
+		var cell: Vector2i = row["cell"]
+		host.position = _foot(cell, map.elevation_at(cell))
+		var body := host.get_node_or_null("Body") as Sprite2D
+		if body:
+			body.modulate = Color(0.95, 0.55, 0.2) if int(row["windup"]) > 0 else _power_tint(str(row["power"]))
+	for child in _actors.get_children():
+		if str(child.name).begins_with("Foe_") and not seen.has(str(child.name)):
+			child.queue_free()
+
+
+func _power_tint(power: String) -> Color:
+	match power:
+		"strength":
+			return Color(0.85, 0.28, 0.24)
+		"defence":
+			return Color(0.86, 0.68, 0.28)
+		"speed":
+			return Color(0.28, 0.72, 0.48)
+		_:
+			return Color(0.45, 0.78, 0.82)
 
 
 func _clear() -> void:
@@ -568,6 +718,9 @@ func _clear() -> void:
 		child.free()
 	_guards.clear()
 	_floaters.clear()
+	_tokens.clear()
+	_fired.clear()
+	_combat_focus = Vector2i(-1, -1)
 	_path.clear()
 	_stepping = false
 

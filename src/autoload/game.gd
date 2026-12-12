@@ -30,6 +30,15 @@ var on_overworld := false
 var node_id := "node_academy"
 var banner_text := ""
 var banner_until := 0
+var inventory: Array = []
+var inventory_open := false
+var in_combat := false
+var combat_plate: Dictionary = {}
+var cleared := {}
+var flags := {}
+var adaptation := 0
+var learned_manual := false
+var _cluster_acc := 0.0
 
 
 func _ready() -> void:
@@ -52,7 +61,9 @@ func _ready() -> void:
 	gold = int(seed["gold"])
 	active_power = str(seed.get("active_power", "strength"))
 	stance = int(seed.get("weapon_art_stance", 0))
-	var stack: Dictionary = seed["inventory"][0]
+	inventory = seed["inventory"].duplicate(true)
+	flags = seed.get("flags", {}).duplicate(true)
+	var stack: Dictionary = inventory[0]
 	quick_id = str(stack["id"])
 	quick_qty = int(stack["qty"])
 	zone_id = str(seed["location"]["zone_id"])
@@ -62,7 +73,7 @@ func _ready() -> void:
 
 func resistance_points() -> int:
 	_expire_pill()
-	return Resistance.resistance_points(con, mana_level, false, active_pill, 0, Balance.data)
+	return Resistance.resistance_points(con, mana_level, false, active_pill, adaptation, Balance.data)
 
 
 func view_state() -> Dictionary:
@@ -88,6 +99,7 @@ func view_state() -> Dictionary:
 		"quick_qty": quick_qty,
 		"void_state": void_active,
 		"portrait_id": "pc",
+		"combat_target": combat_plate,
 	}
 
 
@@ -143,21 +155,124 @@ func apply_training(result: Dictionary) -> void:
 
 
 func buy_pack(cost: int) -> bool:
+	return give_bought(cost, "item_recovery_draught", 1)
+
+
+func buy_tonic(cost: int, _bonus: int, _minutes: int) -> bool:
+	return give_bought(cost, "item_crossroads_tonic", 1)
+
+
+func give_bought(cost: int, item_id: String, amount: int) -> bool:
 	var result := HubServices.buy(gold, cost, active_pill, 0, Balance.data)
 	if not bool(result["ok"]):
 		return false
 	gold = int(result["gold"])
+	give_item(item_id, amount)
 	return true
 
 
-func buy_tonic(cost: int, bonus: int, minutes: int) -> bool:
-	var result := HubServices.buy(gold, cost, active_pill, bonus, Balance.data)
-	if not bool(result["ok"]):
+func give_item(item_id: String, amount: int) -> void:
+	var item: Dictionary = DataIndex.item(item_id)
+	var limit := int(item.get("stack", 20))
+	inventory = Inventory.add(inventory, item_id, amount, limit)
+	if quick_id == item_id or quick_id == "":
+		bind_quick(item_id)
+
+
+func bind_quick(item_id: String) -> void:
+	quick_id = item_id
+	quick_qty = Inventory.qty(inventory, item_id)
+
+
+func use_quick() -> bool:
+	if quick_id == "" or quick_qty <= 0:
 		return false
-	gold = int(result["gold"])
-	active_pill = int(result["pill"])
-	pill_until = TimeSystem.total_minutes() + minutes
+	return use_item(quick_id)
+
+
+func use_item(item_id: String) -> bool:
+	var item: Dictionary = DataIndex.item(item_id)
+	if item.is_empty() or Inventory.qty(inventory, item_id) <= 0:
+		return false
+	var taken: Dictionary = Inventory.take(inventory, item_id, 1)
+	if not bool(taken["ok"]):
+		return false
+	inventory = taken["stacks"]
+	var applied: Dictionary = Inventory.apply(item, {
+		"hp": hp,
+		"max_hp": max_hp,
+		"pill": active_pill,
+		"learned": learned_manual,
+	}, Balance.data)
+	hp = int(applied["hp"])
+	if int(applied["pill"]) != active_pill:
+		active_pill = int(applied["pill"])
+		pill_until = TimeSystem.total_minutes() + int(applied["minutes"])
+	learned_manual = bool(applied["learned"])
+	if quick_id == item_id:
+		quick_qty = Inventory.qty(inventory, item_id)
+	show_banner(str(DataIndex.ui["world"]["used"]))
 	return true
+
+
+func apply_cluster_tick() -> void:
+	if on_overworld or in_combat or not DataIndex.zones.has(zone_id):
+		return
+	var density := str(DataIndex.zone(zone_id)["density"])
+	if density == "D0" or density == "":
+		return
+	var gap: Dictionary = Resistance.gap(density, resistance_points(), Balance.data)
+	var tick: Dictionary = StrainModel.apply_tick(strain, rot_stacks, gap, 0, Balance.data, void_active)
+	strain = int(tick["value"])
+	rot_stacks = int(tick["rot_stacks"])
+	if float(tick["chip_frac"]) > 0.0 and not void_active:
+		var chip := maxi(1, int(round(float(max_hp) * float(tick["chip_frac"]))))
+		hp = maxi(1, hp - chip)
+	SignalBus.cluster_pressure_changed.emit(density, resistance_points(), str(gap["state"]))
+
+
+func note_adaptation() -> void:
+	adaptation = mini(int(Balance.data["cluster"]["resistance"]["adaptation_max"]), 1)
+
+
+func raise_stream(steps: int) -> int:
+	var before := stream_pct
+	stream_pct = Breakthrough.grant_stream(stream_pct, steps, flags, Balance.data)
+	return stream_pct - before
+
+
+func break_stream_wall(roll: float) -> Dictionary:
+	if not HardWalls.is_stream_wall(stream_pct, Balance.data):
+		return {"ok": false, "reason": "not_a_wall"}
+	var result := Breakthrough.attempt(stats, stream_pct, roll, strain, rot_stacks, Balance.data)
+	strain = int(result["strain"])
+	rot_stacks = int(result["rot_stacks"])
+	if bool(result["success"]):
+		flags[str(stream_pct)] = true
+		stream_pct = Breakthrough.grant_stream(stream_pct, 1, flags, Balance.data)
+	return result
+
+
+func break_level_wall(roll: float) -> Dictionary:
+	if mana_level != 9 or bool(flags.get("lv9_wall_broken", false)):
+		return {"ok": false, "reason": "not_ready"}
+	if not bool(flags.get("verdant_alpha_cleared", false)):
+		return {"ok": false, "reason": "alpha"}
+	var result := Breakthrough.attempt(stats, 9, roll, strain, rot_stacks, Balance.data)
+	strain = int(result["strain"])
+	rot_stacks = int(result["rot_stacks"])
+	result["ok"] = true
+	if bool(result["success"]):
+		flags["lv9_wall_broken"] = true
+		flags["9"] = true
+		mana_level = Breakthrough.grant_levels(mana_level, 1, flags, Balance.data)
+		max_hp = Formulas.max_hp(stats, mana_level, Balance.data)
+		if hp > max_hp:
+			hp = max_hp
+		SignalBus.breakthrough_resolved.emit(9, true)
+	else:
+		SignalBus.breakthrough_resolved.emit(9, false)
+	return result
 
 
 func _expire_pill() -> void:

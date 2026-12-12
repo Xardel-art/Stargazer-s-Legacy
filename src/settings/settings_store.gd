@@ -9,7 +9,7 @@ const WALK_PACE := {"slow": 0.7, "normal": 1.0, "fast": 1.4}
 const BIND_ACTIONS := [
 	"move_north", "move_south", "move_west", "move_east",
 	"hotbar_attack", "hotbar_power", "hotbar_stance", "hotbar_guard", "hotbar_item",
-	"power_cycle",
+	"power_cycle", "inventory",
 ]
 const FIXED_ARROWS := {
 	"move_north": KEY_UP,
@@ -46,6 +46,7 @@ static func default_bindings() -> Dictionary:
 		"hotbar_guard": KEY_4,
 		"hotbar_item": KEY_5,
 		"power_cycle": KEY_Q,
+		"inventory": KEY_I,
 	}
 
 

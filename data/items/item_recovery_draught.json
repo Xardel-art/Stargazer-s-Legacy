@@ -1,0 +1,17 @@
+{
+  "$schema": "schemas/item.schema.json",
+  "id": "item_recovery_draught",
+  "display_name": "Recovery Draught",
+  "label": "Draught",
+  "phase": 1,
+  "icon_id": "ui/icons/potion_cyan",
+  "slot": "consumable",
+  "stack": 8,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 28
+    }
+  ],
+  "tags": ["merchant", "mvp"]
+}

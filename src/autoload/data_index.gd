@@ -9,6 +9,7 @@ var overworld := {}
 var new_game := {}
 var abilities := {}
 var items := {}
+var encounters := {}
 
 
 func _init() -> void:
@@ -21,6 +22,7 @@ func _init() -> void:
 	_scan("res://data/units", units)
 	_scan("res://data/abilities", abilities)
 	_scan("res://data/items", items)
+	_scan("res://data/encounters", encounters)
 
 
 func zone(id: String) -> Dictionary:
@@ -37,6 +39,10 @@ func ability(id: String) -> Dictionary:
 
 func item(id: String) -> Dictionary:
 	return items.get(id, {})
+
+
+func encounter(id: String) -> Dictionary:
+	return encounters.get(id, {})
 
 
 func validate_or_die() -> String:
