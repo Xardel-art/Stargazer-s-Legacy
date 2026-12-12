@@ -46,7 +46,7 @@
       "required": [
         "move_north", "move_south", "move_west", "move_east",
         "hotbar_attack", "hotbar_power", "hotbar_stance", "hotbar_guard", "hotbar_item",
-        "power_cycle"
+        "power_cycle", "inventory"
       ],
       "properties": {
         "move_north": {"type": "string"},
@@ -58,7 +58,8 @@
         "hotbar_stance": {"type": "string"},
         "hotbar_guard": {"type": "string"},
         "hotbar_item": {"type": "string"},
-        "power_cycle": {"type": "string"}
+        "power_cycle": {"type": "string"},
+        "inventory": {"type": "string"}
       }
     },
     "menu": {"type": "object", "additionalProperties": {"type": "string"}},

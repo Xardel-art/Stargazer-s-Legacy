@@ -1,0 +1,18 @@
+{
+  "$schema": "schemas/encounter.schema.json",
+  "id": "enc_ley_ruins",
+  "display_name": "Sunken Court",
+  "phase": 1,
+  "zone_id": "ley_ruins",
+  "teach": ["windup", "ward", "cover"],
+  "grid": { "engagement": { "x": 10, "y": 16, "w": 10, "h": 8 } },
+  "units": [
+    { "unit_id": "mob_ley_mage", "x": 8, "y": 6, "facing": "se" },
+    { "unit_id": "mob_ley_mage", "x": 18, "y": 6, "facing": "sw" },
+    { "unit_id": "mob_ley_guard", "x": 14, "y": 12, "facing": "se" },
+    { "unit_id": "mob_ley_rune_construct", "x": 20, "y": 16, "facing": "sw" }
+  ],
+  "victory": "wipe_or_rout",
+  "retreat": true,
+  "rewards": { "xp": 70, "gold": 36, "items": [{ "id": "item_field_herb", "qty": 1 }] }
+}

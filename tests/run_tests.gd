@@ -14,6 +14,7 @@ func _initialize() -> void:
 	_run("presentation", preload("res://tests/test_presentation.gd"), balance, failures)
 	_run("shell", preload("res://tests/test_shell.gd"), balance, failures)
 	_run("milestone2", preload("res://tests/test_milestone2.gd"), balance, failures)
+	_run("milestone3", preload("res://tests/test_milestone3.gd"), balance, failures)
 	if failures.is_empty():
 		print("tests passed")
 		quit(0)

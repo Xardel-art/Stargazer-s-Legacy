@@ -16,7 +16,7 @@ static func build(page: String) -> Dictionary:
 	var pad := 8
 	if page == "controls":
 		width = 200
-		row_h = 9
+		row_h = 8
 		gap = 1
 		pad = 6
 	elif page in ["audio", "graphics", "gameplay"]:

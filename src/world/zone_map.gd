@@ -17,6 +17,7 @@ var lit := {}
 var exits: Array = []
 var markers: Array = []
 var patrols: Array = []
+var triggers: Array = []
 var spawn := Vector2i.ZERO
 var entries := {}
 
@@ -42,6 +43,7 @@ func load_zone(zone: Dictionary) -> void:
 	exits = zone.get("exits", [])
 	markers = zone.get("markers", [])
 	patrols = zone.get("patrols", [])
+	triggers = zone.get("triggers", [])
 	var spot: Dictionary = zone.get("spawn", {"x": 1, "y": 1})
 	spawn = Vector2i(int(spot["x"]), int(spot["y"]))
 	entries = zone.get("entries", {})

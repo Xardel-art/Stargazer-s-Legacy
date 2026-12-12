@@ -40,6 +40,13 @@
       "role": "presentation_export_only"
     }
   ],
+  "tiles": [
+    {"id": "tilesets/tile_stone", "path": "assets/art/tilesets/tile_stone.png"},
+    {"id": "tilesets/tile_dirt", "path": "assets/art/tilesets/tile_dirt.png"},
+    {"id": "tilesets/tile_vent", "path": "assets/art/tilesets/tile_vent.png"},
+    {"id": "tilesets/tile_dais", "path": "assets/art/tilesets/tile_dais.png"},
+    {"id": "tilesets/tile_wall", "path": "assets/art/tilesets/tile_wall.png"}
+  ],
   "sprites": [
     {
       "id": "characters/pc_hood",

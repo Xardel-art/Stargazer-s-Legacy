@@ -51,14 +51,23 @@ static func _zones(failed: Array) -> void:
 		_ok(cross.marker_service(service), "crossroads %s" % service, failed)
 	_reachable(cross, "crossroads", failed)
 	var ford := _map("whispering_ford")
-	_ok(ford.width == 20 and ford.stub and ford.rows_match(), "ford stub", failed)
+	_ok(ford.width == 20 and not ford.stub and ford.rows_match(), "ford arena", failed)
 	_ok(ford.has_exit_to("overworld:node_ford"), "ford returns", failed)
+	_reachable(ford, "ford", failed)
 	var ruins := _map("ley_ruins")
-	_ok(ruins.width == 28 and ruins.stub and ruins.has_exit_to("overworld:node_ruins"), "ruins stub", failed)
+	_ok(ruins.width == 28 and not ruins.stub and ruins.rows_match(), "ruins arena", failed)
+	_ok(ruins.has_exit_to("overworld:node_ruins") and ruins.marker_service("stream"), "ruins shrine", failed)
+	_reachable(ruins, "ruins", failed)
 	var outer := _map("verdant_5a_outer")
-	_ok(outer.width == 24 and outer.density == "D1" and outer.marker_kind("note"), "verdant greybox", failed)
+	_ok(outer.width == 24 and outer.density == "D1" and outer.marker_kind("note"), "verdant outer", failed)
 	_ok(outer.has_exit_to("overworld:node_verdant"), "verdant extract", failed)
-	_ok(not _map("verdant_5b_heart").rows_match(), "heart stays data until later", failed)
+	_ok(outer.has_exit_to("zone:verdant_5b_heart"), "outer opens the heart", failed)
+	_reachable(outer, "outer", failed)
+	var heart := _map("verdant_5b_heart")
+	_ok(heart.width == 28 and heart.height == 28 and heart.density == "D2" and heart.rows_match(), "heart playable", failed)
+	_ok(heart.marker_kind("fissure") and heart.marker_service("monolith"), "fissure and monolith", failed)
+	_ok(not heart.walkable(Vector2i(6, 6)), "fissure tile is sealed", failed)
+	_reachable(heart, "heart", failed)
 
 
 static func _reachable(map: ZoneMap, label: String, failed: Array) -> void:
@@ -222,7 +231,7 @@ static func _encounter(failed: Array) -> void:
 
 static func _copy(failed: Array) -> void:
 	var deny := ["MP", "Mana Points", "Steam"]
-	for id in ["academy_courtyard", "academy_yard", "crossroads", "whispering_ford", "ley_ruins", "verdant_5a_outer"]:
+	for id in ["academy_courtyard", "academy_yard", "crossroads", "whispering_ford", "ley_ruins", "verdant_5a_outer", "verdant_5b_heart"]:
 		for entry in _node("DataIndex").zone(id).get("markers", []):
 			var row: Dictionary = entry
 			for key in ["title", "body"]:

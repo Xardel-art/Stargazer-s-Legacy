@@ -20,11 +20,7 @@
   "blocked": [
     "#",
     "T",
-    "B",
-    "L",
-    "C",
-    "F",
-    "D"
+    "W"
   ],
   "elevation": {
     "^": 1
@@ -32,49 +28,86 @@
   "tiles": {
     "#": "wall",
     "T": "timber",
-    "B": "boiler",
-    "L": "lamp",
-    "C": "crate",
-    "F": "fire",
-    "D": "dummy",
+    "W": "water",
     ".": "stone",
     ",": "dirt",
+    "^": "dais",
     "v": "vent",
-    "^": "dais"
+    "L": "lamp"
   },
   "lit": [
-    "L",
-    "B",
-    "F"
+    "L"
   ],
   "hooks": [
     "bandit_bridge"
   ],
-  "stub": true,
+  "stub": false,
   "exits": [
     {
       "id": "to_road",
-      "x": 19,
-      "y": 19,
+      "x": 18,
+      "y": 18,
       "to": "overworld:node_ford"
     }
   ],
   "markers": [
     {
-      "id": "stub_note",
-      "kind": "stub",
-      "x": 10,
-      "y": 8,
-      "title": "Whispering Ford",
-      "body": "The bridge is quiet. The fight is not joined yet.",
-      "greet": true
+      "id": "bridge_note",
+      "kind": "note",
+      "x": 5,
+      "y": 15,
+      "title": "Bandit Bridge",
+      "body": "Three Powers meet on the span. Strength beats Defence. Defence beats Speed. Speed beats Strength."
     }
   ],
-  "patrols": [],
+  "patrols": [
+    {
+      "id": "bandit_str",
+      "encounter_id": "enc_ford_bandit_bridge",
+      "path": [
+        {
+          "x": 9,
+          "y": 8
+        },
+        {
+          "x": 9,
+          "y": 9
+        }
+      ]
+    },
+    {
+      "id": "bandit_def",
+      "encounter_id": "enc_ford_bandit_bridge",
+      "path": [
+        {
+          "x": 10,
+          "y": 9
+        },
+        {
+          "x": 10,
+          "y": 10
+        }
+      ]
+    },
+    {
+      "id": "bandit_spd",
+      "encounter_id": "enc_ford_bandit_bridge",
+      "path": [
+        {
+          "x": 9,
+          "y": 10
+        },
+        {
+          "x": 10,
+          "y": 11
+        }
+      ]
+    }
+  ],
   "entries": {
     "from_overworld": {
-      "x": 17,
-      "y": 17
+      "x": 3,
+      "y": 16
     }
   },
   "rows": [
@@ -85,22 +118,30 @@
     "#,,,,,,,,,,,,,,,,,,#",
     "#,,,,,,,,,,,,,,,,,,#",
     "#,,,,,,,,,,,,,,,,,,#",
+    "#WWWWWWT^^^^TWWWWWW#",
+    "#WWWWWWT^^^^TWWWWWW#",
+    "#WWWWWWT^^^^TWWWWWW#",
+    "#WWWWWWT^^^^TWWWWWW#",
+    "#WWWWWWT^^^^TWWWWWW#",
+    "#WWWWWWT^^^^TWWWWWW#",
     "#,,,,,,,,,,,,,,,,,,#",
     "#,,,,,,,,,,,,,,,,,,#",
     "#,,,,,,,,,,,,,,,,,,#",
     "#,,,,,,,,,,,,,,,,,,#",
     "#,,,,,,,,,,,,,,,,,,#",
     "#,,,,,,,,,,,,,,,,,,#",
-    "#,,,,,,,,,,,,,,,,,,#",
-    "#,,,,,,,,,,,,,,,,,,#",
-    "#,,,,,,,,,,,,,,,,,,#",
-    "#,,,,,,,,,,,,,,,,,,#",
-    "#,,,,,,,,,,,,,,,,,,#",
-    "#,,,,,,,,,,,,,,,,,,#",
-    "###################,"
+    "####################"
   ],
   "spawn": {
-    "x": 10,
-    "y": 10
-  }
+    "x": 4,
+    "y": 16
+  },
+  "triggers": [
+    {
+      "id": "bridge",
+      "x": 9,
+      "y": 13,
+      "encounter_id": "enc_ford_bandit_bridge"
+    }
+  ]
 }

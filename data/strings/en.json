@@ -42,7 +42,8 @@
     "hotbar_stance": "Stance",
     "hotbar_guard": "Guard",
     "hotbar_item": "Item",
-    "power_cycle": "Cycle"
+    "power_cycle": "Cycle",
+    "inventory": "Inventory"
   },
   "menu": {
     "paused": "Paused",
@@ -117,6 +118,33 @@
     "virtual_weight_counter": "Weight",
     "interrupt_sidestep": "Sidestep",
     "enter": "Enter",
-    "talk": "Talk"
+    "talk": "Talk",
+    "victory": "Victory",
+    "defeat": "Defeated",
+    "retreat": "Retreat",
+    "reversal": "Mana Reversal",
+    "inventory": "Inventory",
+    "gold_word": "Gold",
+    "empty": "Empty",
+    "use": "Use",
+    "ready_slot": "Ready slot 5",
+    "readied": "Readied on slot 5",
+    "used": "Used",
+    "packed": "Packed",
+    "inv_hint": "I closes. Esc closes. Enter uses. R readies.",
+    "blurb_heal": "Restores HP.",
+    "blurb_tonic": "Cluster resistance +1 while it lasts.",
+    "blurb_manual": "A Method manual from the Ley-Ruins.",
+    "sealed": "Sealed fissure",
+    "trial": "Trial",
+    "meditate": "Meditate",
+    "take": "Take",
+    "alpha_guard": "The Alpha still guards the monolith",
+    "wall_breaks": "The wall breaks",
+    "trial_fails": "The trial fails. Strain rises",
+    "not_wall": "Stream is not on a wall",
+    "manual_taken": "Manual taken",
+    "herb_taken": "Herb taken",
+    "adapt": "Ring 1 adaptation"
   }
 }

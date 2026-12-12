@@ -2,6 +2,7 @@
   "$schema": "schemas/item.schema.json",
   "id": "item_crossroads_tonic",
   "display_name": "Crossroads Resistance Tonic",
+  "label": "Tonic",
   "phase": 1,
   "icon_id": "ui/icons/potion_cyan",
   "slot": "consumable",

@@ -1,0 +1,17 @@
+{
+  "$schema": "schemas/item.schema.json",
+  "id": "item_rare_herb",
+  "display_name": "Rare Herb",
+  "label": "Rare Herb",
+  "phase": 1,
+  "icon_id": "ui/icons/herb",
+  "slot": "consumable",
+  "stack": 5,
+  "effects": [
+    {
+      "type": "heal",
+      "amount": 36
+    }
+  ],
+  "tags": ["herb", "verdant", "mvp"]
+}

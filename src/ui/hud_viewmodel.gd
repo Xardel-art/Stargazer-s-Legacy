@@ -87,8 +87,21 @@ static func build(state: Dictionary, ui: Dictionary, balance: Dictionary, bindin
 		"path": path,
 		"actions": ["attack", "power_cycle", "stance_toggle", "guard_or_ward", "item"],
 		"hints": hints,
+		"combat_target": _plate(state.get("combat_target", {}), ui),
 		"forbidden_labels": ["MP", "Mana Points", "Steam"],
 	}
+
+
+static func _plate(raw: Dictionary, ui: Dictionary) -> Dictionary:
+	if raw.is_empty() or str(raw.get("name", "")) == "":
+		return {}
+	var plate := raw.duplicate()
+	var power := str(plate.get("power", ""))
+	if ui.get("power_gem", {}).has(power):
+		plate["power_label"] = str(ui["power_gem"][power])
+	if int(plate.get("windup", 0)) > 0:
+		plate["windup_label"] = "Windup"
+	return plate
 
 
 static func visible_text(vm: Dictionary) -> PackedStringArray:
@@ -111,6 +124,16 @@ static func visible_text(vm: Dictionary) -> PackedStringArray:
 		out.append(str(chip["density"]))
 		out.append("R%d" % int(chip["resistance"]))
 		out.append(str(chip["gap_label"]))
+	var plate: Dictionary = vm.get("combat_target", {})
+	if str(plate.get("name", "")) != "":
+		out.append(str(plate["name"]))
+		out.append(str(plate.get("hp", "")))
+		if str(plate.get("power_label", "")) != "":
+			out.append(str(plate["power_label"]))
+		if str(plate.get("windup_label", "")) != "":
+			out.append(str(plate["windup_label"]))
+		if str(plate.get("intent", "")) != "":
+			out.append(str(plate["intent"]))
 	return out
 
 

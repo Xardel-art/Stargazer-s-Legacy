@@ -79,6 +79,7 @@
       "kind": "service",
       "service": "merchant",
       "cost": 8,
+      "item_id": "item_recovery_draught",
       "x": 17,
       "y": 5,
       "title": "Valley Merchant",
@@ -91,7 +92,7 @@
       "x": 12,
       "y": 10,
       "title": "Bounty Board",
-      "body": "Ford bandits are posted. The bridge fight is not joined yet."
+      "body": "Ford bandits are posted. The bridge is fought in place."
     },
     {
       "id": "shrine",

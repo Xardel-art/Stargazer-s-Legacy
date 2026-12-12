@@ -20,21 +20,21 @@
   "units": [
     {
       "unit_id": "mob_ford_bandit_strength",
-      "x": 12,
-      "y": 9,
-      "facing": "sw"
+      "x": 9,
+      "y": 8,
+      "facing": "se"
     },
     {
       "unit_id": "mob_ford_bandit_defence",
-      "x": 13,
-      "y": 11,
-      "facing": "sw"
+      "x": 10,
+      "y": 9,
+      "facing": "se"
     },
     {
       "unit_id": "mob_ford_bandit_speed",
-      "x": 14,
-      "y": 8,
-      "facing": "sw"
+      "x": 9,
+      "y": 10,
+      "facing": "se"
     }
   ],
   "victory": "wipe_or_rout",

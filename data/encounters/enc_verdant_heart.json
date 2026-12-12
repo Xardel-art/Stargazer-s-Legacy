@@ -1,0 +1,15 @@
+{
+  "$schema": "schemas/encounter.schema.json",
+  "id": "enc_verdant_heart",
+  "display_name": "Heart Stalk",
+  "phase": 1,
+  "zone_id": "verdant_5b_heart",
+  "teach": ["density"],
+  "units": [
+    { "unit_id": "mob_verdant_beast", "x": 10, "y": 20, "facing": "ne" },
+    { "unit_id": "mob_verdant_beast", "x": 12, "y": 18, "facing": "ne" }
+  ],
+  "victory": "wipe_or_rout",
+  "retreat": true,
+  "rewards": { "xp": 48, "gold": 14, "items": [{ "id": "item_rare_herb", "qty": 1 }] }
+}

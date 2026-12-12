@@ -1,0 +1,17 @@
+{
+  "$schema": "schemas/item.schema.json",
+  "id": "item_method_manual",
+  "display_name": "Method Manual",
+  "label": "Manual",
+  "phase": 1,
+  "icon_id": "ui/icons/book",
+  "slot": "manual",
+  "stack": 1,
+  "effects": [
+    {
+      "type": "learn_method",
+      "method_id": "tech_basic_slash"
+    }
+  ],
+  "tags": ["manual", "ley_ruins", "mvp"]
+}

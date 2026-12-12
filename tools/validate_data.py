@@ -124,6 +124,13 @@ def main() -> int:
     for banned in ("\"MP\"", "\"Mana Points\"", "\"Steam\""):
         if banned in hud_src:
             errors.append(f"hud.gd draws {banned}")
+    for path in sorted((ROOT / "src").rglob("*.gd")):
+        for lineno, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if "forbidden_labels" in line or "KEY_DENY" in line:
+                continue
+            for banned in ("\"MP\"", "\"Mana Points\"", "\"Steam\""):
+                if banned in line:
+                    errors.append(f"{path.relative_to(ROOT)}:{lineno} draws {banned}")
     if errors:
         print(f"validate_data: {len(errors)} error(s)")
         for error in errors:
