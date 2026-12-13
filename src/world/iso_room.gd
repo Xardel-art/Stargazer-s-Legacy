@@ -98,9 +98,9 @@ func place_markers(cells: Array) -> void:
 	for entry in cells:
 		if typeof(entry) != TYPE_DICTIONARY:
 			continue
-		var at := Vector2i(int(entry["x"]), int(entry["y"]))
-		var host := Node2D.new()
-		host.position = IsoMath.project(at.x, at.y, 0, _origin, Balance.data)
+		var host := _marker_host(Vector2i(int(entry["x"]), int(entry["y"])), "person", str(entry.get("role", "")))
+		if host == null:
+			continue
 		var sprite := _sprite_tex("res://assets/art/characters/pc_hood.png", false)
 		sprite.hframes = 4
 		sprite.vframes = 2
@@ -108,8 +108,70 @@ func place_markers(cells: Array) -> void:
 		sprite.position = Vector2(-16, -32)
 		sprite.modulate = entry.get("color", Color.WHITE)
 		host.add_child(sprite)
-		if _host != null and _host.get_parent() != null:
-			_host.get_parent().add_child(host)
+
+
+func place_gates(cells: Array) -> void:
+	for entry in cells:
+		if typeof(entry) != TYPE_DICTIONARY:
+			continue
+		var host := _marker_host(Vector2i(int(entry["x"]), int(entry["y"])), "gate", str(entry.get("role", "gate")))
+		if host == null:
+			continue
+		var post := _sprite_tex("res://assets/art/tilesets/prop_timber.png", false)
+		post.position = Vector2(-16, -32)
+		post.modulate = Color(str(DataIndex.art["palette"]["brass"]))
+		host.add_child(post)
+		var mat := _sprite_tex("res://assets/art/tilesets/tile_select.png", true)
+		mat.modulate = Color(str(DataIndex.art["palette"]["brass_hi"]))
+		host.add_child(mat)
+
+
+func count_kind(kind: String) -> int:
+	var actors := _actors()
+	if actors == null:
+		return 0
+	var count := 0
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) == kind:
+			count += 1
+	return count
+
+
+func has_role(role: String) -> bool:
+	var actors := _actors()
+	if actors == null:
+		return false
+	for child in actors.get_children():
+		if str(child.get_meta("role", "")) != role:
+			continue
+		if child.get_child_count() < 1:
+			return false
+		var sprite := child.get_child(0) as Sprite2D
+		return sprite != null and sprite.visible and sprite.texture != null
+	return false
+
+
+func focus() -> void:
+	if _camera != null and is_inside_tree():
+		_camera.make_current()
+
+
+func _actors() -> Node:
+	if _host == null:
+		return null
+	return _host.get_parent()
+
+
+func _marker_host(at: Vector2i, kind: String, role: String) -> Node2D:
+	var actors := _actors()
+	if actors == null:
+		return null
+	var host := Node2D.new()
+	host.position = IsoMath.project(at.x, at.y, 0, _origin, Balance.data)
+	host.set_meta("kind", kind)
+	host.set_meta("role", role)
+	actors.add_child(host)
+	return host
 
 
 func queue_step(delta: Vector2i) -> void:

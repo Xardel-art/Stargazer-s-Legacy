@@ -5,9 +5,12 @@ extends Node
 
 const _Chrome := preload("res://src/ui/m4_chrome.gd")
 const _Fight := preload("res://src/m4/atb_fight.gd")
+const _Roads := preload("res://src/world/overworld_map.gd")
 
 var _viewport: VirtualViewport
 var _room: IsoRoom
+var _roads: OverworldMap
+var _on_roads := false
 var _menu: PauseMenu
 var _chrome
 var _node := "node_academy"
@@ -43,6 +46,13 @@ func boot_now() -> void:
 	_viewport.name = "VirtualViewport"
 	add_child(_viewport)
 	_viewport.build()
+	_roads = _Roads.new()
+	_roads.name = "OverworldMap"
+	_viewport.world.add_child(_roads)
+	_roads.visible = false
+	_roads.set_process(false)
+	_roads.arrived.connect(_on_road_arrived)
+	_roads.enter_requested.connect(_on_road_enter)
 	var hud := HudChrome.new()
 	hud.name = "HudChrome"
 	_viewport.hud_layer.add_child(hud)
@@ -129,6 +139,9 @@ func _on_click(virtual_position: Vector2) -> void:
 			_close_modal()
 			return
 		_activate(_chrome.hit_id(virtual_position))
+		return
+	if _on_roads and _roads != null and (_chrome == null or str(_chrome.mode) == ""):
+		_roads.on_click(virtual_position)
 		return
 	if Game.paused or _room == null:
 		return
@@ -232,6 +245,9 @@ func handle_esc() -> bool:
 	if _chrome.mode != "":
 		_close_modal()
 		return true
+	if _on_roads:
+		_hide_roads()
+		return true
 	return false
 
 
@@ -239,7 +255,8 @@ func arrive(cell: Vector2i) -> void:
 	if Game.session.is_empty() or _room == null or Game.mode == "combat":
 		return
 	_mark("beat_walk")
-	_apply_exit(cell)
+	if _apply_exit(cell):
+		return
 	_apply_char(_room.char_at(cell), cell)
 
 
@@ -301,6 +318,10 @@ func _begin(state: Dictionary) -> void:
 
 func _enter_zone(zone_id: String, autosave: bool) -> void:
 	_fight = null
+	_on_roads = false
+	if _roads != null:
+		_roads.visible = false
+		_roads.set_process(false)
 	if _room != null:
 		_room.queue_free()
 		_room = null
@@ -363,6 +384,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_creation_key(key)
 		return
 	if Game.session.is_empty():
+		return
+	if _on_roads and str(_chrome.mode) == "":
+		_road_key(key)
 		return
 	if _chrome.mode == "inventory" or _chrome.mode == "combat_bag":
 		_bag_key(key)
@@ -605,7 +629,7 @@ func _apply_exit(cell: Vector2i) -> bool:
 			Game.session = WorldRules.extract_adaptation(Game.session, "to_overworld", Balance.data)
 			_node = dest.trim_prefix("overworld:")
 			Game.session["location"]["overworld_node"] = _node
-			_open_travel()
+			_show_roads()
 			return true
 	return false
 
@@ -633,7 +657,7 @@ func _apply_char(ch: String, _cell: Vector2i) -> bool:
 		_begin_shrine()
 		return true
 	if ch == "O":
-		_open_travel()
+		_show_roads()
 		return true
 	if ch == "M" and zone == "verdant_5b_heart":
 		_begin_monolith()
@@ -999,14 +1023,125 @@ func _refresh_notes() -> void:
 	_chrome.lines = lines
 
 
+func show_roads() -> void:
+	_show_roads()
+
+
+func _show_roads() -> void:
+	if _roads == null or Game.session.is_empty():
+		return
+	_close_modal()
+	_on_roads = true
+	if _room != null:
+		_room.visible = false
+		_room.set_process(false)
+	_roads.visible = true
+	_roads.set_process(true)
+	_roads.setup(DataIndex.overworld, _node)
+
+
+func _hide_roads() -> void:
+	_on_roads = false
+	if _roads != null:
+		_roads.visible = false
+		_roads.set_process(false)
+	if _room != null:
+		_room.visible = true
+		_room.set_process(true)
+		_room.focus()
+
+
+func _road_key(key: Key) -> void:
+	if _roads == null:
+		return
+	if key == KEY_ENTER or key == KEY_E or key == KEY_KP_ENTER:
+		_roads.request_enter()
+		return
+	var step := Vector2i.ZERO
+	if key == KEY_RIGHT or key == KEY_D:
+		step = IsoMath.screen_step(false, false, false, true)
+	elif key == KEY_LEFT or key == KEY_A:
+		step = IsoMath.screen_step(false, false, true, false)
+	elif key == KEY_UP or key == KEY_W:
+		step = IsoMath.screen_step(true, false, false, false)
+	elif key == KEY_DOWN or key == KEY_S:
+		step = IsoMath.screen_step(false, true, false, false)
+	if step != Vector2i.ZERO:
+		_roads.try_move(step)
+
+
+func _on_road_arrived(node_id: String) -> void:
+	var hours := ValleyTravel.hours_between(DataIndex.overworld, _roads.travel_from, node_id)
+	_node = node_id
+	Game.session["location"]["overworld_node"] = node_id
+	Game.session["calendar"]["total_minutes"] = int(Game.session["calendar"]["total_minutes"]) + hours * 60
+	_sync_clock()
+
+
+func _on_road_enter(node_id: String) -> void:
+	_node = node_id
+	_enter_zone(_zone_for_node(node_id), true)
+
+
 func _place_people(zone_id: String) -> void:
+	if _room == null:
+		return
+	var zone: Dictionary = DataIndex.zone(zone_id)
 	var markers: Array = []
+	var rows: Array = zone.get("rows", [])
+	for y in rows.size():
+		var row := str(rows[y])
+		for x in row.length():
+			var person := _person_glyph(row.substr(x, 1), zone_id)
+			if person.is_empty():
+				continue
+			person["x"] = x
+			person["y"] = y
+			markers.append(person)
 	if zone_id == "academy_courtyard":
-		markers.append({"x": 12, "y": 10, "color": Color(0.85, 0.75, 0.45)})
-	elif zone_id == "academy_yard" and not CreationCatalog.yard_npc(zone_id).is_empty():
-		markers.append({"x": 17, "y": 16, "color": Color(0.45, 0.62, 0.9)})
-	if not markers.is_empty():
-		_room.place_markers(markers)
+		markers.append({"x": 12, "y": 10, "role": "greeter", "color": Color(0.85, 0.75, 0.45)})
+	if zone_id == "academy_yard" and not CreationCatalog.yard_npc(zone_id).is_empty():
+		markers.append({"x": 17, "y": 16, "role": "yard", "color": Color(0.45, 0.62, 0.9)})
+	_room.place_markers(markers)
+	_room.place_gates(_gate_cells(zone))
+
+
+func _person_glyph(ch: String, zone_id: String) -> Dictionary:
+	if ch == "Y" and CreationCatalog.yard_npc(zone_id).is_empty():
+		return {}
+	match ch:
+		"K":
+			return {"role": "vendor", "color": Color(0.78, 0.62, 0.28)}
+		"I":
+			return {"role": "innkeeper", "color": Color(0.72, 0.55, 0.38)}
+		"R":
+			return {"role": "shrine", "color": Color(0.86, 0.84, 0.72)}
+		"Y":
+			return {"role": "yard", "color": Color(0.45, 0.62, 0.9)}
+		"D":
+			return {"role": "dorm", "color": Color(0.62, 0.48, 0.36)}
+		_:
+			return {}
+
+
+func _gate_cells(zone: Dictionary) -> Array:
+	var cells: Array = []
+	var seen := {}
+	for exit_row in zone.get("exits", []):
+		var key := "%d,%d" % [int(exit_row.get("x", -1)), int(exit_row.get("y", -1))]
+		seen[key] = true
+		cells.append({"x": int(exit_row.get("x", 0)), "y": int(exit_row.get("y", 0)), "role": str(exit_row.get("id", "gate"))})
+	var rows: Array = zone.get("rows", [])
+	for y in rows.size():
+		var row := str(rows[y])
+		var x := row.find("O")
+		while x >= 0:
+			var key := "%d,%d" % [x, y]
+			if not seen.has(key):
+				seen[key] = true
+				cells.append({"x": x, "y": y, "role": "road"})
+			x = row.find("O", x + 1)
+	return cells
 
 
 func _cluster_tick(delta: float) -> void:
