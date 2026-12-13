@@ -43,6 +43,171 @@
       "max_chars": 4
     },
     {
+      "id": "tab_status",
+      "text": "STATUS",
+      "max_chars": 6
+    },
+    {
+      "id": "status_name",
+      "text": "NAME",
+      "max_chars": 4
+    },
+    {
+      "id": "status_species",
+      "text": "SPECIES",
+      "max_chars": 7
+    },
+    {
+      "id": "status_trait",
+      "text": "TRAIT",
+      "max_chars": 5
+    },
+    {
+      "id": "status_crest",
+      "text": "CREST",
+      "max_chars": 5
+    },
+    {
+      "id": "status_str",
+      "text": "STR",
+      "max_chars": 3
+    },
+    {
+      "id": "status_con",
+      "text": "CON",
+      "max_chars": 3
+    },
+    {
+      "id": "status_dex",
+      "text": "DEX",
+      "max_chars": 3
+    },
+    {
+      "id": "status_int",
+      "text": "INT",
+      "max_chars": 3
+    },
+    {
+      "id": "status_luk",
+      "text": "LUK",
+      "max_chars": 3
+    },
+    {
+      "id": "status_hp",
+      "text": "HP",
+      "max_chars": 2
+    },
+    {
+      "id": "status_atb",
+      "text": "ATB",
+      "max_chars": 3
+    },
+    {
+      "id": "status_def",
+      "text": "Defence",
+      "max_chars": 7
+    },
+    {
+      "id": "status_resist",
+      "text": "RESIST",
+      "max_chars": 6
+    },
+    {
+      "id": "status_mana",
+      "text": "MANA",
+      "max_chars": 4
+    },
+    {
+      "id": "status_mage_level",
+      "text": "Mage_Level",
+      "max_chars": 10
+    },
+    {
+      "id": "status_spell_eml",
+      "text": "Spell_EML",
+      "max_chars": 9
+    },
+    {
+      "id": "status_stream",
+      "text": "STREAM",
+      "max_chars": 6
+    },
+    {
+      "id": "status_circle",
+      "text": "CIRCLE",
+      "max_chars": 6
+    },
+    {
+      "id": "status_method",
+      "text": "METHOD",
+      "max_chars": 6
+    },
+    {
+      "id": "status_spells",
+      "text": "SPELLS",
+      "max_chars": 6
+    },
+    {
+      "id": "status_tier",
+      "text": "TIER",
+      "max_chars": 4
+    },
+    {
+      "id": "status_tier_novice",
+      "text": "NOVICE",
+      "max_chars": 6
+    },
+    {
+      "id": "status_tier_adept",
+      "text": "ADEPT",
+      "max_chars": 5
+    },
+    {
+      "id": "status_tier_advanced",
+      "text": "ADVANCED",
+      "max_chars": 8
+    },
+    {
+      "id": "status_art",
+      "text": "ART",
+      "max_chars": 3
+    },
+    {
+      "id": "status_strain",
+      "text": "STRAIN",
+      "max_chars": 6
+    },
+    {
+      "id": "status_rot",
+      "text": "ROT",
+      "max_chars": 3
+    },
+    {
+      "id": "status_core",
+      "text": "CORE",
+      "max_chars": 4
+    },
+    {
+      "id": "status_imbued",
+      "text": "IMBUED",
+      "max_chars": 6
+    },
+    {
+      "id": "status_none",
+      "text": "NONE",
+      "max_chars": 4
+    },
+    {
+      "id": "status_open",
+      "text": "OPEN",
+      "max_chars": 4
+    },
+    {
+      "id": "status_shut",
+      "text": "SHUT",
+      "max_chars": 4
+    },
+    {
       "id": "tab_notes",
       "text": "FIELD NOTES",
       "max_chars": 11
