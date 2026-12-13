@@ -385,6 +385,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if Game.session.is_empty():
 		return
+	if key == KEY_P:
+		_toggle_status()
+		return
 	if _on_roads and str(_chrome.mode) == "":
 		_road_key(key)
 		return
@@ -501,10 +504,11 @@ func _nudge_stat(dir: int) -> void:
 
 
 func _bag_key(key: Key) -> void:
+	var tabs := StatusSheet.TAB + 1
 	if key == KEY_RIGHT:
-		_chrome.tab = (_chrome.tab + 1) % 3
+		_chrome.tab = (_chrome.tab + 1) % tabs
 	elif key == KEY_LEFT:
-		_chrome.tab = (_chrome.tab + 2) % 3
+		_chrome.tab = (_chrome.tab + tabs - 1) % tabs
 	elif key == KEY_UP:
 		_bag_i = maxi(0, _bag_i - 1)
 	elif key == KEY_DOWN:
@@ -530,6 +534,16 @@ func _toggle_inventory() -> void:
 		return
 	show_inventory(0)
 	_mark("beat_inventory")
+
+
+func _toggle_status() -> void:
+	if Game.session.is_empty() or not _ritual.is_empty():
+		return
+	var open: bool = (_chrome.mode == "inventory" or _chrome.mode == "combat_bag") and int(_chrome.tab) == StatusSheet.TAB
+	if open:
+		_close_modal()
+		return
+	show_inventory(StatusSheet.TAB)
 
 
 func _set_power(power: String) -> void:
@@ -964,6 +978,7 @@ func _close_modal() -> void:
 	_chrome.mode = ""
 	_chrome.result_shown = false
 	_chrome.hover_id = ""
+	_chrome.sheet = []
 	Game.inventory_open = false
 
 
@@ -995,6 +1010,11 @@ func _refresh_shop() -> void:
 func _refresh_bag() -> void:
 	var lines: Array = []
 	_chrome.cursor = _bag_i
+	if _chrome.tab == StatusSheet.TAB:
+		_chrome.sheet = StatusSheet.build(Game.session, Balance.data)
+		_chrome.lines = []
+		return
+	_chrome.sheet = []
 	if Game.session.is_empty():
 		_chrome.lines = lines
 		return

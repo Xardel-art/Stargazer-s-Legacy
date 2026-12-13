@@ -12,7 +12,9 @@ var custom := false
 var hover_id := ""
 var result_shown := false
 var cursor := 0
+var sheet: Array = []
 const HINT := "CLICK OR ENTER. ESC CLOSE"
+const SHEET_PITCH := 9
 
 
 func _ready() -> void:
@@ -85,7 +87,7 @@ func _dismissible() -> bool:
 func _panel_rect() -> Rect2i:
 	if mode == "creation":
 		return Rect2i(16, 8, 352, 200)
-	if mode == "inventory":
+	if mode == "inventory" or (mode == "combat_bag" and tab == StatusSheet.TAB):
 		var hud: Dictionary = Balance.data["hud"]["inventory_panel"]
 		return Rect2i(int(hud["x"]), int(hud["y"]), int(hud["w"]), int(hud["h"]))
 	if mode == "combat_bag":
@@ -123,18 +125,38 @@ func _creation_targets(out: Array) -> void:
 
 func _inventory_targets(out: Array, combat: bool) -> void:
 	var panel := _panel_rect()
-	var labels: Array = [_ui("tab_satchel"), _ui("tab_arms"), _ui("tab_path")]
+	var labels: Array = [_ui("tab_satchel"), _ui("tab_arms"), _ui("tab_path"), _ui("tab_status")]
 	var x := panel.position.x + 8
 	for i in labels.size():
 		var width := PixelFont.width(str(labels[i])) + 6
 		out.append({"id": "tab_%d" % i, "rect": Rect2(x, panel.position.y + 4, width, 12), "label": str(labels[i]), "hot": i == tab})
 		x += width + 6
+	if tab == StatusSheet.TAB:
+		_sheet_targets(out, panel)
+		return
 	if combat:
 		out.append({"id": "badge", "rect": Rect2(panel.position.x + 8, panel.position.y + 18, 160, 12), "label": _ui("combat_badge"), "hot": false})
 	var text_y := panel.position.y + (96 if not combat and tab == 0 else 32)
 	for i in lines.size():
 		out.append({"id": "item_%d" % i, "rect": Rect2(panel.position.x + 8, text_y, panel.size.x - 20, 10), "label": str(lines[i]), "hot": i == cursor})
 		text_y += 10
+
+
+func _sheet_targets(out: Array, panel: Rect2i) -> void:
+	var col_x := [panel.position.x + 8, panel.position.x + 168]
+	var top := panel.position.y + 18
+	for entry in sheet:
+		var field: Dictionary = entry
+		var label := str(field.get("label", ""))
+		var dx := int(field.get("dx", 0))
+		var x := int(col_x[int(field.get("col", 0))]) + dx
+		var y := top + int(field.get("row", 0)) * SHEET_PITCH
+		out.append({
+			"id": str(field.get("id", "")),
+			"rect": Rect2(x, y, PixelFont.width(label) + 2, SHEET_PITCH),
+			"label": label,
+			"hot": bool(field.get("hot", false)),
+		})
 
 
 func _ritual_targets(out: Array, panel: Rect2i) -> void:

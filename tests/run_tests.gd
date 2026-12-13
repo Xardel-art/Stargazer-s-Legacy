@@ -31,11 +31,13 @@ func _initialize() -> void:
 		"test_world_hud_stealth",
 		"test_creation_cameo",
 		"test_runtime_scene",
+		"test_status_window",
 	]:
 		_run(contract, load("res://tests/contracts/%s.gd" % contract), balance, failures)
 	if failures.is_empty():
 		print("M1 tests passed")
 		print("M4 tests passed")
+		print("M5 tests passed")
 		quit(0)
 	else:
 		print("tests failed: %d" % failures.size())

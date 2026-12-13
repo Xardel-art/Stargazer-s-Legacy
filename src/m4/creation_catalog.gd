@@ -62,6 +62,7 @@ static func start_state(preset: Dictionary, balance: Dictionary) -> Dictionary:
 	save["gold"] = int(balance["economy"]["starting_gold"])
 	save["rng_seed"] = 1017
 	pc["species"] = str(preset.get("species", "human"))
+	pc["display_name"] = _chosen_name(preset)
 	pc["stats"] = preset["stats"].duplicate()
 	pc["traits"] = [str(preset["heritage_trait"])]
 	pc["mana"]["path"] = str(preset["path"])
@@ -138,6 +139,16 @@ static func beat_text(beat_id: String) -> String:
 	if lines.is_empty():
 		return beat_id
 	return str(lines[0])
+
+
+static func _chosen_name(preset: Dictionary) -> String:
+	var called := str(preset.get("display_name", "")).strip_edges()
+	if called != "":
+		return called
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string("res://data/units/pc_templates/pc_starter.json"))
+	if typeof(parsed) == TYPE_DICTIONARY:
+		return str(parsed.get("display_name", ""))
+	return ""
 
 
 static func _start_level() -> int:

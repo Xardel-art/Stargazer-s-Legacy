@@ -256,6 +256,7 @@ static func _blank() -> Dictionary:
 static func _blank_pc() -> Dictionary:
 	return {
 		"instance_id": "pc_1",
+		"display_name": "",
 		"species": "human",
 		"stats": {"str": 7, "con": 6, "dex": 6, "int": 4, "luk": 5},
 		"mana": {
