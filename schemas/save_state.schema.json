@@ -274,6 +274,31 @@
         "combat_wins_in_5a": {
           "type": "integer",
           "minimum": 0
+        },
+        "plants": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "picked": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "daily": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["day", "count"],
+                "properties": {
+                  "day": {"type": "integer", "minimum": 0},
+                  "count": {"type": "integer", "minimum": 0}
+                }
+              }
+            }
+          }
         }
       },
       "additionalProperties": false

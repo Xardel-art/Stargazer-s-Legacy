@@ -29,6 +29,9 @@
     "Demon King crown",
     "Sage"
   ],
+  "allowed_phrases": [
+    "Scholar's Sage"
+  ],
   "forbidden_ui_terms": [
     "MP",
     "Mana Points",

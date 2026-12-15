@@ -180,6 +180,55 @@ func place_gates(cells: Array) -> void:
 		host.add_child(mat)
 
 
+func place_plant(at: Vector2i, node_id: String, color_hex: String, sprite_path: String, is_ready: bool) -> void:
+	var host := _marker_host(at, "plant", node_id)
+	if host == null:
+		return
+	host.z_index = 3
+	var mark := PlantMarker.new()
+	mark.setup(color_hex, sprite_path, is_ready)
+	host.add_child(mark)
+
+
+func place_guardian(at: Vector2i, guard_id: String) -> void:
+	var host := _marker_host(at, "guardian", guard_id)
+	if host == null:
+		return
+	host.z_index = 2
+	var mark := FoeMarker.new()
+	mark.fill = Color.html(str(DataIndex.art["palette"]["power_speed"]))
+	host.add_child(mark)
+
+
+func set_plant_ready(node_id: String, is_ready: bool) -> void:
+	var mark := _plant_marker(node_id)
+	if mark == null:
+		return
+	mark.available = is_ready
+	mark.progress = 0.0
+	mark.queue_redraw()
+
+
+func set_plant_progress(node_id: String, value: float) -> void:
+	var mark := _plant_marker(node_id)
+	if mark == null:
+		return
+	mark.progress = clampf(value, 0.0, 1.0)
+	mark.queue_redraw()
+
+
+func is_stepping() -> bool:
+	return _stepping
+
+
+func is_moving() -> bool:
+	return _stepping or not _path.is_empty()
+
+
+func clear_path() -> void:
+	_path.clear()
+
+
 func count_kind(kind: String) -> int:
 	var actors := _actors()
 	if actors == null:
@@ -212,6 +261,21 @@ func has_role(role: String) -> bool:
 func focus() -> void:
 	if _camera != null and is_inside_tree():
 		_camera.make_current()
+
+
+func _plant_marker(node_id: String) -> PlantMarker:
+	var actors := _actors()
+	if actors == null:
+		return null
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) != "plant":
+			continue
+		if str(child.get_meta("role", "")) != node_id:
+			continue
+		if child.get_child_count() < 1:
+			return null
+		return child.get_child(0) as PlantMarker
+	return null
 
 
 func _actors() -> Node:

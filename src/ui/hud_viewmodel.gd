@@ -88,6 +88,7 @@ static func build(state: Dictionary, ui: Dictionary, balance: Dictionary, bindin
 		"actions": ["attack", "power_cycle", "stance_toggle", "guard_or_ward", "item"],
 		"hints": hints,
 		"forbidden_labels": forbidden_label_list(),
+		"toast": str(state.get("toast", "")),
 	}
 
 
@@ -111,6 +112,8 @@ static func visible_text(vm: Dictionary) -> PackedStringArray:
 		out.append(str(chip["density"]))
 		out.append("R%d" % int(chip["resistance"]))
 		out.append(str(chip["gap_label"]))
+	if str(vm.get("toast", "")) != "":
+		out.append(str(vm["toast"]))
 	return out
 
 

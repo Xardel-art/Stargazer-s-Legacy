@@ -344,7 +344,7 @@ static func inventory_chrome(mode: String, balance: Dictionary) -> Dictionary:
 		"h": int(panel["h"]),
 		"view_only": false,
 		"pause_clock": true,
-		"tabs": ["SATCHEL", "ARMS", "PATH"],
+		"tabs": ["SATCHEL", "ARMS", "PATH", "STATUS", "HERBS"],
 	}
 
 

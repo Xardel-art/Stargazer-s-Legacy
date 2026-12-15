@@ -41,6 +41,10 @@ static func accept_loaded(doc: Dictionary) -> Dictionary:
 	save["party"] = [merged_pc]
 	save["version"] = 2
 	save["combat"] = null
+	if typeof(coerced.get("world")) == TYPE_DICTIONARY:
+		var incoming: Dictionary = coerced["world"]
+		if typeof(incoming.get("plants")) == TYPE_DICTIONARY:
+			save["world"]["plants"] = _plants_from(incoming["plants"])
 	return {"ok": true, "save": save}
 
 
@@ -176,6 +180,21 @@ static func _project_pc(pc: Dictionary) -> Dictionary:
 	return out
 
 
+static func _plants_from(raw: Dictionary) -> Dictionary:
+	var picked := {}
+	var daily := {}
+	if typeof(raw.get("picked")) == TYPE_DICTIONARY:
+		for key in raw["picked"].keys():
+			picked[str(key)] = int(raw["picked"][key])
+	if typeof(raw.get("daily")) == TYPE_DICTIONARY:
+		for key in raw["daily"].keys():
+			var row = raw["daily"][key]
+			if typeof(row) != TYPE_DICTIONARY:
+				continue
+			daily[str(key)] = {"day": int(row.get("day", 0)), "count": int(row.get("count", 0))}
+	return {"picked": picked, "daily": daily}
+
+
 static func _plain(value):
 	if typeof(value) == TYPE_DICTIONARY:
 		var out := {}
@@ -246,6 +265,7 @@ static func _blank() -> Dictionary:
 			"shop_stock": {},
 			"cluster_time_s": {},
 			"combat_wins_in_5a": 0,
+			"plants": {"picked": {}, "daily": {}},
 		},
 		"tutorial_seen": [],
 		"cultivation": null,

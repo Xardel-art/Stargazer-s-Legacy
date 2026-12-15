@@ -80,24 +80,33 @@ def _word_char(ch: str) -> bool:
     return bool(ch) and (ch.isalnum() or ch == "_")
 
 
-def walk_lore(value, path: str, names: list[str], terms: list[str], pattern, allowed: set[str], errors: list[str], skip_names: bool) -> None:
+def mask_phrases(text: str, phrases: list[str]) -> str:
+    masked = text
+    for phrase in phrases:
+        if phrase:
+            masked = masked.replace(phrase, " " * len(phrase))
+    return masked
+
+
+def walk_lore(value, path: str, names: list[str], terms: list[str], pattern, allowed: set[str], errors: list[str], skip_names: bool, phrases: list[str]) -> None:
     if isinstance(value, dict):
         for key, child in value.items():
             if str(key) in YEAR_KEYS and isinstance(child, int) and child > 1017:
                 errors.append(f"{path} year {child}")
             if str(key) in SKIP_STRING_KEYS:
                 continue
-            walk_lore(child, f"{path}.{key}", names, terms, pattern, allowed, errors, skip_names)
+            walk_lore(child, f"{path}.{key}", names, terms, pattern, allowed, errors, skip_names, phrases)
     elif isinstance(value, list):
         for index, child in enumerate(value):
-            walk_lore(child, f"{path}[{index}]", names, terms, pattern, allowed, errors, skip_names)
+            walk_lore(child, f"{path}[{index}]", names, terms, pattern, allowed, errors, skip_names, phrases)
     elif isinstance(value, str):
+        masked = mask_phrases(value, phrases)
         if not skip_names:
             for name in names:
-                if word_hit(value, name):
+                if word_hit(masked, name):
                     errors.append(f"{path} names {name!r}")
             for term in terms:
-                if term in value:
+                if term in masked:
                     errors.append(f"{path} term {term!r}")
         for match in pattern.finditer(value):
             if match.group(0) not in allowed:
@@ -171,6 +180,7 @@ def main() -> int:
     terms = list(denylist["profile_only_terms"]) + list(denylist["forbidden_ui_terms"])
     pattern = re.compile(denylist["spelling"]["lemegeton_pattern"])
     allowed = set(denylist["spelling"]["lemegeton_allowed_exact"])
+    phrases = list(denylist.get("allowed_phrases", []))
     balance = load(ROOT / "data" / "balance.json")
     combat = balance["combat"]
     cluster = balance["cluster"]
@@ -215,7 +225,7 @@ def main() -> int:
         walk_keys(instance, rel(path), errors)
         exempt = rel(path) == "data/optional/xardel_flags.json"
         deny_file = rel(path) == "data/lore_denylist.json"
-        walk_lore(instance, rel(path), names, terms, pattern, allowed, errors, exempt or deny_file)
+        walk_lore(instance, rel(path), names, terms, pattern, allowed, errors, exempt or deny_file, phrases)
         if isinstance(instance.get("id"), str):
             doc_id = instance["id"]
             where = rel(path)
@@ -347,7 +357,7 @@ def main() -> int:
         for path in base.rglob("*"):
             if path.suffix not in {".gd", ".tscn", ".json"}:
                 continue
-            text = path.read_text(encoding="utf-8")
+            text = mask_phrases(path.read_text(encoding="utf-8"), phrases)
             for name in names:
                 if word_hit(text, name):
                     errors.append(f"{rel(path)} names {name!r}")

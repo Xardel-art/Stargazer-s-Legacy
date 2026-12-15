@@ -126,6 +126,8 @@ func _creation_targets(out: Array) -> void:
 func _inventory_targets(out: Array, combat: bool) -> void:
 	var panel := _panel_rect()
 	var labels: Array = [_ui("tab_satchel"), _ui("tab_arms"), _ui("tab_path"), _ui("tab_status")]
+	if not combat:
+		labels.append(_ui("tab_herbs"))
 	var x := panel.position.x + 8
 	for i in labels.size():
 		var width := PixelFont.width(str(labels[i])) + 6

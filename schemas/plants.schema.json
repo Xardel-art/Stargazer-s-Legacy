@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plants.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "phase", "year_sc", "plants", "nodes", "guardians"],
+  "properties": {
+    "$schema": {"type": "string"},
+    "id": {"type": "string"},
+    "phase": {"const": 1},
+    "year_sc": {"const": 1017},
+    "plants": {
+      "type": "array",
+      "minItems": 12,
+      "maxItems": 12,
+      "items": {"$ref": "#/$defs/plant"}
+    },
+    "nodes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/node"}
+    },
+    "guardians": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/guardian"}
+    }
+  },
+  "$defs": {
+    "plant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "rarity",
+        "maps",
+        "tags",
+        "gather_time",
+        "yield",
+        "respawn_days",
+        "time_of_day",
+        "strain_on_gather",
+        "noise",
+        "guardian_id",
+        "sprite",
+        "fallback_color",
+        "value",
+        "daily_cap",
+        "strain_per_adjacent_tick"
+      ],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9_]+$"},
+        "name": {"type": "string", "minLength": 1, "maxLength": 24},
+        "rarity": {"enum": ["common", "uncommon", "rare"]},
+        "maps": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"type": "string"}
+        },
+        "tags": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": ["calm", "mend", "purge", "ward", "bloom", "spark", "bind", "toxin"]
+          }
+        },
+        "gather_time": {"type": "number", "exclusiveMinimum": 0},
+        "yield": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 2,
+          "items": {"type": "integer", "minimum": 1}
+        },
+        "respawn_days": {"type": "integer", "minimum": 1},
+        "time_of_day": {
+          "type": ["array", "null"],
+          "items": {"enum": ["dawn", "day", "dusk", "night"]}
+        },
+        "strain_on_gather": {"type": "integer", "minimum": 0},
+        "noise": {"type": "boolean"},
+        "guardian_id": {"type": ["string", "null"]},
+        "sprite": {"type": "string"},
+        "fallback_color": {"type": "string", "pattern": "^#[0-9A-Fa-f]{6}$"},
+        "value": {"type": "integer", "minimum": 0},
+        "daily_cap": {"type": ["integer", "null"], "minimum": 1},
+        "strain_per_adjacent_tick": {"type": "integer", "minimum": 0}
+      }
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "plant_id", "map", "x", "y"],
+      "properties": {
+        "id": {"type": "string"},
+        "plant_id": {"type": "string"},
+        "map": {"type": "string"},
+        "x": {"type": "integer", "minimum": 0},
+        "y": {"type": "integer", "minimum": 0}
+      }
+    },
+    "guardian": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "map", "x", "y", "facing", "defeated_flag", "encounter_id", "stub"],
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string", "maxLength": 24},
+        "map": {"type": "string"},
+        "x": {"type": "integer", "minimum": 0},
+        "y": {"type": "integer", "minimum": 0},
+        "facing": {"enum": ["n", "ne", "e", "se", "s", "sw", "w", "nw"]},
+        "defeated_flag": {"type": "string"},
+        "encounter_id": {"type": "string"},
+        "stub": {"type": "boolean"}
+      }
+    }
+  }
+}

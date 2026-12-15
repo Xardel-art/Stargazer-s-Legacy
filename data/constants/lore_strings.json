@@ -48,6 +48,41 @@
       "max_chars": 6
     },
     {
+      "id": "tab_herbs",
+      "text": "HERBS",
+      "max_chars": 5
+    },
+    {
+      "id": "plant_time",
+      "text": "NOT THIS HOUR",
+      "max_chars": 13
+    },
+    {
+      "id": "plant_guarded",
+      "text": "IT SEES YOU",
+      "max_chars": 11
+    },
+    {
+      "id": "plant_cap",
+      "text": "GARDEN IS RESTING",
+      "max_chars": 17
+    },
+    {
+      "id": "plant_picked",
+      "text": "ALREADY PICKED",
+      "max_chars": 14
+    },
+    {
+      "id": "plant_seen",
+      "text": "IT SEES YOU",
+      "max_chars": 11
+    },
+    {
+      "id": "plant_heard",
+      "text": "THEY HEARD YOU",
+      "max_chars": 14
+    },
+    {
       "id": "banner_fight",
       "text": "FIGHT",
       "max_chars": 5
