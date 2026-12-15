@@ -30,6 +30,10 @@ var _cluster_acc := 0.0
 var _seen_hour := -1
 var _pointer_hold := false
 var _triggers: Array = []
+var _gather_id := ""
+var _gather_left := 0.0
+var _gather_total := 1.0
+var _gather_cell := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -94,6 +98,7 @@ func _process(delta: float) -> void:
 		return
 	_cluster_tick(delta)
 	_watch_restock()
+	_gather_tick(delta)
 
 
 func click_at(virtual_position: Vector2) -> void:
@@ -326,6 +331,8 @@ func _begin(state: Dictionary) -> void:
 
 func _enter_zone(zone_id: String, autosave: bool) -> void:
 	_fight = null
+	_gather_id = ""
+	_gather_left = 0.0
 	_on_roads = false
 	if _roads != null:
 		_roads.visible = false
@@ -336,6 +343,8 @@ func _enter_zone(zone_id: String, autosave: bool) -> void:
 	Game.session["location"]["zone_id"] = zone_id
 	Game.session["location"]["mode"] = "exploration"
 	Game.zone_id = zone_id
+	if not Game.session.is_empty():
+		Game.session = PlantRules.refresh_map(Game.session, zone_id)
 	if zone_id == "academy_courtyard":
 		Game.session["location"]["last_hub"] = "node_academy"
 		Game.session["location"]["overworld_node"] = "node_academy"
@@ -510,6 +519,8 @@ func _nudge_stat(dir: int) -> void:
 
 func _bag_key(key: Key) -> void:
 	var tabs := StatusSheet.TAB + 1
+	if _chrome.mode == "inventory":
+		tabs += 1
 	if key == KEY_RIGHT:
 		_chrome.tab = (_chrome.tab + 1) % tabs
 	elif key == KEY_LEFT:
@@ -634,6 +645,11 @@ func _interact() -> void:
 		var ch := _room.char_at(spot)
 		if ch != "" and ch != "." and ch != "," and _apply_char(ch, spot):
 			return
+	if Game.session.is_empty():
+		return
+	var node := PlantRules.nearest(str(Game.session["location"]["zone_id"]), origin)
+	if not node.is_empty():
+		_try_gather(node)
 
 
 func _apply_exit(cell: Vector2i) -> bool:
@@ -930,7 +946,7 @@ func _bag_limit() -> int:
 func _use_selected_item() -> void:
 	if Game.session.is_empty() or _chrome.tab != 0:
 		return
-	var items: Array = Game.session["inventory"]
+	var items := _satchel_rows()
 	if _bag_i < 0 or _bag_i >= items.size():
 		return
 	var used: Dictionary = WorldRules.use_item(Game.session, str(items[_bag_i]["item_id"]), Game.mode == "combat", Balance.data)
@@ -1035,9 +1051,15 @@ func _refresh_bag() -> void:
 		_chrome.lines = lines
 		return
 	if _chrome.tab == 0 or _chrome.mode == "combat_bag":
-		var items: Array = Game.session["inventory"]
-		for i in items.size():
-			lines.append("%s x%d" % [str(items[i]["item_id"]).trim_prefix("item_"), int(items[i]["qty"])])
+		for row in _satchel_rows():
+			lines.append("%s x%d" % [str(row["item_id"]).trim_prefix("item_"), int(row["qty"])])
+	elif _chrome.tab == 4:
+		for row in Game.session["inventory"]:
+			var item_id := str(row.get("item_id", ""))
+			if not PlantRules.is_plant_item(item_id):
+				continue
+			var flora := PlantRules.plant(item_id.trim_prefix("plant_"))
+			lines.append("%s x%d" % [str(flora.get("name", item_id)), int(row["qty"])])
 	elif _chrome.tab == 1:
 		var slots: Array = Game.session["belt"]["slots"]
 		for i in slots.size():
@@ -1270,6 +1292,7 @@ func _place_people(zone_id: String) -> void:
 	_room.place_markers(markers)
 	_room.place_gates(_gate_cells(zone))
 	_place_fights(zone_id)
+	_place_plants(zone_id)
 
 
 func _person_glyph(ch: String, zone_id: String) -> Dictionary:
@@ -1330,6 +1353,12 @@ func _cluster_tick(delta: float) -> void:
 	var ticked: Dictionary = EffectRules.explore_tick(int(pc["strain"]), gap, int(pc["hp"]), max_hp, Balance.data)
 	pc["strain"] = int(ticked["strain"])
 	pc["hp"] = int(ticked["hp"])
+	if _room != null:
+		var bonus := PlantRules.adjacent_strain(zone, _room.cell(), Game.session)
+		if bonus > 0:
+			var cap := int(Balance.data["cluster"]["exploration_strain_cap"])
+			pc["strain"] = mini(cap, int(pc["strain"]) + bonus)
+			pc["strain_state"] = StrainModel.state_for(int(pc["strain"]), Balance.data)
 	pc["active_effects"] = EffectRules.tick_minutes(pc["active_effects"], int(Balance.data["cluster"]["exploration_tick_in_game_minutes"]))
 	Game.session["calendar"]["total_minutes"] = int(Game.session["calendar"]["total_minutes"]) + int(Balance.data["cluster"]["exploration_tick_in_game_minutes"])
 	_sync_clock()
@@ -1377,3 +1406,228 @@ func _ui(id: String) -> String:
 	if lines.is_empty():
 		return ""
 	return str(lines[0])
+
+
+func _satchel_rows() -> Array:
+	var out: Array = []
+	for row in Game.session.get("inventory", []):
+		if typeof(row) != TYPE_DICTIONARY:
+			continue
+		if PlantRules.is_plant_item(str(row.get("item_id", ""))):
+			continue
+		out.append(row)
+	return out
+
+
+func _place_plants(zone_id: String) -> void:
+	if _room == null or Game.session.is_empty():
+		return
+	_room.clear_kind("plant")
+	_room.clear_kind("guardian")
+	var now := int(Game.session["calendar"]["total_minutes"])
+	for row in PlantRules.nodes_on(zone_id):
+		var flora := PlantRules.plant(str(row["plant_id"]))
+		if flora.is_empty():
+			continue
+		var ready := PlantRules.is_ready(str(row["id"]), Game.session, now)
+		_room.place_plant(Vector2i(int(row["x"]), int(row["y"])), str(row["id"]), str(flora["fallback_color"]), str(flora["sprite"]), ready)
+	var flags: Dictionary = Game.session.get("flags", {})
+	for guard in PlantRules.guardians_on(zone_id):
+		if not bool(guard.get("stub", false)):
+			continue
+		var flag := str(guard.get("defeated_flag", ""))
+		if flag != "" and bool(flags.get(flag, false)):
+			continue
+		_room.place_guardian(Vector2i(int(guard["x"]), int(guard["y"])), str(guard["id"]))
+
+
+func _try_gather(node: Dictionary) -> void:
+	if _room == null or _room.is_stepping() or Game.mode == "combat":
+		return
+	var flora := PlantRules.plant(str(node.get("plant_id", "")))
+	if flora.is_empty():
+		return
+	var cell := _room.cell()
+	var period := TimeSystem.period()
+	var watchers := _watchers()
+	var check: Dictionary = PlantRules.begin_check(Game.session, node, cell, period, watchers, _lit(cell), Balance.data)
+	if not bool(check.get("ok", false)):
+		_plant_note(str(check.get("reason", "")))
+		return
+	if bool(flora.get("noise", false)):
+		var heard := _watcher_hearing(cell, watchers)
+		if not heard.is_empty():
+			_plant_note("heard")
+			_alert_watcher(heard)
+			return
+	_room.clear_path()
+	_gather_id = str(node["id"])
+	_gather_total = maxf(0.05, float(flora["gather_time"]))
+	_gather_left = _gather_total
+	_gather_cell = cell
+
+
+func _gather_tick(delta: float) -> void:
+	if _gather_id == "":
+		return
+	if Game.paused or Game.inventory_open or Game.mode == "combat" or _room == null:
+		_cancel_gather("")
+		return
+	if _room.is_moving() or _room.cell() != _gather_cell:
+		_cancel_gather("")
+		return
+	var seen := _watcher_seeing(_room.cell(), _watchers())
+	if not seen.is_empty():
+		_cancel_gather("seen", seen)
+		return
+	_gather_left -= delta
+	var span := _gather_total if _gather_total > 0.0 else 1.0
+	_room.set_plant_progress(_gather_id, 1.0 - clampf(_gather_left / span, 0.0, 1.0))
+	if _gather_left > 0.0:
+		return
+	_finish_gather()
+
+
+func _finish_gather() -> void:
+	var node_id := _gather_id
+	_gather_id = ""
+	var node := PlantRules.node_by_id(node_id)
+	if node.is_empty():
+		return
+	var done: Dictionary = PlantRules.finish(Game.session, node, _plant_roll(node_id), Balance.data)
+	if not bool(done.get("ok", false)):
+		_plant_note(str(done.get("reason", "picked")))
+		if _room != null:
+			_room.set_plant_progress(node_id, 0.0)
+		return
+	Game.session = done["state"]
+	Game.show_toast(str(done.get("toast", "")))
+	if _room != null:
+		_room.set_plant_ready(node_id, false)
+	SaveSystem.request_save()
+
+
+func _cancel_gather(reason: String, watcher: Dictionary = {}) -> void:
+	var node_id := _gather_id
+	_gather_id = ""
+	_gather_left = 0.0
+	if _room != null and node_id != "":
+		_room.set_plant_progress(node_id, 0.0)
+	if reason == "seen":
+		_plant_note("seen")
+		_alert_watcher(watcher)
+	elif reason == "heard":
+		_plant_note("heard")
+		_alert_watcher(watcher)
+
+
+func _plant_note(reason: String) -> void:
+	var key := ""
+	match reason:
+		"time":
+			key = "plant_time"
+		"guarded":
+			key = "plant_guarded"
+		"cap":
+			key = "plant_cap"
+		"picked":
+			key = "plant_picked"
+		"seen":
+			key = "plant_seen"
+		"heard":
+			key = "plant_heard"
+		_:
+			return
+	var text := _ui(key)
+	if text != "":
+		Game.show_toast(text)
+
+
+func _plant_roll(node_id: String) -> int:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = int(Game.session["rng_seed"]) + int(Game.session["calendar"]["total_minutes"]) + node_id.hash()
+	return rng.randi()
+
+
+func _watchers() -> Array:
+	var out: Array = []
+	if Game.session.is_empty():
+		return out
+	var zone := str(Game.session["location"]["zone_id"])
+	var flags: Dictionary = Game.session.get("flags", {})
+	var fights: Array = [
+		{"zone": "whispering_ford", "id": "enc_ford_bandit_bridge", "flag": "ford_cleared", "guardian_id": ""},
+		{"zone": "ley_ruins", "id": "enc_ley_watch", "flag": "", "guardian_id": ""},
+		{"zone": "academy_yard", "id": "enc_yard_spar", "flag": "", "guardian_id": ""},
+		{"zone": "verdant_5b_heart", "id": "enc_verdant_alpha", "flag": "alpha_cleared", "guardian_id": "verdant_thorn_stag"},
+	]
+	for row in fights:
+		if zone != str(row["zone"]):
+			continue
+		var flag := str(row["flag"])
+		if flag != "" and bool(flags.get(flag, false)):
+			continue
+		var doc := _read_encounter(str(row["id"]))
+		for unit in doc.get("units", []):
+			if typeof(unit) != TYPE_DICTIONARY:
+				continue
+			out.append({
+				"x": int(unit.get("x", 0)),
+				"y": int(unit.get("y", 0)),
+				"facing": str(unit.get("facing", "s")),
+				"encounter_id": str(row["id"]),
+				"guardian_id": str(row["guardian_id"]),
+			})
+	for guard in PlantRules.guardians_on(zone):
+		if not bool(guard.get("stub", false)):
+			continue
+		var defeated := str(guard.get("defeated_flag", ""))
+		if defeated != "" and bool(flags.get(defeated, false)):
+			continue
+		out.append({
+			"x": int(guard["x"]),
+			"y": int(guard["y"]),
+			"facing": str(guard.get("facing", "s")),
+			"encounter_id": str(guard.get("encounter_id", "")),
+			"guardian_id": str(guard["id"]),
+		})
+	return out
+
+
+func _watcher_seeing(cell: Vector2i, watchers: Array) -> Dictionary:
+	var cluster := _in_cluster()
+	var lit := _lit(cell)
+	for watcher in watchers:
+		if PlantRules.sees(cell, watcher, TimeSystem.period(), lit, cluster, Balance.data):
+			return watcher
+	return {}
+
+
+func _watcher_hearing(cell: Vector2i, watchers: Array) -> Dictionary:
+	var cluster := _in_cluster()
+	var lit := _lit(cell)
+	for watcher in watchers:
+		if PlantRules.hears(cell, watcher, TimeSystem.period(), lit, cluster, Balance.data):
+			return watcher
+	return {}
+
+
+func _alert_watcher(watcher: Dictionary) -> void:
+	var enc := str(watcher.get("encounter_id", ""))
+	if enc == "":
+		return
+	_start_fight(enc)
+
+
+func _lit(cell: Vector2i) -> bool:
+	if _room == null:
+		return false
+	var ch := _room.char_at(cell)
+	return ch == "L" or ch == "B"
+
+
+func _in_cluster() -> bool:
+	if Game.session.is_empty():
+		return false
+	var zone := str(Game.session["location"]["zone_id"])
+	return str(DataIndex.zone(zone).get("density", "D0")) != "D0"

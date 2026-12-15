@@ -26,6 +26,8 @@ var con := 1
 var mana_level := 1
 var active_pill := 0
 var void_active := false
+var toast_line := ""
+var toast_until := 0
 
 
 func _ready() -> void:
@@ -49,6 +51,16 @@ func _ready() -> void:
 	quick_qty = int(stack["qty"])
 	zone_id = str(seed["location"]["zone_id"])
 	TimeSystem.set_clock(int(seed["calendar"]["hour"]), int(seed["calendar"]["minute"]))
+
+
+func _process(_delta: float) -> void:
+	if toast_line != "" and Time.get_ticks_msec() >= toast_until:
+		toast_line = ""
+
+
+func show_toast(text: String) -> void:
+	toast_line = text
+	toast_until = Time.get_ticks_msec() + 2200
 
 
 func resistance_points() -> int:
@@ -78,6 +90,7 @@ func view_state() -> Dictionary:
 		"quick_qty": quick_qty,
 		"void_state": void_active,
 		"portrait_id": "pc",
+		"toast": toast_line,
 	}
 
 
@@ -111,6 +124,7 @@ func _session_view() -> Dictionary:
 		"quick_qty": _belt_qty(str(session["belt"]["slots"][int(session["belt"]["selected"])])),
 		"void_state": bool(pc["void"]["active"]),
 		"portrait_id": "pc",
+		"toast": toast_line,
 	}
 
 

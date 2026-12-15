@@ -31,6 +31,10 @@
     "profile_only_terms": {
       "type": "array"
     },
+    "allowed_phrases": {
+      "type": "array",
+      "items": {"type": "string"}
+    },
     "forbidden_ui_terms": {
       "type": "array"
     },

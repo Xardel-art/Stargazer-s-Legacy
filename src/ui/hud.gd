@@ -71,6 +71,17 @@ func _draw() -> void:
 	if not Game.paused:
 		_hotbar(vm, layout, hover)
 		_tooltip(vm, layout, hover)
+	_toast(str(vm.get("toast", "")))
+
+
+func _toast(text: String) -> void:
+	if text == "":
+		return
+	var width := PixelFont.width(text)
+	var x := int((384 - width) / 2.0)
+	var y := 186
+	draw_rect(Rect2(x - 4, y - 2, width + 8, 11), _c("slate"), true)
+	PixelFont.draw(self, Vector2i(x, y), text, _c("brass_hi"))
 
 
 func _vitals(vm: Dictionary, layout: Dictionary) -> void:
