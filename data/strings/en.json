@@ -47,6 +47,9 @@
   "menu": {
     "paused": "Paused",
     "resume": "Resume",
+    "forfeit": "Forfeit",
+    "forfeit_title": "Leave the fight",
+    "forfeit_body": "No rewards",
     "settings": "Settings",
     "exit": "Exit",
     "back": "Back",

@@ -1,0 +1,17 @@
+{
+  "$schema": "schemas/encounter.schema.json",
+  "id": "enc_yard_spar",
+  "display_name": "Sparring Dummy",
+  "phase": 1,
+  "zone_id": "academy_yard",
+  "units": [
+    {
+      "unit_id": "mob_yard_dummy",
+      "x": 20,
+      "y": 16,
+      "facing": "sw"
+    }
+  ],
+  "victory": "wipe_or_rout",
+  "retreat": true
+}

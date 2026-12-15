@@ -32,6 +32,7 @@ func _initialize() -> void:
 		"test_creation_cameo",
 		"test_runtime_scene",
 		"test_status_window",
+		"test_combat_reach",
 	]:
 		_run(contract, load("res://tests/contracts/%s.gd" % contract), balance, failures)
 	if failures.is_empty():

@@ -8,13 +8,29 @@ var index := 0
 var capture_action := ""
 
 
+static func _combat_open() -> bool:
+	var loop := Engine.get_main_loop()
+	if loop == null or not (loop is SceneTree):
+		return false
+	var root := (loop as SceneTree).root
+	if root == null or not root.has_node("Game"):
+		return false
+	return str(root.get_node("Game").get("mode")) == "combat"
+
+
 static func rows_for(page: String) -> Array:
 	match page:
 		"pause":
+			var pause_rows: Array = [{"id": "resume", "kind": "button"}]
+			if _combat_open():
+				pause_rows.append({"id": "forfeit", "kind": "button"})
+			pause_rows.append({"id": "settings", "kind": "button"})
+			pause_rows.append({"id": "exit", "kind": "button"})
+			return pause_rows
+		"forfeit":
 			return [
-				{"id": "resume", "kind": "button"},
-				{"id": "settings", "kind": "button"},
-				{"id": "exit", "kind": "button"},
+				{"id": "forfeit_yes", "kind": "button"},
+				{"id": "forfeit_no", "kind": "button"},
 			]
 		"confirm":
 			return [
@@ -139,6 +155,15 @@ func accept() -> Dictionary:
 		"exit":
 			_push("confirm")
 			return {"op": "push", "page": "confirm"}
+		"forfeit":
+			_push("forfeit")
+			return {"op": "push", "page": "forfeit"}
+		"forfeit_no":
+			_pop()
+			return {"op": "back"}
+		"forfeit_yes":
+			close()
+			return {"op": "forfeit"}
 		"settings", "audio", "graphics", "gameplay", "controls":
 			_push(id)
 			return {"op": "push", "page": id}

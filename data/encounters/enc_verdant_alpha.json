@@ -1,0 +1,17 @@
+{
+  "$schema": "schemas/encounter.schema.json",
+  "id": "enc_verdant_alpha",
+  "display_name": "Verdant Alpha",
+  "phase": 1,
+  "zone_id": "verdant_5b_heart",
+  "units": [
+    {
+      "unit_id": "mob_verdant_alpha",
+      "x": 8,
+      "y": 11,
+      "facing": "sw"
+    }
+  ],
+  "victory": "wipe_or_rout",
+  "retreat": true
+}

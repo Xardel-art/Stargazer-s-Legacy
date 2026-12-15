@@ -29,6 +29,7 @@ var _bag_i := 0
 var _cluster_acc := 0.0
 var _seen_hour := -1
 var _pointer_hold := false
+var _triggers: Array = []
 
 
 func _ready() -> void:
@@ -58,6 +59,7 @@ func boot_now() -> void:
 	_viewport.hud_layer.add_child(hud)
 	_menu = PauseMenu.new()
 	_menu.name = "PauseMenu"
+	_menu.forfeit_chosen.connect(_forfeit_fight)
 	_viewport.hud_layer.add_child(_menu)
 	_chrome = _Chrome.new()
 	_chrome.name = "M4Chrome"
@@ -257,6 +259,10 @@ func arrive(cell: Vector2i) -> void:
 	_mark("beat_walk")
 	if _apply_exit(cell):
 		return
+	var enc := _encounter_at(cell)
+	if enc != "":
+		_start_fight(enc)
+		return
 	_apply_char(_room.char_at(cell), cell)
 
 
@@ -278,6 +284,8 @@ func show_combat() -> void:
 		confirm_preset(0)
 	_node = "node_ford"
 	_enter_zone("whispering_ford", true)
+	if not bool(Game.session["flags"].get("ford_cleared", false)):
+		_start_fight("enc_ford_bandit_bridge")
 
 
 func show_verdant() -> void:
@@ -346,9 +354,6 @@ func _enter_zone(zone_id: String, autosave: bool) -> void:
 	Game.mode = "explore"
 	if autosave:
 		SaveSystem.request_save()
-	if zone_id == "whispering_ford" and not bool(Game.session["flags"].get("ford_cleared", false)):
-		_start_fight("enc_ford_bandit_bridge")
-		_mark("beat_ford")
 	if zone_id == "verdant_5a_outer":
 		_mark("beat_cluster")
 
@@ -622,6 +627,10 @@ func _interact() -> void:
 	for spot in spots:
 		if _apply_exit(spot):
 			return
+		var enc := _encounter_at(spot)
+		if enc != "":
+			_start_fight(enc)
+			return
 		var ch := _room.char_at(spot)
 		if ch != "" and ch != "." and ch != "," and _apply_char(ch, spot):
 			return
@@ -677,7 +686,7 @@ func _apply_char(ch: String, _cell: Vector2i) -> bool:
 		_begin_monolith()
 		return true
 	if ch == "A" and zone == "verdant_5b_heart" and not bool(Game.session["flags"].get("alpha_cleared", false)):
-		_start_fight("")
+		_start_fight("enc_verdant_alpha")
 		return true
 	if ch == "Y" and zone == "academy_yard":
 		_talk(CreationCatalog.yard_npc(zone).get("lines", []))
@@ -708,13 +717,19 @@ func _learn_primer() -> void:
 
 
 func _start_fight(encounter_id: String) -> void:
-	_fight = _Fight.new()
 	if encounter_id == "":
+		return
+	if Game.mode == "combat" and _fight != null and str(_fight.outcome) == "":
+		return
+	_fight = _Fight.new()
+	if encounter_id == "enc_verdant_alpha":
 		_fight.setup_alpha(Game.session["party"][0], Balance.data)
 	else:
 		_fight.setup_encounter(encounter_id, Game.session["party"][0], Balance.data)
 	Game.mode = "combat"
 	_chrome.mode = ""
+	if encounter_id == "enc_ford_bandit_bridge":
+		_mark("beat_ford")
 
 
 func _sync_fight_hp() -> void:
@@ -733,6 +748,7 @@ func _on_victory() -> void:
 		Game.session["flags"]["alpha_cleared"] = true
 		Game.session["world"]["combat_wins_in_5a"] = int(Game.session["world"].get("combat_wins_in_5a", 0))
 	_mark("beat_strain")
+	_refresh_fights()
 
 
 func _on_defeat() -> void:
@@ -1103,6 +1119,135 @@ func _on_road_enter(node_id: String) -> void:
 	_enter_zone(_zone_for_node(node_id), true)
 
 
+func _forfeit_fight() -> void:
+	if Game.session.is_empty():
+		_fight = null
+		Game.mode = "explore"
+		Game.paused = false
+		return
+	if Game.mode != "combat" and _fight == null:
+		return
+	var pc: Dictionary = Game.session["party"][0]
+	var max_hp := Formulas.max_hp(pc["stats"], int(pc["mana"]["level"]), Balance.data) + int(pc.get("bonus_max_hp", 0))
+	pc["hp"] = maxi(1, max_hp)
+	_fight = null
+	_holding = false
+	_pointer_hold = false
+	Game.mode = "explore"
+	Game.paused = false
+	Game.inventory_open = false
+	if _chrome != null and str(_chrome.mode) != "creation":
+		_chrome.mode = ""
+		_chrome.result_shown = false
+		_chrome.hover_id = ""
+		_chrome.sheet = []
+	if _room != null and not Game.session.is_empty():
+		var zone: Dictionary = DataIndex.zone(str(Game.session["location"]["zone_id"]))
+		var spawn: Dictionary = zone.get("spawn", {})
+		_room.warp_to(Vector2i(int(spawn.get("x", 1)), int(spawn.get("y", 1))))
+		_room.clear_kind("banner")
+		_refresh_fights()
+
+
+func _place_fights(zone_id: String) -> void:
+	_triggers = []
+	if _room == null or Game.session.is_empty():
+		return
+	var flags: Dictionary = Game.session.get("flags", {})
+	if zone_id == "whispering_ford" and not bool(flags.get("ford_cleared", false)):
+		_lay_encounter("enc_ford_bandit_bridge", "ford_cleared", Vector2i(10, 10))
+	elif zone_id == "ley_ruins":
+		_lay_encounter("enc_ley_watch", "", Vector2i(12, 8))
+	elif zone_id == "academy_yard":
+		_lay_encounter("enc_yard_spar", "", Vector2i(20, 16))
+	elif zone_id == "verdant_5b_heart" and not bool(flags.get("alpha_cleared", false)):
+		_lay_encounter("enc_verdant_alpha", "alpha_cleared", Vector2i(8, 13))
+		for extra in [Vector2i(9, 11), Vector2i(8, 12), Vector2i(9, 12)]:
+			_arm(extra, "enc_verdant_alpha", "alpha_cleared")
+
+
+func _refresh_fights() -> void:
+	if _room == null or Game.session.is_empty():
+		return
+	_room.clear_kind("foe")
+	_room.clear_kind("banner")
+	_room.clear_kind("trigger")
+	_place_fights(str(Game.session["location"]["zone_id"]))
+
+
+func _lay_encounter(encounter_id: String, flag: String, trigger: Vector2i) -> void:
+	var doc := _read_encounter(encounter_id)
+	var title := str(doc.get("display_name", encounter_id))
+	for row in doc.get("units", []):
+		if typeof(row) != TYPE_DICTIONARY:
+			continue
+		var at := Vector2i(int(row.get("x", 0)), int(row.get("y", 0)))
+		var unit_id := str(row.get("unit_id", ""))
+		var look := _foe_look(unit_id)
+		_room.place_foe(at, look["color"], unit_id, bool(look["wide"]))
+		_arm(at, encounter_id, flag)
+	_room.place_trigger(trigger)
+	_room.place_banner(trigger, _fight_label(title))
+	_arm(trigger, encounter_id, flag)
+
+
+func _arm(at: Vector2i, encounter_id: String, flag: String) -> void:
+	_triggers.append({"x": at.x, "y": at.y, "encounter": encounter_id, "flag": flag})
+
+
+func _encounter_at(cell: Vector2i) -> String:
+	if Game.session.is_empty():
+		return ""
+	var flags: Dictionary = Game.session.get("flags", {})
+	for row in _triggers:
+		if int(row["x"]) != cell.x or int(row["y"]) != cell.y:
+			continue
+		var flag := str(row.get("flag", ""))
+		if flag != "" and bool(flags.get(flag, false)):
+			continue
+		return str(row.get("encounter", ""))
+	return ""
+
+
+func _fight_label(title: String) -> String:
+	var lines := CreationCatalog.lore_lines(["banner_fight"])
+	var word := str(lines[0]) if not lines.is_empty() else "FIGHT"
+	return "%s\n%s" % [word, title]
+
+
+func _foe_look(unit_id: String) -> Dictionary:
+	var pal: Dictionary = DataIndex.art["palette"]
+	var doc := _read_json("res://data/units/mobs/%s.json" % unit_id)
+	var combat: Dictionary = doc.get("combat", {})
+	var power = combat.get("preferred_power", "")
+	if power == null:
+		power = ""
+	var key := "power_strength"
+	if str(power) == "defence":
+		key = "power_defence"
+	elif str(power) == "speed":
+		key = "power_speed"
+	elif str(doc.get("archetype", "")) == "mage":
+		key = "strain_rot"
+	elif str(doc.get("archetype", "")) == "beast":
+		key = "power_speed"
+	var foot: Dictionary = doc.get("footprint", {})
+	return {"color": Color(str(pal[key])), "wide": int(foot.get("w", 1)) >= 2}
+
+
+func _read_encounter(encounter_id: String) -> Dictionary:
+	return _read_json("res://data/encounters/%s.json" % encounter_id)
+
+
+func _read_json(path: String) -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return {}
+	return parsed
+
+
 func _place_people(zone_id: String) -> void:
 	if _room == null:
 		return
@@ -1124,6 +1269,7 @@ func _place_people(zone_id: String) -> void:
 		markers.append({"x": 17, "y": 16, "role": "yard", "color": Color(0.45, 0.62, 0.9)})
 	_room.place_markers(markers)
 	_room.place_gates(_gate_cells(zone))
+	_place_fights(zone_id)
 
 
 func _person_glyph(ch: String, zone_id: String) -> Dictionary:

@@ -3,10 +3,13 @@ extends Control
 
 ## Pause, settings, and quit. Keyboard, gamepad, and mouse share one cursor.
 
+signal forfeit_chosen
+
 const TITLE_KEY := {
 	"pause": "paused",
 	"settings": "settings",
 	"confirm": "quit_title",
+	"forfeit": "forfeit_title",
 	"audio": "audio",
 	"graphics": "graphics",
 	"gameplay": "gameplay",
@@ -14,6 +17,8 @@ const TITLE_KEY := {
 }
 const LABEL_KEY := {
 	"reset_binds": "reset",
+	"forfeit_yes": "forfeit",
+	"forfeit_no": "stay",
 	"pause_key": "pause",
 	"tooltips": "tips",
 	"hud_scale": "hud",
@@ -152,6 +157,9 @@ func _run(cmd: Dictionary) -> void:
 			_sync()
 			get_tree().quit()
 			return
+		"forfeit":
+			forfeit_chosen.emit()
+			Audio.play_ui("tick")
 		"adjust":
 			GameSettings.nudge(str(cmd["page"]), str(cmd["id"]), int(cmd["dir"]))
 			if str(cmd["page"]) == "audio":
@@ -190,6 +198,8 @@ func _draw() -> void:
 	_centered(str(menu[TITLE_KEY[page]]), panel, int(layout["title_y"]), _c("brass_hi"))
 	if page == "confirm":
 		_centered(str(menu["quit_body"]), panel, int(layout["body_y"]), _c("brass"))
+	elif page == "forfeit":
+		_centered(str(menu["forfeit_body"]), panel, int(layout["body_y"]), _c("brass"))
 	var rows: Array = layout["rows"]
 	for i in rows.size():
 		var row: Dictionary = rows[i]

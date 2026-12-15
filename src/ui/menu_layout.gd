@@ -5,7 +5,7 @@ const CANVAS := Vector2i(384, 216)
 
 
 static func pages() -> PackedStringArray:
-	return ["pause", "confirm", "settings", "audio", "graphics", "gameplay", "controls"]
+	return ["pause", "confirm", "forfeit", "settings", "audio", "graphics", "gameplay", "controls"]
 
 
 static func build(page: String) -> Dictionary:
@@ -23,7 +23,7 @@ static func build(page: String) -> Dictionary:
 		width = 200
 		row_h = 15
 		gap = 2
-	var extra := 12 if page == "confirm" else 0
+	var extra := 12 if page == "confirm" or page == "forfeit" else 0
 	var header := 12 + extra
 	var body := rows.size() * row_h + maxi(0, rows.size() - 1) * gap
 	var height := pad + header + 4 + body + pad

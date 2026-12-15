@@ -31,8 +31,8 @@ func setup(graph: Dictionary, start_id: String) -> void:
 		add_child(_camera)
 	var sheet := ValleyTravel.sheet_size(graph)
 	_bounds = Rect2(Vector2.ZERO, sheet)
+	_camera.position = IsoMath.clamp_camera(_token, _bounds, Vector2(384, 216))
 	if is_inside_tree():
-		_camera.position = IsoMath.clamp_camera(_token, _bounds, Vector2(384, 216))
 		_camera.make_current()
 	queue_redraw()
 
@@ -42,7 +42,10 @@ func on_click(virtual_position: Vector2) -> void:
 		return
 	var world := _camera.position + (virtual_position - Vector2(192, 108))
 	var picked := _node_at(world)
-	if picked == "" or picked == node_id:
+	if picked == "":
+		return
+	if picked == node_id:
+		request_enter()
 		return
 	if not _depart(picked):
 		rejected.emit()

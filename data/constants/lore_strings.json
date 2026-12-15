@@ -48,6 +48,11 @@
       "max_chars": 6
     },
     {
+      "id": "banner_fight",
+      "text": "FIGHT",
+      "max_chars": 5
+    },
+    {
       "id": "status_name",
       "text": "NAME",
       "max_chars": 4

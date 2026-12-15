@@ -85,6 +85,16 @@ func cell() -> Vector2i:
 	return _tile
 
 
+func warp_to(at: Vector2i) -> void:
+	_path.clear()
+	_stepping = false
+	_step_t = 0.0
+	_tile = at
+	_place(1.0, at, at, _elev(at))
+	if _camera != null:
+		_camera.position = IsoMath.clamp_camera(_foot(at, _elev(at)), _bounds, Vector2(384, 216))
+
+
 func char_at(at: Vector2i) -> String:
 	if at.y < 0 or at.y >= _rows.size():
 		return ""
@@ -108,6 +118,50 @@ func place_markers(cells: Array) -> void:
 		sprite.position = Vector2(-16, -32)
 		sprite.modulate = entry.get("color", Color.WHITE)
 		host.add_child(sprite)
+
+
+func place_foe(at: Vector2i, fill: Color, role: String, wide: bool = false) -> void:
+	var host := _marker_host(at, "foe", role)
+	if host == null:
+		return
+	host.z_index = 2
+	var mark := FoeMarker.new()
+	mark.fill = fill
+	mark.wide = wide
+	host.add_child(mark)
+
+
+func place_trigger(at: Vector2i) -> void:
+	var host := _marker_host(at, "trigger", "fight")
+	if host == null:
+		return
+	host.z_index = -1
+	var mat := _sprite_tex("res://assets/art/tilesets/tile_select.png", true)
+	mat.modulate = Color(str(DataIndex.art["palette"]["hp"]))
+	host.add_child(mat)
+
+
+func place_banner(at: Vector2i, text: String) -> void:
+	var host := _marker_host(at, "banner", "fight")
+	if host == null:
+		return
+	host.z_index = 6
+	var banner := FightBanner.new()
+	banner.text = text
+	host.add_child(banner)
+
+
+func clear_kind(kind: String) -> void:
+	var actors := _actors()
+	if actors == null:
+		return
+	var doomed: Array = []
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) == kind:
+			doomed.append(child)
+	for child in doomed:
+		actors.remove_child(child)
+		child.free()
 
 
 func place_gates(cells: Array) -> void:
@@ -146,8 +200,12 @@ func has_role(role: String) -> bool:
 			continue
 		if child.get_child_count() < 1:
 			return false
-		var sprite := child.get_child(0) as Sprite2D
-		return sprite != null and sprite.visible and sprite.texture != null
+		var mark := child.get_child(0) as CanvasItem
+		if mark == null or not mark.visible:
+			return false
+		if mark is Sprite2D:
+			return (mark as Sprite2D).texture != null
+		return true
 	return false
 
 

@@ -1,0 +1,29 @@
+{
+  "$schema": "schemas/encounter.schema.json",
+  "id": "enc_ley_watch",
+  "display_name": "Ley Watch",
+  "phase": 1,
+  "zone_id": "ley_ruins",
+  "units": [
+    {
+      "unit_id": "mob_ley_mage_c1",
+      "x": 8,
+      "y": 8,
+      "facing": "sw"
+    },
+    {
+      "unit_id": "mob_ley_mage",
+      "x": 16,
+      "y": 8,
+      "facing": "sw"
+    },
+    {
+      "unit_id": "mob_ley_rune_construct",
+      "x": 8,
+      "y": 16,
+      "facing": "sw"
+    }
+  ],
+  "victory": "wipe_or_rout",
+  "retreat": true
+}
