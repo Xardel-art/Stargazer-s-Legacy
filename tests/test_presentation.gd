@@ -75,8 +75,9 @@ static func _clock(failed: Array) -> void:
 static func _hud(balance: Dictionary, failed: Array) -> void:
 	var ui := {
 		"hp": "HP",
-		"strain": "STRAIN",
-		"stream": "STREAM",
+		"mana": "MANA",
+		"strain": "RESERVE",
+		"stream": "AURA",
 		"aura": {"none": "No Aura", "gas": "Gas", "liquid": "Liquid", "aura_sword": "Aura Sword"},
 		"gap": {"safe": "Safe", "pressured": "Pressured", "harsh": "Harsh", "lethal": "Lethal"},
 		"power_gem": {"strength": "STR", "defence": "DEF", "speed": "SPD"},
@@ -84,7 +85,7 @@ static func _hud(balance: Dictionary, failed: Array) -> void:
 	var hub := _state("martialist", "D0", 0, "strength", 0)
 	var vm: Dictionary = HudViewModel.build(hub, ui, balance)
 	var text := HudViewModel.visible_text(vm)
-	_ok(text[0] == "HP" and text[1] == "STRAIN" and text[2] == "STREAM", "label order", failed)
+	_ok(text[0] == "HP" and text[1] == "MANA", "label order", failed)
 	_ok(HudViewModel.contains_forbidden(text, vm["forbidden_labels"]) == "", "hub labels clean", failed)
 	_ok(not bool(vm["cluster_chip"]["visible"]), "chip hidden in hub", failed)
 	_ok(text.find("D1") < 0 and text.find("Safe") < 0, "hub does not draw the chip", failed)
@@ -100,8 +101,8 @@ static func _hud(balance: Dictionary, failed: Array) -> void:
 	mage["stream_pct"] = 100
 	var mage_vm: Dictionary = HudViewModel.build(mage, ui, balance)
 	var mage_text := HudViewModel.visible_text(mage_vm)
-	_ok(not bool(mage_vm["stream"]["show_bar"]), "mage hides stream bar", failed)
-	_ok(mage_text.find("C3") >= 0 and mage_text.find("STREAM") < 0, "mage circle slot", failed)
+	_ok(str(mage_vm["mana"]["label"]) == "MANA", "mage mana label", failed)
+	_ok(mage_text.find("MANA") >= 0, "mage mana slot", failed)
 	_ok(str(mage_vm["cluster_chip"]["gap_state"]) == "pressured", "mage chip pressured", failed)
 	_ok(HudViewModel.contains_forbidden(mage_text, mage_vm["forbidden_labels"]) == "", "mage labels clean", failed)
 	var poisoned := PackedStringArray(["HP", "Steam"])

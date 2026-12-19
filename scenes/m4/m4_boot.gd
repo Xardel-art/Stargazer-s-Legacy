@@ -15,6 +15,8 @@ var _menu: PauseMenu
 var _chrome
 var _node := "node_academy"
 var _fight
+var _board
+var _combat_menu
 var _ritual: Dictionary = {}
 var _ritual_kind := ""
 var _hold := 0.0
@@ -69,6 +71,9 @@ func boot_now() -> void:
 	_chrome.name = "M4Chrome"
 	_chrome.mode = "creation"
 	_viewport.hud_layer.add_child(_chrome)
+	_combat_menu = CombatMenu.new()
+	_combat_menu.name = "CombatMenu"
+	_viewport.hud_layer.add_child(_combat_menu)
 	_viewport.pointer_moved.connect(hud.set_pointer)
 	_viewport.pointer_moved.connect(_menu.set_pointer)
 	_viewport.pointer_left.connect(hud.clear_pointer)
@@ -91,6 +96,7 @@ func _process(delta: float) -> void:
 	if _fight != null and Game.mode == "combat":
 		_fight.tick(delta, Balance.data)
 		_sync_fight_hp()
+		_sync_fight_pose()
 		if _fight.outcome == "victory":
 			_on_victory()
 		elif _fight.outcome == "defeat":
@@ -122,6 +128,12 @@ func press_key(key: Key) -> void:
 
 
 func _on_pointer(virtual_position: Vector2) -> void:
+	if _combat_menu != null and Game.mode == "combat":
+		_combat_menu.hover_id = _combat_menu.hit_id(virtual_position)
+		if _fight != null and _room != null:
+			_fight.hover_at(_room.tile_from_virtual(virtual_position))
+			if _board != null:
+				_board.hover = _room.tile_from_virtual(virtual_position)
 	if _chrome == null or str(_chrome.mode) == "":
 		return
 	_chrome.hover_id = _chrome.hit_id(virtual_position)
@@ -152,10 +164,8 @@ func _on_click(virtual_position: Vector2) -> void:
 		return
 	if Game.paused or _room == null:
 		return
-	var layout := HudLayout.build(1 if Game.paused else GameSettings.hud_scale())
-	var slot := HudLayout.hit(layout, virtual_position)
-	if slot != "" and Game.mode == "combat":
-		_hotbar_click(slot)
+	if Game.mode == "combat" and _fight != null:
+		_combat_click(virtual_position)
 		return
 	_room.on_click(virtual_position)
 
@@ -251,6 +261,8 @@ func handle_esc() -> bool:
 		return true
 	if _chrome.mode != "":
 		_close_modal()
+		return true
+	if Game.mode == "combat" and _fight != null and _fight.close_menu():
 		return true
 	if _on_roads:
 		_hide_roads()
@@ -461,18 +473,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if Game.mode != "combat":
 		return
-	if key == KEY_Q:
-		_set_power("strength")
-	elif key == KEY_W:
-		_set_power("defence")
-	elif key == KEY_E:
-		_set_power("speed")
-	elif key == KEY_R:
-		_toggle_stance()
-	elif key == KEY_1:
-		if _fight != null:
-			_fight.player_strike(Balance.data)
-			_sync_fight_hp()
+	if _fight == null:
+		return
+	if key == KEY_1:
+		_fight.open_menu("attack")
+	elif key == KEY_2:
+		_fight.open_menu("defence")
+	elif key == KEY_3:
+		_fight.open_menu("runes")
+	elif key == KEY_4:
+		_fight.wait_turn()
+		_sync_fight_hp()
 	elif key == KEY_ENTER or key == KEY_SPACE:
 		_holding = true
 
@@ -737,25 +748,84 @@ func _start_fight(encounter_id: String) -> void:
 		return
 	if Game.mode == "combat" and _fight != null and str(_fight.outcome) == "":
 		return
+	M7Loadout.ensure(Game.session["party"][0])
 	_fight = _Fight.new()
 	if encounter_id == "enc_verdant_alpha":
 		_fight.setup_alpha(Game.session["party"][0], Balance.data)
 	else:
 		_fight.setup_encounter(encounter_id, Game.session["party"][0], Balance.data)
+	if _room != null:
+		var size: Vector2i = _room.map_size()
+		_fight.bind_map(size.x, size.y, Callable(_room, "can_walk"))
+		_fight.place_player(_room.cell())
+		_clear_board()
+		_board = CombatBoard.new()
+		_board.name = "CombatBoard"
+		_room.add_child(_board)
+		_board.setup(_fight, _room)
+		_room.clear_kind("foe")
+	if _combat_menu != null:
+		_combat_menu.bind(_fight)
 	Game.mode = "combat"
 	_chrome.mode = ""
 	if encounter_id == "enc_ford_bandit_bridge":
 		_mark("beat_ford")
 
 
+func _combat_click(virtual_position: Vector2) -> void:
+	if _combat_menu != null:
+		var hit: String = _combat_menu.hit_id(virtual_position)
+		if hit == "attack" or hit == "defence" or hit == "runes" or hit == "wait":
+			_fight.open_menu(hit)
+			_sync_fight_hp()
+			return
+		if hit.begins_with("entry_"):
+			_fight.choose_entry(int(hit.trim_prefix("entry_")))
+			_sync_fight_hp()
+			return
+	if _room == null:
+		return
+	_fight.click_tile(_room.tile_from_virtual(virtual_position))
+	_sync_fight_hp()
+	_sync_fight_pose()
+
+
+func _sync_fight_pose() -> void:
+	if _fight == null or _room == null or _fight.units.is_empty():
+		return
+	var unit: Dictionary = _fight.units[0]
+	_room.set_combat_pose(Vector2i(int(unit["x"]), int(unit["y"])), str(unit["facing"]))
+
+
+func _clear_board() -> void:
+	if _board != null and is_instance_valid(_board):
+		_board.queue_free()
+	_board = null
+	if _combat_menu != null:
+		_combat_menu.bind(null)
+
+
+func _refill_mana(pc: Dictionary) -> void:
+	M7Loadout.ensure(pc)
+	pc["mana_reserve_max"] = M7Formulas.mana_max(pc["stats"], pc["cores"], M7Data.rules())
+	pc["mana_reserve"] = int(pc["mana_reserve_max"])
+
+
 func _sync_fight_hp() -> void:
 	if _fight == null or _fight.units.is_empty():
 		return
-	Game.session["party"][0]["hp"] = maxi(1, int(_fight.units[0]["hp"])) if _fight.outcome != "defeat" else 1
+	_fight.sync_player(Game.session["party"][0])
 
 
 func _on_victory() -> void:
 	var zone := str(Game.session["location"]["zone_id"])
+	if _fight != null:
+		_fight.sync_player(Game.session["party"][0])
+		var pc: Dictionary = Game.session["party"][0]
+		pc["cores"] = M7Cores.grant_xp(pc.get("cores", M7Cores.fresh(4)), int(M7Data.rules().get("victory_core_xp", 40)), M7Data.rules())
+		pc["knowledge"] = int(pc.get("knowledge", 0)) + 2
+		_refill_mana(pc)
+	_clear_board()
 	_fight = null
 	Game.mode = "explore"
 	if zone == "whispering_ford":
@@ -768,8 +838,11 @@ func _on_victory() -> void:
 
 
 func _on_defeat() -> void:
+	_clear_board()
 	_fight = null
 	Game.session = WorldRules.defeat(Game.session, Balance.data)
+	if not Game.session.is_empty():
+		_refill_mana(Game.session["party"][0])
 	Game.mode = "explore"
 	_node = str(Game.session["location"]["overworld_node"])
 	_enter_zone(str(Game.session["location"]["zone_id"]), true)
@@ -835,7 +908,7 @@ func _resolve_ritual() -> void:
 		var odds := ProgressRules.shrine_odds(int(pc["stats"]["int"]), int(pc["stats"]["luk"]), Balance.data)
 		var success := _roll() <= odds
 		Game.session = ProgressRules.shrine_visit(Game.session, success, Balance.data)
-		_chrome.ritual_note = _ui("attunement") if bool(Game.session.get("attuned", false)) and success else (_ui("wall_holds") if not success else "STREAM")
+		_chrome.ritual_note = _ui("attunement") if bool(Game.session.get("attuned", false)) and success else (_ui("wall_holds") if not success else "AURA")
 	else:
 		var pity := float(pc["breakthrough"].get("pity_bonus", 0.0))
 		var odds := ProgressRules.monolith_odds(int(pc["stats"]["con"]), int(pc["stats"]["int"]), int(pc["stats"]["luk"]), int(pc["strain"]), false, true, Balance.data, _force, pity)
@@ -1150,8 +1223,11 @@ func _forfeit_fight() -> void:
 	if Game.mode != "combat" and _fight == null:
 		return
 	var pc: Dictionary = Game.session["party"][0]
-	var max_hp := Formulas.max_hp(pc["stats"], int(pc["mana"]["level"]), Balance.data) + int(pc.get("bonus_max_hp", 0))
+	M7Loadout.ensure(pc)
+	var max_hp := M7Formulas.hp_max(pc["stats"], pc["cores"], M7Data.rules(), M7Cores.passives(pc["cores"])) + int(pc.get("bonus_max_hp", 0))
 	pc["hp"] = maxi(1, max_hp)
+	_refill_mana(pc)
+	_clear_board()
 	_fight = null
 	_holding = false
 	_pointer_hold = false

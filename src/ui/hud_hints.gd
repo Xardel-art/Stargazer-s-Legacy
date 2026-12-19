@@ -15,19 +15,17 @@ static func compose(state: Dictionary, ui: Dictionary, facts: Dictionary, bindin
 	if path != "martialist":
 		power_label = "C%d" % circle
 	var labels := {
-		"attack": str(slots_ui.get("attack", "ATK")),
-		"power_cycle": power_label,
-		"stance_toggle": str(slots_ui.get("stance", "ART")),
-		"guard_or_ward": str(slots_ui.get("guard", "GRD")),
-		"item": str(slots_ui.get("item", "ITM")),
+		"attack": "ATTACK",
+		"defence": "DEFENCE",
+		"runes": "RUNES",
+		"wait": "WAIT",
 	}
-	var actions := ["attack", "power_cycle", "stance_toggle", "guard_or_ward", "item"]
+	var actions := ["attack", "defence", "runes", "wait"]
 	var action_keys := {
 		"attack": "hotbar_attack",
-		"power_cycle": "hotbar_power",
-		"stance_toggle": "hotbar_stance",
-		"guard_or_ward": "hotbar_guard",
-		"item": "hotbar_item",
+		"defence": "hotbar_power",
+		"runes": "hotbar_stance",
+		"wait": "hotbar_guard",
 	}
 	var slots: Array = []
 	var lines := {}
@@ -39,9 +37,7 @@ static func compose(state: Dictionary, ui: Dictionary, facts: Dictionary, bindin
 		slots.append({"id": action, "key": key, "label": str(labels[action]), "tip": filled})
 		lines[action] = filled
 	lines["hp"] = _fill(str(tips.get("hp", "")), facts, "", cycle_key)
-	lines["strain"] = _fill(str(tips.get("strain", "")), facts, "", cycle_key)
-	var stream_id := "circle" if path != "martialist" else "stream"
-	lines["stream"] = _fill(str(tips.get(stream_id, "")), facts, _key(bindings, "hotbar_power"), cycle_key)
+	lines["mana"] = _fill(str(tips.get("mana", "MANA {mana}/{mana_max}. Skills spend it.")), facts, "", cycle_key)
 	lines["clock"] = _fill(str(tips.get("clock", "")), facts, "", cycle_key)
 	lines["gold"] = _fill(str(tips.get("coin", "")), facts, "", cycle_key)
 	var vial_key := _key(bindings, "hotbar_item")

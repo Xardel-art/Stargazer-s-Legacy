@@ -5,75 +5,54 @@ extends RefCounted
 
 
 static func build(state: Dictionary, ui: Dictionary, balance: Dictionary, bindings: Dictionary = {}) -> Dictionary:
-	var strain_value := int(state["strain"])
-	var rot_stacks := int(state.get("rot_stacks", 0))
-	var strain_state := StrainModel.state_for(strain_value, balance)
-	if rot_stacks > 0:
-		strain_state = "rot"
-	var path := str(state["path"])
-	var stream_pct := int(state["stream_pct"])
-	var aura := Formulas.aura_state(stream_pct, balance)
-	var show_bar := path != "mage"
-	var circle := int(state.get("circle", 0))
-	var density := str(state["density"])
+	var path := str(state.get("path", "martialist"))
+	var density := str(state.get("density", "D0"))
 	var resist := int(state.get("resistance", 0))
 	var gap_state := "safe"
 	var rank := 0
 	if density != "" and density != "D0":
 		rank = Resistance.density_rank(density, balance)
 		gap_state = str(Resistance.gap(density, resist, balance)["state"])
-	var power := str(state["active_power"])
-	var gem := str(ui["power_gem"][power]) if ui["power_gem"].has(power) else ""
-	var subtitle := str(ui["aura"][aura])
-	var gap_label := str(ui["gap"][gap_state]) if ui["gap"].has(gap_state) else gap_state
+	var power := str(state.get("active_power", "strength"))
+	var gem := str(ui.get("power_gem", {}).get(power, ""))
+	var gap_label := str(ui.get("gap", {}).get(gap_state, gap_state))
 	if bindings.is_empty():
 		bindings = SettingsStore.default_bindings()
-	var power_name := str(ui.get("powers", {}).get(power, power))
+	var mana_now := int(state.get("mana", state.get("mana_reserve", 0)))
+	var mana_cap := int(state.get("mana_max", state.get("mana_reserve_max", mana_now)))
 	var hints := HudHints.compose(state, ui, {
-		"current": int(state["hp"]),
-		"max": int(state["max_hp"]),
-		"value": strain_value,
-		"pct": mini(stream_pct, int(balance["phase1_caps"]["stream_pct"])),
-		"subtitle": subtitle,
-		"cap": int(balance["phase1_caps"]["stream_pct"]),
-		"power": power_name,
+		"current": int(state.get("hp", 0)),
+		"max": int(state.get("max_hp", 0)),
+		"mana": mana_now,
+		"mana_max": mana_cap,
+		"qty": int(state.get("quick_qty", 0)),
+		"period": str(state.get("period", "")),
+		"clock": str(state.get("clock_display", "")),
+		"gold": int(state.get("gold", 0)),
+		"path": path,
+		"circle": int(state.get("circle", 0)),
+		"power": str(ui.get("powers", {}).get(power, power)),
 		"power_id": power,
 		"stance": int(state.get("stance", 0)),
-		"qty": int(state["quick_qty"]),
-		"period": str(state["period"]),
-		"clock": str(state["clock_display"]),
-		"gold": int(state["gold"]),
-		"path": path,
-		"circle": circle,
 	}, bindings)
 	return {
-		"hp": {"current": int(state["hp"]), "max": int(state["max_hp"]), "label": str(ui["hp"])},
-		"strain": {
-			"value": strain_value,
-			"state": strain_state,
-			"label": str(ui["strain"]),
-			"markers": _strain_markers(balance),
+		"hp": {"current": int(state.get("hp", 0)), "max": int(state.get("max_hp", 0)), "label": str(ui.get("hp", "HP"))},
+		"mana": {
+			"current": mana_now,
+			"max": mana_cap,
+			"label": str(ui.get("mana", "MANA")),
 		},
-		"stream": {
-			"pct": mini(stream_pct, int(balance["phase1_caps"]["stream_pct"])),
-			"cap": int(balance["phase1_caps"]["stream_pct"]),
-			"aura_state": aura,
-			"label": str(ui["stream"]),
-			"subtitle": subtitle,
-			"show_bar": show_bar,
-			"circle_label": "C%d" % circle,
-		},
-		"gold": int(state["gold"]),
+		"gold": int(state.get("gold", 0)),
 		"portrait": {
 			"id": str(state.get("portrait_id", "pc")),
 			"void_state": bool(state.get("void_state", false)),
-			"mana_rot": strain_state == "rot",
+			"mana_rot": false,
 			"power": power,
 			"power_gem": gem,
 		},
 		"companion_slots": [null, null],
-		"clock": {"period": str(state["period"]), "display": str(state["clock_display"])},
-		"quick_item": {"id": str(state["quick_id"]), "qty": int(state["quick_qty"])},
+		"clock": {"period": str(state.get("period", "")), "display": str(state.get("clock_display", ""))},
+		"quick_item": {"id": str(state.get("quick_id", "")), "qty": int(state.get("quick_qty", 0))},
 		"cluster_chip": {
 			"visible": density != "D0" and density != "",
 			"density": density,
@@ -85,23 +64,19 @@ static func build(state: Dictionary, ui: Dictionary, balance: Dictionary, bindin
 		"active_power": power,
 		"weapon_art_stance": int(state.get("stance", 0)),
 		"path": path,
-		"actions": ["attack", "power_cycle", "stance_toggle", "guard_or_ward", "item"],
+		"actions": ["attack", "defence", "runes", "wait"],
 		"hints": hints,
 		"forbidden_labels": forbidden_label_list(),
 		"toast": str(state.get("toast", "")),
+		"era": str(ui.get("era", "")),
+		"combat": bool(state.get("combat", false)),
 	}
 
 
 static func visible_text(vm: Dictionary) -> PackedStringArray:
 	var out := PackedStringArray()
 	out.append(str(vm["hp"]["label"]))
-	out.append(str(vm["strain"]["label"]))
-	var stream: Dictionary = vm["stream"]
-	if bool(stream["show_bar"]):
-		out.append(str(stream["label"]))
-		out.append(str(stream["subtitle"]))
-	else:
-		out.append(str(stream["circle_label"]))
+	out.append(str(vm["mana"]["label"]))
 	out.append(str(vm["gold"]))
 	out.append(str(vm["clock"]["period"]))
 	out.append(str(vm["clock"]["display"]))
@@ -114,6 +89,8 @@ static func visible_text(vm: Dictionary) -> PackedStringArray:
 		out.append(str(chip["gap_label"]))
 	if str(vm.get("toast", "")) != "":
 		out.append(str(vm["toast"]))
+	if str(vm.get("era", "")) != "":
+		out.append(str(vm["era"]))
 	return out
 
 
@@ -131,13 +108,6 @@ static func drawn_strings(vm: Dictionary) -> PackedStringArray:
 	if str(hints.get("vial_key", "")) != "":
 		out.append(str(hints["vial_key"]))
 	return out
-
-
-static func _strain_markers(balance: Dictionary) -> Array:
-	var markers: Array = StrainModel.marker_fractions(balance)
-	var cap := float(balance["cluster"].get("exploration_strain_cap", 75))
-	markers.append(cap / float(balance["strain"]["max"]))
-	return markers
 
 
 static func forbidden_label_list() -> Array:

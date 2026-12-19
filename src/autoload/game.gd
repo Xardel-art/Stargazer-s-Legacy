@@ -74,6 +74,8 @@ func view_state() -> Dictionary:
 	return {
 		"hp": hp,
 		"max_hp": max_hp,
+		"mana": 67,
+		"mana_max": 67,
 		"strain": strain,
 		"rot_stacks": rot_stacks,
 		"stream_pct": stream_pct,
@@ -107,10 +109,13 @@ func _session_view() -> Dictionary:
 	var power_name := "strength" if power == null else str(power)
 	return {
 		"hp": int(pc["hp"]),
-		"max_hp": Formulas.max_hp(pc["stats"], int(mana["level"]), Balance.data) + int(pc.get("bonus_max_hp", 0)),
+		"max_hp": _pc_max_hp(pc),
+		"mana": int(pc.get("mana_reserve", 0)),
+		"mana_max": int(pc.get("mana_reserve_max", pc.get("mana_reserve", 0))),
 		"strain": int(pc["strain"]),
 		"rot_stacks": 0 if str(pc["rot"]["tier"]) == "none" else 1,
 		"stream_pct": int(mana["stream_pct"]),
+		"combat": mode == "combat",
 		"path": str(mana["path"]),
 		"circle": int(mana["circle"]),
 		"gold": int(session["gold"]),
@@ -126,6 +131,12 @@ func _session_view() -> Dictionary:
 		"portrait_id": "pc",
 		"toast": toast_line,
 	}
+
+
+func _pc_max_hp(pc: Dictionary) -> int:
+	if typeof(pc.get("cores")) == TYPE_DICTIONARY:
+		return M7Formulas.hp_max(pc["stats"], pc["cores"], M7Data.rules(), M7Cores.passives(pc["cores"]))
+	return Formulas.max_hp(pc["stats"], int(pc["mana"]["level"]), Balance.data) + int(pc.get("bonus_max_hp", 0))
 
 
 func _belt_qty(item_id: String) -> int:

@@ -3,7 +3,7 @@
   "world": "Tiamara",
   "title": "Stargazer's Legacy",
   "yearPresent": 1017,
-  "calendar": "SC",
+  "calendar": "2026 of the Tiamat calendar",
   "timelinePolicy": "sections_1_2_only",
   "disabledTechniques": [
     "lightness"
@@ -169,7 +169,7 @@
     },
     {
       "id": "status_stream",
-      "text": "STREAM",
+      "text": "AURA",
       "max_chars": 6
     },
     {
@@ -214,7 +214,7 @@
     },
     {
       "id": "status_strain",
-      "text": "STRAIN",
+      "text": "RESERVE",
       "max_chars": 6
     },
     {

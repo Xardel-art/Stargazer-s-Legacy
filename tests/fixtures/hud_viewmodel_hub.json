@@ -5,15 +5,10 @@
     "max": 142,
     "label": "HP"
   },
-  "strain": {
-    "value": 24,
-    "state": "safe",
-    "label": "STRAIN"
-  },
-  "stream": {
-    "pct": 17,
-    "aura_state": "none",
-    "label": "STREAM"
+  "mana": {
+    "current": 67,
+    "max": 67,
+    "label": "MANA"
   },
   "gold": 48,
   "portrait": {
@@ -45,14 +40,15 @@
   "path": "martialist",
   "actions": [
     "attack",
-    "power_cycle",
-    "stance_toggle",
-    "guard_or_ward",
-    "item"
+    "defence",
+    "runes",
+    "wait"
   ],
   "forbidden_labels": [
     "MP",
     "Mana Points",
-    "Steam"
+    "Steam",
+    "STRAIN",
+    "STREAM"
   ]
 }

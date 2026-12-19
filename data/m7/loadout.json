@@ -1,0 +1,34 @@
+{
+  "$schema": "schemas/m7_catalog.schema.json",
+  "id": "m7_loadout",
+  "player": {
+    "stats": { "str": 6, "con": 6, "dex": 6, "int": 5, "luk": 5 },
+    "knowledge": 3,
+    "cores": { "lower": 4, "middle": 0, "upper": 0, "lower_xp": 0, "middle_xp": 0, "upper_xp": 0, "banked_xp": 0 },
+    "weapons": ["sword", "dagger", "spear"],
+    "equipped_weapon": "sword",
+    "methods": ["method_basic_sword", "method_twin_fang", "method_long_spear"],
+    "weapon_arts": ["wa_cross_cut", "wa_guarded_riposte", "wa_piercing_thrust"],
+    "runes": ["fire", "shape", "ward"],
+    "combinations": ["combo_fire", "combo_shape", "combo_ward", "combo_fire_shape", "combo_fire_ward", "combo_shape_ward", "combo_fire_shape_ward"],
+    "armour": "medium_light",
+    "shield": "none",
+    "talismans": [{ "id": "talisman_fire", "combo_id": "combo_fire", "qty": 1 }],
+    "resonance_i": false,
+    "resonance_ii": false
+  },
+  "guard": {
+    "id": "mob_armoured_guard",
+    "name": "Armoured Guard",
+    "stats": { "str": 6, "con": 6, "dex": 5, "int": 3, "luk": 3 },
+    "knowledge": 0,
+    "cores": { "lower": 3, "middle": 0, "upper": 0 },
+    "equipped_weapon": "sword",
+    "method": "method_shield_wall",
+    "weapon_arts": ["wa_iron_parry", "wa_cross_cut"],
+    "runes": [],
+    "combinations": [],
+    "armour": "medium",
+    "shield": "shield"
+  }
+}

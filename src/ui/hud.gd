@@ -39,6 +39,8 @@ static func blocks_point(point: Vector2) -> bool:
 	for rect in layout["portraits"]:
 		if (rect as Rect2i).has_point(pixel):
 			return true
+	if Game.mode == "combat":
+		return false
 	for rect in layout["slots"]:
 		if (rect as Rect2i).has_point(pixel):
 			return true
@@ -68,8 +70,9 @@ func _draw() -> void:
 	_vial(layout["vial"], int(vm["quick_item"]["qty"]), vial_key)
 	_clock(layout["clock"], vm)
 	_status_row(layout)
-	if not Game.paused:
-		_hotbar(vm, layout, hover)
+	if not Game.paused and Game.mode != "combat":
+		_tooltip(vm, layout, hover)
+	elif not Game.paused and Game.mode == "combat":
 		_tooltip(vm, layout, hover)
 	_toast(str(vm.get("toast", "")))
 
@@ -91,30 +94,18 @@ func _vitals(vm: Dictionary, layout: Dictionary) -> void:
 	var label_ys: Array = layout["label_ys"]
 	var bar_ys: Array = layout["bar_ys"]
 	_icon_heart(Vector2i(icon_x, int(icon_ys[0])))
-	_icon_circuit(Vector2i(icon_x, int(icon_ys[1])))
-	_icon_swirl(Vector2i(icon_x, int(icon_ys[2])))
+	_icon_swirl(Vector2i(icon_x, int(icon_ys[1])))
 	PixelFont.draw(self, Vector2i(label_x, int(label_ys[0])), str(vm["hp"]["label"]), _c("brass_hi"))
-	PixelFont.draw(self, Vector2i(label_x, int(label_ys[1])), str(vm["strain"]["label"]), _c("brass_hi"))
+	PixelFont.draw(self, Vector2i(label_x, int(label_ys[1])), str(vm["mana"]["label"]), _c("brass_hi"))
 	var bar := Rect2(int(layout["bar_x"]), int(bar_ys[0]), int(layout["bar_w"]), int(layout["bar_h"]))
 	var hp: Dictionary = vm["hp"]
 	var hp_frac := 0.0 if int(hp["max"]) <= 0 else float(hp["current"]) / float(hp["max"])
 	_bar(bar, hp_frac, _c("hp"), _c("hp_dark"), [])
-	var strain: Dictionary = vm["strain"]
-	var strain_color := _c("strain")
-	if str(strain["state"]) == "overload":
-		var pulse := 0.55 + 0.45 * absf(sin(Time.get_ticks_msec() / 160.0))
-		strain_color = _c("strain_overload").lerp(_c("brass_hi"), pulse)
-	elif str(strain["state"]) == "rot":
-		strain_color = _c("strain_rot")
-	_bar(Rect2(int(layout["bar_x"]), int(bar_ys[1]), int(layout["bar_w"]), int(layout["bar_h"])), float(strain["value"]) / 100.0, strain_color, _c("slate_mid"), strain["markers"])
-	var stream: Dictionary = vm["stream"]
-	if bool(stream["show_bar"]):
-		PixelFont.draw(self, Vector2i(label_x, int(label_ys[2])), str(stream["label"]), _c("brass_hi"))
-		_stream_bar(Rect2(int(layout["bar_x"]), int(bar_ys[2]), int(layout["bar_w"]), int(layout["bar_h"])), int(stream["pct"]), int(stream["cap"]))
-		PixelFont.draw(self, Vector2i(label_x, int(layout["subtitle_y"])), str(stream["subtitle"]), _c("stream"))
-	else:
-		PixelFont.draw(self, Vector2i(label_x, int(label_ys[2])), str(stream["circle_label"]), _c("stream"))
-		_circle_pips(Vector2i(int(layout["bar_x"]), int(bar_ys[2])), int(stream.get("circle_label", "C0").substr(1)))
+	var mana: Dictionary = vm["mana"]
+	var mana_frac := 0.0 if int(mana["max"]) <= 0 else float(mana["current"]) / float(mana["max"])
+	_bar(Rect2(int(layout["bar_x"]), int(bar_ys[1]), int(layout["bar_w"]), int(layout["bar_h"])), mana_frac, _c("cyan"), _c("slate_mid"), [])
+	if str(vm.get("era", "")) != "":
+		PixelFont.draw(self, Vector2i(label_x, int(label_ys[2])), str(vm["era"]), _c("brass"))
 
 
 func _gold(rect: Rect2i, amount: int) -> void:
@@ -138,13 +129,8 @@ func _portraits(vm: Dictionary, layout: Dictionary) -> void:
 			var bar_y := rect.position.y + rect.size.y - 5
 			draw_rect(Rect2(rect.position.x + 4, bar_y, bar_w, 2), _c("slate_mid"), true)
 			draw_rect(Rect2(rect.position.x + 4, bar_y, maxf(1.0, float(bar_w) * frac), 2), _c("hp"), true)
-			var pip := _c("strain")
-			if str(vm["strain"]["state"]) == "overload":
-				pip = _c("strain_overload")
-			elif str(vm["strain"]["state"]) == "rot":
-				pip = _c("strain_rot")
-			draw_rect(Rect2(rect.position.x + rect.size.x - 7, rect.position.y + 3, 3, 3), _power_color(str(vm["portrait"]["power"])), true)
-			draw_rect(Rect2(rect.position.x + 4, rect.position.y + 3, 3, 3), pip, true)
+			draw_rect(Rect2(rect.position.x + rect.size.x - 7, rect.position.y + 3, 3, 3), _c("cyan"), true)
+			draw_rect(Rect2(rect.position.x + 4, rect.position.y + 3, 3, 3), _c("cyan"), true)
 		else:
 			draw_rect(Rect2(rect.position.x + 3, rect.position.y + 3, rect.size.x - 6, rect.size.y - 6), Color(0.12, 0.12, 0.14, 1), true)
 

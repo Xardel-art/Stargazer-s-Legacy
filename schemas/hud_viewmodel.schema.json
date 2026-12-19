@@ -6,8 +6,7 @@
   "required": [
     "$schema",
     "hp",
-    "strain",
-    "stream",
+    "mana",
     "gold",
     "portrait",
     "clock",
@@ -22,10 +21,7 @@
     "hp": {
       "type": "object"
     },
-    "strain": {
-      "type": "object"
-    },
-    "stream": {
+    "mana": {
       "type": "object"
     },
     "gold": {

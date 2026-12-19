@@ -1,0 +1,28 @@
+{
+  "$schema": "schemas/m7_catalog.schema.json",
+  "id": "m7_equipment",
+  "armour": {
+    "none": { "taken": 1.00, "atb": 0.00 },
+    "light": { "taken": 0.95, "atb": 0.00 },
+    "medium_light": { "taken": 0.95, "atb": 0.00 },
+    "medium": { "taken": 0.90, "atb": -0.05 },
+    "heavy": { "taken": 0.82, "atb": -0.12 }
+  },
+  "shields": {
+    "none": { "guard_bonus": 0, "block": 0.00, "atb": 0.00 },
+    "buckler": { "guard_bonus": 1, "block": 0.10, "atb": 0.00 },
+    "shield": { "guard_bonus": 2, "block": 0.20, "atb": 0.00 },
+    "tower": { "guard_bonus": 3, "block": 0.25, "atb": -0.10 }
+  },
+  "weapons": {
+    "sword": { "mult": 1.00, "range": 1 },
+    "dagger": { "mult": 0.85, "range": 1 },
+    "spear": { "mult": 1.00, "range": 2 },
+    "axe": { "mult": 1.10, "range": 1 },
+    "mace": { "mult": 1.05, "range": 1 },
+    "warhammer": { "mult": 1.15, "range": 1 },
+    "bow": { "mult": 0.95, "range": 5 },
+    "staff": { "mult": 0.90, "range": 2 },
+    "unarmed": { "mult": 0.80, "range": 1 }
+  }
+}

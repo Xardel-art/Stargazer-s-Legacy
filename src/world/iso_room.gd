@@ -85,6 +85,33 @@ func cell() -> Vector2i:
 	return _tile
 
 
+func board_origin() -> Vector2:
+	return _origin
+
+
+func can_walk(at: Vector2i) -> bool:
+	return _walkable(at)
+
+
+func map_size() -> Vector2i:
+	return Vector2i(_width, _height)
+
+
+func tile_from_virtual(virtual_position: Vector2) -> Vector2i:
+	if _camera == null:
+		return Vector2i(-1, -1)
+	var world := _camera.position + (virtual_position - Vector2(192, 108))
+	return _pick_tile(world)
+
+
+func set_combat_pose(at: Vector2i, facing: String) -> void:
+	_path.clear()
+	_stepping = false
+	_tile = at
+	_facing = facing
+	_place(1.0, at, at, _elev(at))
+
+
 func warp_to(at: Vector2i) -> void:
 	_path.clear()
 	_stepping = false

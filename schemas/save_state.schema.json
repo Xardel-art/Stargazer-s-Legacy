@@ -782,7 +782,20 @@
         "bonus_max_hp": {
           "type": "integer",
           "minimum": 0
-        }
+        },
+        "knowledge": { "type": "integer" },
+        "cores": { "type": "object" },
+        "mana_reserve": { "type": "integer" },
+        "mana_reserve_max": { "type": "integer" },
+        "weapons": { "type": "array" },
+        "equipped_weapon": { "type": "string" },
+        "armour": { "type": "string" },
+        "shield": { "type": "string" },
+        "runes": { "type": "array" },
+        "combinations": { "type": "array" },
+        "talismans": { "type": "array" },
+        "m7_arts": { "type": "array" },
+        "m7_ready": { "type": "boolean" }
       }
     }
   }

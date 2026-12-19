@@ -36,6 +36,8 @@
     "MP",
     "Mana Points",
     "Steam",
+    "STRAIN",
+    "STREAM",
     "Lightness Technique"
   ],
   "forbidden_json_keys": [
