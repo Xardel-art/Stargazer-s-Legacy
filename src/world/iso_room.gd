@@ -395,14 +395,14 @@ func _build() -> void:
 			max_p.x = maxf(max_p.x, foot.x + 16.0)
 			max_p.y = maxf(max_p.y, foot.y + 8.0)
 			var zone_id := str(_zone.get("id", ""))
-			var floor := _sprite_tex(WorldLook.floor_path(zone_id, kind, x, y, _width, _height), true)
+			var floor := _sprite_tex(WorldLook.floor_path(zone_id, kind, x, y, _width, _height, _paved_edge(zone_id, kind, x, y)), true)
 			floor.position = Vector2(roundf(foot.x), roundf(foot.y))
 			floors.add_child(floor)
 			if kind == "wall" or kind == "timber" or kind == "boiler" or kind == "lamp" or kind == "crate":
 				var host := Node2D.new()
 				host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 16.0))
-				var prop := _sprite_tex(WorldLook.prop_path(zone_id, kind, ch), false)
-				prop.position = Vector2(-16, -32)
+				var prop := _sprite_tex(WorldLook.prop_path(zone_id, kind, ch, x, y), false)
+				_anchor_on_tile(prop)
 				host.add_child(prop)
 				actors.add_child(host)
 			var landmark := WorldLook.landmark_path(zone_id, kind, x)
@@ -410,7 +410,7 @@ func _build() -> void:
 				var mark_host := Node2D.new()
 				mark_host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 16.0))
 				var mark := _sprite_tex(landmark, false)
-				mark.position = Vector2(-16, -32)
+				_anchor_on_tile(mark)
 				mark_host.add_child(mark)
 				actors.add_child(mark_host)
 	_bounds = Rect2(min_p, max_p - min_p)
@@ -456,12 +456,37 @@ func _sprite_tex(path: String, centered: bool) -> Sprite2D:
 	return sprite
 
 
+func _anchor_on_tile(sprite: Sprite2D) -> void:
+	if sprite.texture == null:
+		sprite.position = Vector2(-16, -32)
+		return
+	sprite.position = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
+
+
 func _foot(cell: Vector2i, elevation: int) -> Vector2:
 	return IsoMath.project(cell.x, cell.y, elevation, _origin, Balance.data)
 
 
 func _elev(cell: Vector2i) -> int:
 	return _elev_at(cell.x, cell.y)
+
+
+func _paved_edge(zone_id: String, kind: String, x: int, y: int) -> bool:
+	if kind in ["wall", "timber", "boiler", "lamp", "crate", "vent", "dais"]:
+		return false
+	var here := WorldLook.floor_path(zone_id, kind, x, y, _width, _height, false)
+	if not (here.contains("tile_stone") or here.contains("tile_cobble") or here.contains("tile_yard")):
+		return false
+	for delta in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+		var nx: int = x + delta.x
+		var ny: int = y + delta.y
+		if nx < 0 or ny < 0 or nx >= _width or ny >= _height:
+			continue
+		var nkind := str(_tiles.get(char_at(Vector2i(nx, ny)), "stone"))
+		var there := WorldLook.floor_path(zone_id, nkind, nx, ny, _width, _height, false)
+		if there.contains("tile_grass") or there.contains("tile_forest"):
+			return true
+	return false
 
 
 func _elev_at(x: int, y: int) -> int:

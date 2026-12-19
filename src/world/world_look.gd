@@ -4,48 +4,75 @@ extends RefCounted
 ## Presentation-only tiles and figures. Collision and walk rules stay on the zone glyphs.
 
 
-static func floor_path(zone_id: String, kind: String, x: int, y: int, width: int, height: int) -> String:
+static func floor_path(zone_id: String, kind: String, x: int, y: int, width: int, height: int, edge: bool = false) -> String:
+	if edge:
+		var edged := edge_path(zone_id, kind, x, y, width, height)
+		if edged != "":
+			return edged
 	if kind == "vent":
 		return "res://assets/art/tilesets/tile_vent.png"
 	if kind == "dais":
 		return "res://assets/art/tilesets/tile_dais.png"
 	if zone_id == "whispering_ford":
 		if kind == "stone":
-			return "res://assets/art/tilesets/tile_ford.png"
+			return _variant("tile_ford", x, y)
 		if _ford_water(x, y):
-			return "res://assets/art/tilesets/tile_water.png"
+			return _variant("tile_water", x, y)
 		if x <= 2 or x >= width - 3 or y <= 2 or y >= height - 3:
-			return "res://assets/art/tilesets/tile_grass.png"
-		return "res://assets/art/tilesets/tile_dirt.png"
+			return _variant("tile_grass", x, y)
+		return _variant("tile_dirt", x, y)
 	if zone_id.begins_with("verdant_"):
-		return "res://assets/art/tilesets/tile_forest.png"
+		return _variant("tile_forest", x, y)
 	if zone_id == "ley_ruins":
 		if kind == "dirt":
-			return "res://assets/art/tilesets/tile_dirt.png"
-		return "res://assets/art/tilesets/tile_ruin.png"
+			return _variant("tile_dirt", x, y)
+		return _variant("tile_ruin", x, y)
 	if zone_id == "academy_yard":
 		if kind == "dirt":
-			return "res://assets/art/tilesets/tile_dirt.png"
-		return "res://assets/art/tilesets/tile_yard.png"
+			return _variant("tile_dirt", x, y)
+		return _variant("tile_yard", x, y)
 	if zone_id == "crossroads":
 		if x <= 2 or y <= 2 or x >= width - 3 or y >= height - 3:
-			return "res://assets/art/tilesets/tile_grass.png"
+			return _variant("tile_grass", x, y)
 		if kind == "dirt":
-			return "res://assets/art/tilesets/tile_dirt.png"
-		return "res://assets/art/tilesets/tile_cobble.png"
+			return _variant("tile_dirt", x, y)
+		return _variant("tile_cobble", x, y)
 	if zone_id == "academy_courtyard":
 		if x <= 2 or y <= 2 or x >= width - 3 or y >= height - 3:
-			return "res://assets/art/tilesets/tile_grass.png"
+			return _variant("tile_grass", x, y)
 		if kind == "dirt":
-			return "res://assets/art/tilesets/tile_dirt.png"
-		return "res://assets/art/tilesets/tile_stone.png"
+			return _variant("tile_dirt", x, y)
+		return _variant("tile_stone", x, y)
 	if kind == "dirt":
-		return "res://assets/art/tilesets/tile_dirt.png"
-	return "res://assets/art/tilesets/tile_stone.png"
+		return _variant("tile_dirt", x, y)
+	return _variant("tile_stone", x, y)
 
 
-static func prop_path(zone_id: String, kind: String, glyph: String) -> String:
+static func edge_path(zone_id: String, kind: String, x: int, y: int, width: int, height: int) -> String:
+	var base := floor_path(zone_id, kind, x, y, width, height, false)
+	if base.contains("tile_stone"):
+		return "res://assets/art/tilesets/tile_stone_edge.png"
+	if base.contains("tile_cobble"):
+		return "res://assets/art/tilesets/tile_cobble_edge.png"
+	if base.contains("tile_yard"):
+		return "res://assets/art/tilesets/tile_yard_edge.png"
+	return ""
+
+
+static func _variant(stem: String, x: int, y: int) -> String:
+	var pick := (x * 3 + y * 5) % 3
+	if pick == 1:
+		return "res://assets/art/tilesets/%s_b.png" % stem
+	if pick == 2:
+		return "res://assets/art/tilesets/%s_c.png" % stem
+	return "res://assets/art/tilesets/%s.png" % stem
+
+
+static func prop_path(zone_id: String, kind: String, glyph: String, x: int = 0, y: int = 0) -> String:
 	if kind == "wall":
+		var facade := building_path(zone_id, x, y)
+		if facade != "":
+			return facade
 		if glyph == "X" and zone_id == "verdant_5b_heart":
 			return "res://assets/art/tilesets/prop_fissure.png"
 		if zone_id.begins_with("verdant_"):
@@ -68,6 +95,26 @@ static func prop_path(zone_id: String, kind: String, glyph: String) -> String:
 	if kind == "crate":
 		return "res://assets/art/tilesets/prop_crate.png"
 	return "res://assets/art/tilesets/prop_timber.png"
+
+
+static func building_path(zone_id: String, x: int, y: int) -> String:
+	# Facades sit on existing wall tiles. Collision and paths stay unchanged.
+	if zone_id == "academy_courtyard" and y == 0 and x >= 4 and x <= 20 and x % 4 == 0:
+		return "res://assets/art/tilesets/building_academy.png"
+	if zone_id == "academy_yard" and y == 0 and x >= 6 and x <= 24 and x % 6 == 0:
+		return "res://assets/art/tilesets/building_academy.png"
+	if zone_id == "crossroads" and y == 0:
+		if x >= 5 and x <= 7:
+			return "res://assets/art/tilesets/building_shop.png"
+		if x >= 9 and x <= 11:
+			return "res://assets/art/tilesets/building_inn.png"
+		if x >= 13 and x <= 15:
+			return "res://assets/art/tilesets/building_shrine.png"
+		if x >= 17 and x <= 19:
+			return "res://assets/art/tilesets/building_forge.png"
+	if zone_id == "dummy_room" and y == 0 and x >= 8 and x <= 11:
+		return "res://assets/art/tilesets/building_forge.png"
+	return ""
 
 
 static func landmark_path(zone_id: String, kind: String, x: int) -> String:
