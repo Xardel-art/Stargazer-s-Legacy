@@ -35,17 +35,17 @@ func _draw() -> void:
 			var cell := Vector2i(x, y)
 			if not room.can_walk(cell):
 				continue
-			_outline(cell, origin, brass)
+			_outline_open_edges(cell, origin, brass)
 	var player_ready: bool = fight.player_ready() and not fight.acted
 	if player_ready and not fight.moved and fight.pending_skill.is_empty():
 		for cell in fight.reachable(fight.units[0]):
 			_fill(cell, origin, move_fill)
-			_outline(cell, origin, hi)
+			_outline_open_edges(cell, origin, hi)
 	elif player_ready:
 		for cell in fight.attack_tiles(fight.units[0]):
 			_fill(cell, origin, attack)
-	if hover.x >= 0:
-		_outline(hover, origin, hi)
+	if hover.x >= 0 and room.can_walk(hover):
+		_outline_open_edges(hover, origin, hi)
 	for unit in fight.units:
 		if not bool(unit["alive"]):
 			continue
@@ -54,10 +54,26 @@ func _draw() -> void:
 			_foe(unit, origin, pal)
 
 
-func _outline(cell: Vector2i, origin: Vector2, color: Color) -> void:
+func _outline_open_edges(cell: Vector2i, origin: Vector2, color: Color) -> void:
 	var pts := _diamond(cell, origin)
+	var neighbors: Array[Vector2i] = [
+		Vector2i(cell.x, cell.y - 1),
+		Vector2i(cell.x + 1, cell.y),
+		Vector2i(cell.x, cell.y + 1),
+		Vector2i(cell.x - 1, cell.y),
+	]
 	for i in 4:
+		var next: Vector2i = neighbors[i]
+		if _blocked_neighbor(next):
+			continue
 		_plot_line(pts[i], pts[(i + 1) % 4], color)
+
+
+func _blocked_neighbor(cell: Vector2i) -> bool:
+	var size: Vector2i = room.map_size()
+	if cell.x < 0 or cell.y < 0 or cell.x >= size.x or cell.y >= size.y:
+		return false
+	return not room.can_walk(cell)
 
 
 func _plot_line(a: Vector2, b: Vector2, color: Color) -> void:

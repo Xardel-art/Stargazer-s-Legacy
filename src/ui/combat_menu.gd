@@ -67,8 +67,8 @@ func _draw() -> void:
 	if fight == null or str(Game.mode) != "combat":
 		return
 	var pal: Dictionary = DataIndex.art["palette"]
-	_atb(pal)
 	if not _popup_open():
+		_atb(pal)
 		_bars(pal)
 		if str(fight.hover_text) != "":
 			PixelChrome.panel(self, Rect2i(48, 168, 288, 12), pal, false)

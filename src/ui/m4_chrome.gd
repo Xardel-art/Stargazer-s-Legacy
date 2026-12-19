@@ -91,7 +91,7 @@ func _panel_rect() -> Rect2i:
 		var hud: Dictionary = Balance.data["hud"]["inventory_panel"]
 		return Rect2i(int(hud["x"]), int(hud["y"]), int(hud["w"]), int(hud["h"]))
 	if mode == "combat_bag":
-		return Rect2i(204, 30, 176, 150)
+		return Rect2i(48, 28, 288, 160)
 	if mode == "notes":
 		return Rect2i(24, 20, 336, 176)
 	if mode == "ritual":
