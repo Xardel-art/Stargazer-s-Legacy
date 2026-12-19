@@ -6,6 +6,7 @@ extends Node2D
 var fight
 var room: IsoRoom
 var hover := Vector2i(-1, -1)
+var _foe_sprites := {}
 
 
 func setup(active_fight, iso_room: IsoRoom) -> void:
@@ -16,6 +17,7 @@ func setup(active_fight, iso_room: IsoRoom) -> void:
 
 
 func _process(_delta: float) -> void:
+	_sync_foe_sprites()
 	queue_redraw()
 
 
@@ -50,7 +52,7 @@ func _draw() -> void:
 		if not bool(unit["alive"]):
 			continue
 		_chevron(unit, origin, pal)
-		if str(unit["side"]) != "player":
+		if str(unit["side"]) != "player" and _foe_sprites.is_empty():
 			_foe(unit, origin, pal)
 
 
@@ -131,19 +133,72 @@ func _chevron(unit: Dictionary, origin: Vector2, pal: Dictionary) -> void:
 	draw_line(b, c, color, 1.0)
 
 
+func _sync_foe_sprites() -> void:
+	if fight == null or room == null or str(Game.mode) != "combat":
+		_clear_foe_sprites()
+		return
+	var origin: Vector2 = room.board_origin()
+	var seen := {}
+	for i in fight.units.size():
+		var unit: Dictionary = fight.units[i]
+		if str(unit["side"]) == "player" or not bool(unit["alive"]):
+			continue
+		var key := str(i)
+		seen[key] = true
+		var path := WorldLook.combat_foe_path(str(Game.zone_id), unit)
+		if not FileAccess.file_exists(path):
+			continue
+		var sprite: Sprite2D = _foe_sprites.get(key)
+		if sprite == null:
+			sprite = Sprite2D.new()
+			sprite.centered = false
+			sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+			sprite.z_index = 1
+			add_child(sprite)
+			_foe_sprites[key] = sprite
+		sprite.texture = load(path)
+		sprite.visible = true
+		var tall := 48.0 if path.ends_with("alpha.png") else 32.0
+		var foot := IsoMath.project(int(unit["x"]), int(unit["y"]), 0, origin, Balance.data)
+		sprite.position = Vector2(roundf(foot.x - tall * 0.5), roundf(foot.y - tall))
+	var doomed: Array = []
+	for key in _foe_sprites.keys():
+		if seen.has(key):
+			continue
+		doomed.append(key)
+	for key in doomed:
+		var sprite: Sprite2D = _foe_sprites[key]
+		sprite.queue_free()
+		_foe_sprites.erase(key)
+
+
+func _clear_foe_sprites() -> void:
+	for key in _foe_sprites.keys():
+		var sprite: Sprite2D = _foe_sprites[key]
+		if sprite != null:
+			sprite.queue_free()
+	_foe_sprites.clear()
+
+
 func _foe(unit: Dictionary, origin: Vector2, pal: Dictionary) -> void:
 	var cell := Vector2i(int(unit["x"]), int(unit["y"]))
 	var foot := IsoMath.project(cell.x, cell.y, 0, origin, Balance.data)
-	var fill := Color(str(pal["power_defence"]))
-	var outline := Color(str(pal["outline"]))
-	var tone := fill.lightened(0.25)
 	var x := roundf(foot.x)
 	var y := roundf(foot.y)
-	draw_rect(Rect2(x - 6, y - 20, 12, 14), outline, true)
-	draw_rect(Rect2(x - 5, y - 19, 10, 12), fill, true)
-	draw_rect(Rect2(x - 3, y - 16, 6, 3), tone, true)
-	draw_rect(Rect2(x - 3, y - 27, 6, 6), outline, true)
-	draw_rect(Rect2(x - 2, y - 26, 4, 4), tone, true)
-	if str(unit.get("shield", "none")) != "none":
-		draw_rect(Rect2(x + 5, y - 18, 4, 8), outline, true)
-		draw_rect(Rect2(x + 6, y - 17, 2, 6), Color(str(pal["brass"])), true)
+	var path := WorldLook.combat_foe_path(str(Game.zone_id), unit)
+	if FileAccess.file_exists(path):
+		var tex: Texture2D = load(path)
+		var tall := 48.0 if path.ends_with("alpha.png") else 32.0
+		draw_texture_rect(tex, Rect2(x - tall * 0.5, y - tall, tall, tall), false)
+	else:
+		var fill := Color(str(pal["power_defence"]))
+		var outline := Color(str(pal["outline"]))
+		var tone := fill.lightened(0.25)
+		draw_rect(Rect2(x - 6, y - 20, 12, 14), outline, true)
+		draw_rect(Rect2(x - 5, y - 19, 10, 12), fill, true)
+		draw_rect(Rect2(x - 3, y - 16, 6, 3), tone, true)
+		draw_rect(Rect2(x - 3, y - 27, 6, 6), outline, true)
+		draw_rect(Rect2(x - 2, y - 26, 4, 4), tone, true)
+		if str(unit.get("shield", "none")) != "none":
+			draw_rect(Rect2(x + 5, y - 18, 4, 8), outline, true)
+			draw_rect(Rect2(x + 6, y - 17, 2, 6), Color(str(pal["brass"])), true)

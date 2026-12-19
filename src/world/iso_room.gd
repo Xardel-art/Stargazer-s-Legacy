@@ -138,12 +138,15 @@ func place_markers(cells: Array) -> void:
 		var host := _marker_host(Vector2i(int(entry["x"]), int(entry["y"])), "person", str(entry.get("role", "")))
 		if host == null:
 			continue
-		var sprite := _sprite_tex("res://assets/art/characters/pc_hood.png", false)
-		sprite.hframes = 4
-		sprite.vframes = 2
-		sprite.frame = 0
+		var path := WorldLook.person_path(str(entry.get("role", "")))
+		if not FileAccess.file_exists(path):
+			path = "res://assets/art/characters/pc_hood.png"
+		var sprite := _sprite_tex(path, false)
+		if path.ends_with("pc_hood.png"):
+			sprite.hframes = 4
+			sprite.vframes = 2
+			sprite.frame = 0
 		sprite.position = Vector2(-16, -32)
-		sprite.modulate = entry.get("color", Color.WHITE)
 		host.add_child(sprite)
 
 
@@ -153,8 +156,7 @@ func place_foe(at: Vector2i, fill: Color, role: String, wide: bool = false) -> v
 		return
 	host.z_index = 2
 	var mark := FoeMarker.new()
-	mark.fill = fill
-	mark.wide = wide
+	mark.setup(role, fill, wide)
 	host.add_child(mark)
 
 
@@ -200,7 +202,6 @@ func place_gates(cells: Array) -> void:
 			continue
 		var post := _sprite_tex("res://assets/art/tilesets/prop_timber.png", false)
 		post.position = Vector2(-16, -32)
-		post.modulate = Color(str(DataIndex.art["palette"]["brass"]))
 		host.add_child(post)
 		var mat := _sprite_tex("res://assets/art/tilesets/tile_select.png", true)
 		mat.modulate = Color(str(DataIndex.art["palette"]["brass_hi"]))
@@ -223,7 +224,7 @@ func place_guardian(at: Vector2i, guard_id: String) -> void:
 		return
 	host.z_index = 2
 	var mark := FoeMarker.new()
-	mark.fill = Color.html(str(DataIndex.art["palette"]["power_speed"]))
+	mark.setup(guard_id, Color.html(str(DataIndex.art["palette"]["power_speed"])), false)
 	host.add_child(mark)
 
 
@@ -393,31 +394,25 @@ func _build() -> void:
 			min_p.y = minf(min_p.y, foot.y - 8.0)
 			max_p.x = maxf(max_p.x, foot.x + 16.0)
 			max_p.y = maxf(max_p.y, foot.y + 8.0)
-			var floor_name := "tile_stone"
-			if kind == "dirt":
-				floor_name = "tile_dirt"
-			elif kind == "vent":
-				floor_name = "tile_vent"
-			elif kind == "dais":
-				floor_name = "tile_dais"
-			var floor := _sprite_tex("res://assets/art/tilesets/%s.png" % floor_name, true)
+			var zone_id := str(_zone.get("id", ""))
+			var floor := _sprite_tex(WorldLook.floor_path(zone_id, kind, x, y, _width, _height), true)
 			floor.position = Vector2(roundf(foot.x), roundf(foot.y))
 			floors.add_child(floor)
 			if kind == "wall" or kind == "timber" or kind == "boiler" or kind == "lamp" or kind == "crate":
-				var prop_names := {
-					"wall": "tile_wall",
-					"timber": "prop_timber",
-					"boiler": "prop_boiler",
-					"lamp": "prop_lamp",
-					"crate": "prop_crate",
-				}
-				var prop_name: String = str(prop_names[kind])
 				var host := Node2D.new()
 				host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 16.0))
-				var prop := _sprite_tex("res://assets/art/tilesets/%s.png" % prop_name, false)
+				var prop := _sprite_tex(WorldLook.prop_path(zone_id, kind, ch), false)
 				prop.position = Vector2(-16, -32)
 				host.add_child(prop)
 				actors.add_child(host)
+			var landmark := WorldLook.landmark_path(zone_id, kind, x)
+			if landmark != "":
+				var mark_host := Node2D.new()
+				mark_host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 16.0))
+				var mark := _sprite_tex(landmark, false)
+				mark.position = Vector2(-16, -32)
+				mark_host.add_child(mark)
+				actors.add_child(mark_host)
 	_bounds = Rect2(min_p, max_p - min_p)
 	_host = Node2D.new()
 	_host.name = "Walker"
