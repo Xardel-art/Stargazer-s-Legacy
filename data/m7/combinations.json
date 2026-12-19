@@ -1,0 +1,13 @@
+{
+  "$schema": "schemas/m7_catalog.schema.json",
+  "id": "m7_combinations",
+  "combinations": [
+    { "id": "combo_fire", "name": "Fire", "runes": ["fire"], "kind": "damage", "range": 2, "shape": "cone", "skill_mult": 1.00, "rarity": "common", "effect_line": "Flamethrower cone 2" },
+    { "id": "combo_shape", "name": "Shape", "runes": ["shape"], "kind": "damage", "range": 1, "shape": "single", "skill_mult": 0.70, "rarity": "common", "effect_line": "Small mana edge" },
+    { "id": "combo_ward", "name": "Ward", "runes": ["ward"], "kind": "ward", "range": 0, "shape": "self", "ward": 18, "rarity": "common", "effect_line": "Shield absorbs damage" },
+    { "id": "combo_fire_shape", "name": "Fireball", "runes": ["fire", "shape"], "kind": "damage", "range": 4, "shape": "single", "skill_mult": 1.20, "rarity": "common", "effect_line": "Fireball single target" },
+    { "id": "combo_fire_ward", "name": "Flame Shield", "runes": ["fire", "ward"], "kind": "ward", "range": 0, "shape": "self", "ward": 16, "thorns": 6, "rarity": "common", "effect_line": "Ward that burns melee" },
+    { "id": "combo_shape_ward", "name": "Shaped Barrier", "runes": ["shape", "ward"], "kind": "ward", "range": 0, "shape": "self", "ward": 22, "rarity": "common", "effect_line": "Stronger shaped ward" },
+    { "id": "combo_fire_shape_ward", "name": "Bursting Flame Shield", "runes": ["fire", "shape", "ward"], "kind": "hybrid", "range": 2, "shape": "burst", "skill_mult": 1.10, "ward": 14, "rarity": "uncommon", "effect_line": "Ward and burst nearby" }
+  ]
+}

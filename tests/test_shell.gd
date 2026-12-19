@@ -191,10 +191,10 @@ static func _settings(failed: Array) -> void:
 
 static func _copy(balance: Dictionary, failed: Array) -> void:
 	var ui: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/strings/en.json"))
-	for key in ["hp", "strain", "stream", "aura", "gap", "power_gem", "powers", "slots", "binds", "menu"]:
+	for key in ["hp", "mana", "strain", "stream", "aura", "gap", "power_gem", "powers", "slots", "binds", "menu"]:
 		_walk_copy(ui[key], "en.%s" % key, failed)
 	var state := {
-		"hp": 96, "max_hp": 142, "strain": 24, "rot_stacks": 0, "stream_pct": 17,
+		"hp": 96, "max_hp": 142, "mana": 67, "mana_max": 67, "strain": 24, "rot_stacks": 0, "stream_pct": 17,
 		"path": "martialist", "circle": 0, "gold": 48, "density": "D0", "resistance": 1,
 		"active_power": "strength", "stance": 0, "period": "DAY", "clock_display": "10:00",
 		"quick_id": "item_crossroads_tonic", "quick_qty": 1, "void_state": false, "portrait_id": "pc",
@@ -203,14 +203,14 @@ static func _copy(balance: Dictionary, failed: Array) -> void:
 	var drawn := HudViewModel.drawn_strings(vm)
 	_ok(HudViewModel.contains_forbidden(drawn, vm["forbidden_labels"]) == "", "hints stay legal", failed)
 	var joined := " ".join(drawn).to_upper()
-	_ok(joined.find("ATK") >= 0 and joined.find("STR") >= 0 and joined.find("ART") >= 0, "slot labels", failed)
+	_ok(joined.find("ATTACK") >= 0 and joined.find("DEFENCE") >= 0 and joined.find("RUNES") >= 0, "slot labels", failed)
 	_ok(joined.find("96") >= 0 and joined.find("142") >= 0, "hp tooltip has the numbers", failed)
 	_ok(joined.find("DEFENCE") >= 0 and joined.find("DEFENSE") < 0, "defence spelling", failed)
-	_ok(joined.find("STRENGTH") >= 0 and joined.find("{") < 0, "power tooltip filled", failed)
+	_ok(joined.find("MANA") >= 0 and joined.find("{") < 0, "mana tooltip filled", failed)
 	var slots: Array = vm["hints"]["slots"]
-	_ok(str(slots[0]["key"]) == "1" and str(slots[1]["key"]) == "2" and str(vm["hints"]["vial_key"]) == "5", "default key hints", failed)
-	_ok(str(vm["hints"]["lines"]["power_cycle"]).find("Q") >= 0, "cycle key is mentioned", failed)
-	for line in PixelFont.wrap(str(vm["hints"]["lines"]["power_cycle"]), 220):
+	_ok(slots.size() == 4 and str(slots[0]["key"]) == "1" and str(slots[1]["key"]) == "2", "default key hints", failed)
+	_ok(str(vm["hints"]["lines"]["mana"]).find("MANA") >= 0, "mana key is mentioned", failed)
+	for line in PixelFont.wrap(str(vm["hints"]["lines"]["mana"]), 220):
 		_ok(PixelFont.width(line) <= 220, "tooltip wraps", failed)
 		_glyphs(line, "tooltip", failed)
 	var custom := SettingsStore.default_bindings()

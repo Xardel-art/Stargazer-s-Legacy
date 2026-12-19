@@ -17,6 +17,7 @@ func _init() -> void:
 	overworld = _read("res://data/overworld/graph.json")
 	_scan("res://data/zones", zones)
 	_scan("res://data/units", units)
+	_scan("res://data/m7", {})
 
 
 func zone(id: String) -> Dictionary:

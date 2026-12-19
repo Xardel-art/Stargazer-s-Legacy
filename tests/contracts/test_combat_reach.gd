@@ -83,7 +83,7 @@ static func _forfeit_menu(boot: Node, failed: Array) -> void:
 
 static func _hp_safe(balance: Dictionary) -> bool:
 	var pc: Dictionary = Game.session["party"][0]
-	var max_hp := Formulas.max_hp(pc["stats"], int(pc["mana"]["level"]), balance) + int(pc.get("bonus_max_hp", 0))
+	var max_hp := M7Formulas.hp_max(pc["stats"], pc["cores"], M7Data.rules(), M7Cores.passives(pc["cores"])) + int(pc.get("bonus_max_hp", 0))
 	return int(pc["hp"]) == maxi(1, max_hp)
 
 

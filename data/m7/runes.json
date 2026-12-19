@@ -1,0 +1,25 @@
+{
+  "$schema": "schemas/m7_catalog.schema.json",
+  "id": "m7_runes",
+  "runes": [
+    { "id": "fire", "name": "Fire", "role": "element", "rarity": "common", "alone": "Flamethrower cone 2" },
+    { "id": "frost", "name": "Frost", "role": "element", "rarity": "common", "alone": "Frost touch slow 1" },
+    { "id": "stone", "name": "Stone", "role": "element", "rarity": "common", "alone": "Stone shard single" },
+    { "id": "wind", "name": "Wind", "role": "element", "rarity": "uncommon", "alone": "Gust push 1" },
+    { "id": "water", "name": "Water", "role": "element", "rarity": "uncommon", "alone": "Water lash single" },
+    { "id": "lightning", "name": "Lightning", "role": "element", "rarity": "rare", "alone": "Spark jump 1" },
+    { "id": "force", "name": "Force", "role": "element", "rarity": "rare", "alone": "Knockback burst" },
+    { "id": "shape", "name": "Shape", "role": "shape", "rarity": "common", "alone": "Small mana edge" },
+    { "id": "ball", "name": "Ball", "role": "shape", "rarity": "uncommon", "alone": "Projectile form" },
+    { "id": "wave", "name": "Wave", "role": "shape", "rarity": "uncommon", "alone": "Line 3 tiles" },
+    { "id": "wall", "name": "Wall", "role": "shape", "rarity": "rare", "alone": "Blocking wall 2 turns" },
+    { "id": "target", "name": "Target", "role": "target", "rarity": "common", "alone": "Sets who is affected" },
+    { "id": "area", "name": "Area", "role": "target", "rarity": "uncommon", "alone": "Radius 1-2" },
+    { "id": "potency", "name": "Potency", "role": "modifier", "rarity": "uncommon", "alone": "+25% effect" },
+    { "id": "duration", "name": "Duration", "role": "modifier", "rarity": "uncommon", "alone": "Lasting +1 turn" },
+    { "id": "pierce", "name": "Pierce", "role": "modifier", "rarity": "rare", "alone": "Ignore 50% guard" },
+    { "id": "ward", "name": "Ward", "role": "effect", "rarity": "common", "alone": "Shield absorbs damage" },
+    { "id": "mend", "name": "Mend", "role": "effect", "rarity": "uncommon", "alone": "Heal self or ally" },
+    { "id": "bind", "name": "Bind", "role": "effect", "rarity": "rare", "alone": "Target loses 1 move" }
+  ]
+}

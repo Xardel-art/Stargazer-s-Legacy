@@ -2,8 +2,10 @@
   "$schema": "schemas/ui_strings.schema.json",
   "id": "strings_en",
   "hp": "HP",
-  "strain": "STRAIN",
-  "stream": "STREAM",
+  "mana": "MANA",
+  "era": "2026 TIAMAT",
+  "strain": "RESERVE",
+  "stream": "AURA",
   "aura": {
     "none": "No Aura",
     "gas": "Gas",
@@ -27,10 +29,10 @@
     "speed": "Speed"
   },
   "slots": {
-    "attack": "Atk",
-    "stance": "Art",
-    "guard": "Grd",
-    "item": "Itm"
+    "attack": "Attack",
+    "stance": "Runes",
+    "guard": "Defence",
+    "item": "Wait"
   },
   "binds": {
     "move_north": "North",
@@ -91,8 +93,9 @@
   },
   "tooltips": {
     "hp": "HP {current}/{max}. Hub rest refills it.",
-    "strain": "Strain {value}/100. Overload from 70. Rot at 100.",
-    "stream": "Stream {pct}. {subtitle}. Cap {cap}.",
+    "mana": "MANA {mana}/{mana_max}. Skills spend it.",
+    "strain": "MANA {mana}/{mana_max}. Skills spend it.",
+    "stream": "AURA follows the opened cores.",
     "clock": "{period} {clock}. Dawn day dusk night.",
     "coin": "Coin {gold}.",
     "attack": "Key {key}. Attack with your method.",

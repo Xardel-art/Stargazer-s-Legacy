@@ -82,10 +82,13 @@ static func start_state(preset: Dictionary, balance: Dictionary) -> Dictionary:
 	save["inventory"] = []
 	if weapon != null:
 		save["inventory"].append({"item_id": str(weapon), "qty": 1})
-	pc["hp"] = Formulas.max_hp(pc["stats"], int(pc["mana"]["level"]), balance)
+	M7Loadout.apply_player(pc)
+	if str(preset.get("method", "")) == "method_pugnum":
+		pc["equipped_weapon"] = "unarmed"
+		pc["methods"]["equipped_id"] = "method_pugnum"
 	if str(preset["heritage_trait"]) == "trait_forged_body":
-		pc["hp"] += int(balance["heritage_traits"]["forged_body"]["max_hp_add"])
 		pc["bonus_max_hp"] = int(balance["heritage_traits"]["forged_body"]["max_hp_add"])
+		pc["hp"] = int(pc["hp"]) + int(pc["bonus_max_hp"])
 	save["location"]["zone_id"] = "academy_courtyard"
 	save["location"]["overworld_node"] = "node_academy"
 	WorldRules.restock(save, balance)

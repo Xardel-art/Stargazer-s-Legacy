@@ -1,0 +1,19 @@
+{
+  "$schema": "schemas/m7_catalog.schema.json",
+  "id": "m7_weapon_arts",
+  "arts": [
+    { "id": "wa_cross_cut", "name": "Cross Cut", "weapon": "sword", "menu": "attack", "tier": 1, "skill_mult": 1.30, "skill_bonus": 2, "mana": 6, "cooldown": 1, "range": 1, "rarity": "common", "effect_line": "130% damage" },
+    { "id": "wa_rising_slash", "name": "Rising Slash", "weapon": "sword", "menu": "attack", "tier": 2, "skill_mult": 1.50, "skill_bonus": 4, "mana": 9, "cooldown": 2, "range": 1, "push": 1, "rarity": "uncommon", "effect_line": "150% damage, push 1" },
+    { "id": "wa_guarded_riposte", "name": "Guarded Riposte", "weapon": "sword", "menu": "defence", "tier": 1, "skill_mult": 0.80, "skill_bonus": 2, "mana": 5, "cooldown": 2, "range": 0, "guard": true, "counter": 0.80, "rarity": "common", "effect_line": "Guard; counter 80%" },
+    { "id": "wa_iron_parry", "name": "Iron Parry", "weapon": "sword_shield", "menu": "defence", "tier": 2, "skill_mult": 1.00, "skill_bonus": 4, "mana": 7, "cooldown": 2, "range": 0, "guard": true, "guard_mult": 0.50, "atb_hit": 0.10, "rarity": "uncommon", "effect_line": "Next melee -50%" },
+    { "id": "wa_piercing_thrust", "name": "Piercing Thrust", "weapon": "spear", "menu": "attack", "tier": 1, "skill_mult": 1.40, "skill_bonus": 2, "mana": 6, "cooldown": 1, "range": 2, "rarity": "common", "effect_line": "140% damage at 2 tiles" },
+    { "id": "wa_cleaving_arc", "name": "Cleaving Arc", "weapon": "axe", "menu": "attack", "tier": 1, "skill_mult": 1.20, "skill_bonus": 2, "mana": 7, "cooldown": 2, "range": 1, "cleave": true, "rarity": "common", "effect_line": "120% to target and adjacent" }
+  ],
+  "tier_gates": [
+    { "tier": 1, "lower": 2, "middle": 0, "upper": 0, "bonus": 2 },
+    { "tier": 2, "lower": 4, "middle": 0, "upper": 0, "bonus": 4 },
+    { "tier": 3, "lower": 5, "middle": 3, "upper": 0, "bonus": 6 },
+    { "tier": 4, "lower": 7, "middle": 7, "upper": 0, "bonus": 8 },
+    { "tier": 5, "lower": 0, "middle": 0, "upper": 5, "bonus": 10 }
+  ]
+}

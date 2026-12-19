@@ -9,9 +9,11 @@ static func run(balance: Dictionary) -> Array:
 		var parsed = JSON.parse_string(text)
 		_keys(parsed, path, failed)
 	var hud := FileAccess.get_file_as_string("res://src/ui/hud.gd")
-	for banned in ["\"MP\"", "\"Mana Points\"", "\"Steam\""]:
+	for banned in ["\"MP\"", "\"Mana Points\"", "\"Steam\"", "\"STRAIN\"", "\"STREAM\""]:
 		if hud.find(banned) >= 0:
 			failed.append("hud draws %s" % banned)
+	if hud.find("MANA") < 0 and FileAccess.get_file_as_string("res://data/strings/en.json").find("\"MANA\"") < 0:
+		failed.append("MANA label missing")
 	var ui = JSON.parse_string(FileAccess.get_file_as_string("res://data/strings/en.json"))
 	var state := {
 		"hp": 10, "max_hp": 20, "strain": 0, "stream_pct": 5, "path": "martialist", "circle": 0,

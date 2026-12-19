@@ -376,9 +376,12 @@ def main() -> int:
         if "Defense" in path.read_text(encoding="utf-8"):
             errors.append(f"{rel(path)} uses Defense")
     hud_src = (ROOT / "src" / "ui" / "hud.gd").read_text(encoding="utf-8")
-    for banned in ('"MP"', '"Mana Points"', '"Steam"'):
+    for banned in ('"MP"', '"Mana Points"', '"Steam"', '"STRAIN"', '"STREAM"'):
         if banned in hud_src:
             errors.append(f"hud.gd draws {banned}")
+    ui_src = (ROOT / "data" / "strings" / "en.json").read_text(encoding="utf-8")
+    if '"MANA"' not in ui_src:
+        errors.append("MANA label missing")
     if errors:
         print(f"validate_data: {len(errors)} error(s)")
         for error in errors:

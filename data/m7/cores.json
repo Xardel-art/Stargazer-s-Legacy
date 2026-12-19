@@ -1,0 +1,16 @@
+{
+  "$schema": "schemas/m7_catalog.schema.json",
+  "id": "m7_cores",
+  "skills": [
+    { "id": "steady_breath", "core": "lower", "level": 1, "name": "Steady Breath", "type": "passive", "effect": "mana_regen", "value": 0.05 },
+    { "id": "firm_stance", "core": "lower", "level": 2, "name": "Firm Stance", "type": "passive", "effect": "def", "value": 0.05 },
+    { "id": "tempered_body", "core": "lower", "level": 3, "name": "Tempered Body", "type": "passive", "effect": "hp", "value": 0.05 },
+    { "id": "flowing_strike", "core": "lower", "level": 4, "name": "Flowing Strike", "type": "active", "menu": "attack", "mana": 5, "cooldown": 1, "range": 1, "skill_mult": 1.20, "skill_bonus": 0, "rarity": "common", "effect_line": "Basic attack +20%" },
+    { "id": "rooted_guard", "core": "lower", "level": 5, "name": "Rooted Guard", "type": "active", "menu": "defence", "mana": 5, "cooldown": 2, "range": 0, "guard_mult": 0.75, "rarity": "common", "effect_line": "Next hit -25%" },
+    { "id": "clear_channels", "core": "middle", "level": 1, "name": "Clear Channels", "type": "passive", "effect": "mana_cost", "value": 0.05 },
+    { "id": "inner_sight", "core": "middle", "level": 3, "name": "Inner Sight", "type": "passive", "effect": "inspect", "value": 1 },
+    { "id": "surge", "core": "middle", "level": 5, "name": "Surge", "type": "active", "menu": "attack", "mana": 10, "cooldown": 2, "range": 0, "next_skill": 1.15, "rarity": "uncommon", "effect_line": "+15% next skill" },
+    { "id": "still_mind", "core": "upper", "level": 1, "name": "Still Mind", "type": "passive", "effect": "cooldown", "value": 1 },
+    { "id": "crown_of_will", "core": "upper", "level": 5, "name": "Crown of Will", "type": "passive", "effect": "void_backlash", "value": 0.5 }
+  ]
+}

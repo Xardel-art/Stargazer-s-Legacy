@@ -32,33 +32,23 @@ static func build(session: Dictionary, balance: Dictionary) -> Array:
 	_add(out, rows, 0, "heritage", _heritage_line(pc))
 	for key in ["str", "con", "dex", "int", "luk"]:
 		_add(out, rows, 0, key, "%s %d" % [_ui("status_%s" % key), int(stats[key])])
-	var max_hp := Formulas.max_hp(stats, level, balance) + int(pc.get("bonus_max_hp", 0))
+	var cores: Dictionary = pc.get("cores", {})
+	var rules := M7Data.rules()
+	var max_hp := M7Formulas.hp_max(stats, cores, rules, M7Cores.passives(cores)) + int(pc.get("bonus_max_hp", 0))
 	_add(out, rows, 0, "hp", "%s %d/%d" % [_ui("status_hp"), int(pc["hp"]), max_hp])
-	_add(out, rows, 0, "atb", "%s %s" % [_ui("status_atb"), _whole(Formulas.base_spd(stats, balance))])
-	var trait_id := str(pc["traits"][0]) if not pc["traits"].is_empty() else ""
-	var defence := EffectRules.trait_base_def(Formulas.base_def(stats, balance), trait_id, balance)
-	_add(out, rows, 0, "defence", "%s %s" % [_ui("status_def"), _whole(defence)])
+	_add(out, rows, 0, "atb", "%s %s" % [_ui("status_atb"), _whole(M7Formulas.spd_base(stats, rules))])
+	_add(out, rows, 0, "defence", "%s %s" % [_ui("status_def"), _whole(M7Formulas.def_base(stats, rules, M7Cores.passives(cores)))])
 	_add(out, rows, 0, "resist", "%s %d" % [_ui("status_resist"), _resistance(session, pc, balance)])
-	_add(out, rows, 1, "mana", "%s %d" % [_ui("status_mana"), level])
-	_add(out, rows, 1, "mage_level", "%s %d" % [_ui("status_mage_level"), Formulas.mage_level(level, circle)])
-	_add(out, rows, 1, "spell_eml", "%s %d" % [_ui("status_spell_eml"), Formulas.spell_eml(level, circle, balance)])
-	var aura_key := Formulas.aura_state(int(mana["stream_pct"]), balance)
-	var aura := str(DataIndex.ui.get("aura", {}).get(aura_key, aura_key))
-	_add(out, rows, 1, "stream", "%s %d%% %s" % [_ui("status_stream"), int(mana["stream_pct"]), aura])
-	_add(out, rows, 1, "circle", "%s %d" % [_ui("status_circle"), circle])
+	_add(out, rows, 0, "knowledge", "KNOWLEDGE %d" % int(pc.get("knowledge", 0)))
+	_add(out, rows, 1, "mana", "%s %d/%d" % [_ui("status_mana"), int(pc.get("mana_reserve", 0)), int(pc.get("mana_reserve_max", 0))])
+	_add(out, rows, 1, "core", "LOWER %d" % int(cores.get("lower", 0)))
+	_add(out, rows, 1, "core_mid", "MIDDLE %d" % int(cores.get("middle", 0)))
+	_add(out, rows, 1, "core_up", "UPPER %d" % int(cores.get("upper", 0)))
+	_add(out, rows, 1, "aura", "AURA %d" % M7Formulas.aura_rank(cores))
 	_add(out, rows, 1, "method", "%s %s" % [_ui("status_method"), _method_name(pc)])
-	_add_spells(out, rows, pc)
-	_add(out, rows, 1, "tier", "%s %s" % [_ui("status_tier"), _tier_label(str(pc["breakthrough"].get("unlocked_power_tier", "novice")))])
-	_add_powers(out, rows, pc, balance)
-	_add(out, rows, 1, "art", "%s %s" % [_ui("status_art"), _art_name(pc)])
-	var strain := int(pc["strain"])
-	_add(out, rows, 1, "strain", "%s %d %s" % [_ui("status_strain"), strain, StrainModel.state_for(strain, balance).to_upper()])
-	var rot_tier := str(pc["rot"]["tier"])
-	var rot_text := _ui("status_none") if rot_tier == "none" else rot_tier.to_upper()
-	_add(out, rows, 1, "rot", "%s %s" % [_ui("status_rot"), rot_text])
-	var core := _ui("status_open") if bool(mana["lower_core_open"]) else _ui("status_shut")
-	_add(out, rows, 1, "core", "%s %s" % [_ui("status_core"), core])
-	_add(out, rows, 1, "imbued", "%s %s" % [_ui("status_imbued"), _imbued_name(mana)])
+	_add(out, rows, 1, "runes", "RUNES %s" % _rune_line(pc))
+	_add(out, rows, 1, "art", "%s %s" % [_ui("status_art"), _m7_art_name(pc)])
+	_add(out, rows, 1, "weapon", "WEAPON %s" % str(pc.get("equipped_weapon", "sword")).to_upper())
 	return out
 
 
@@ -117,7 +107,28 @@ static func _method_name(pc: Dictionary) -> String:
 	var equipped = pc["methods"].get("equipped_id")
 	if equipped == null or str(equipped) == "":
 		return _ui("status_none")
+	var doc := M7Data.method(str(equipped))
+	if not doc.is_empty():
+		return str(doc.get("name", equipped))
 	return _name_of(str(equipped))
+
+
+static func _rune_line(pc: Dictionary) -> String:
+	var names: Array = []
+	for rune_id in pc.get("runes", []):
+		var doc := M7Data.rune(str(rune_id))
+		names.append(str(doc.get("name", rune_id)).to_upper())
+	if names.is_empty():
+		return _ui("status_none")
+	return " ".join(names)
+
+
+static func _m7_art_name(pc: Dictionary) -> String:
+	var arts: Array = pc.get("m7_arts", [])
+	if arts.is_empty():
+		return _ui("status_none")
+	var doc := M7Data.art(str(arts[0]))
+	return str(doc.get("name", arts[0])).to_upper()
 
 
 static func _art_name(pc: Dictionary) -> String:

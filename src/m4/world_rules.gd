@@ -221,7 +221,10 @@ static func defeat(state: Dictionary, balance: Dictionary) -> Dictionary:
 	next["location"]["overworld_node"] = str(next["location"]["last_hub"])
 	next["location"]["zone_id"] = "academy_courtyard" if str(next["location"]["last_hub"]) == "node_academy" else "crossroads"
 	var pc: Dictionary = next["party"][0]
-	pc["hp"] = Formulas.max_hp(pc["stats"], int(pc["mana"]["level"]), balance) + int(pc.get("bonus_max_hp", 0))
+	M7Loadout.ensure(pc)
+	pc["hp"] = M7Formulas.hp_max(pc["stats"], pc["cores"], M7Data.rules(), M7Cores.passives(pc["cores"])) + int(pc.get("bonus_max_hp", 0))
+	pc["mana_reserve_max"] = M7Formulas.mana_max(pc["stats"], pc["cores"], M7Data.rules())
+	pc["mana_reserve"] = int(pc["mana_reserve_max"])
 	next["combat"] = null
 	next["pending_xp"] = 0
 	return next
