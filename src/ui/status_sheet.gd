@@ -27,6 +27,16 @@ static func build(session: Dictionary, balance: Dictionary) -> Array:
 	var called := str(pc.get("display_name", "")).strip_edges()
 	if called == "":
 		called = _name_of("pc_starter")
+	out.append({
+		"id": "era",
+		"label": str(DataIndex.ui.get("era", "")),
+		"col": 0,
+		"row": 0,
+		"dx": 0,
+		"hot": false,
+	})
+	rows[0] = 1
+	rows[1] = 1
 	_add(out, rows, 0, "name", "%s %s" % [_ui("status_name"), called])
 	_add(out, rows, 0, "species", "%s %s" % [_ui("status_species"), str(pc["species"]).to_upper()])
 	_add(out, rows, 0, "heritage", _heritage_line(pc))

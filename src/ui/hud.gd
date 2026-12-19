@@ -75,6 +75,7 @@ func _draw() -> void:
 	elif not Game.paused and Game.mode == "combat":
 		_tooltip(vm, layout, hover)
 	_toast(str(vm.get("toast", "")))
+	_era(vm)
 
 
 func _toast(text: String) -> void:
@@ -104,8 +105,15 @@ func _vitals(vm: Dictionary, layout: Dictionary) -> void:
 	var mana: Dictionary = vm["mana"]
 	var mana_frac := 0.0 if int(mana["max"]) <= 0 else float(mana["current"]) / float(mana["max"])
 	_bar(Rect2(int(layout["bar_x"]), int(bar_ys[1]), int(layout["bar_w"]), int(layout["bar_h"])), mana_frac, _c("cyan"), _c("slate_mid"), [])
-	if str(vm.get("era", "")) != "":
-		PixelFont.draw(self, Vector2i(4, 186), str(vm["era"]), _c("brass"))
+
+
+func _era(vm: Dictionary) -> void:
+	var text := str(vm.get("era", ""))
+	if text == "" or Game.mode == "combat" or Game.paused or Game.inventory_open:
+		return
+	var width := PixelFont.width(text)
+	var x := int((384 - width) / 2.0)
+	PixelFont.draw(self, Vector2i(x, 206), text, _c("brass"))
 
 
 func _gold(rect: Rect2i, amount: int) -> void:

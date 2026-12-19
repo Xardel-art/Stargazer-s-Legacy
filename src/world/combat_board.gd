@@ -11,7 +11,7 @@ var hover := Vector2i(-1, -1)
 func setup(active_fight, iso_room: IsoRoom) -> void:
 	fight = active_fight
 	room = iso_room
-	z_index = 1
+	z_index = 8
 	set_process(true)
 
 
@@ -24,29 +24,28 @@ func _draw() -> void:
 		return
 	var pal: Dictionary = DataIndex.art["palette"]
 	var brass := Color(str(pal["brass_hi"]))
-	brass.a = 1.0
-	var hi := Color(1, 0.95, 0.7, 1)
+	var hi := Color(1, 0.98, 0.82, 1)
 	var move_fill := Color(str(pal["brass_hi"]))
-	move_fill.a = 0.28
+	move_fill.a = 0.34
 	var attack := Color(str(pal["hp"]))
 	attack.a = 0.30
 	var origin: Vector2 = room.board_origin()
 	for y in fight.height:
 		for x in fight.width:
 			var cell := Vector2i(x, y)
-			if not room.can_walk(cell):
+			if cell.x < 0 or cell.y < 0:
 				continue
-			_outline(cell, origin, brass, false)
+			_outline(cell, origin, brass)
 	var player_ready: bool = fight.player_ready() and not fight.acted
 	if player_ready and not fight.moved and fight.pending_skill.is_empty():
 		for cell in fight.reachable(fight.units[0]):
 			_fill(cell, origin, move_fill)
-			_outline(cell, origin, hi, true)
+			_outline(cell, origin, hi)
 	elif player_ready:
 		for cell in fight.attack_tiles(fight.units[0]):
 			_fill(cell, origin, attack)
 	if hover.x >= 0:
-		_outline(hover, origin, hi, true)
+		_outline(hover, origin, hi)
 	for unit in fight.units:
 		if not bool(unit["alive"]):
 			continue
@@ -55,10 +54,33 @@ func _draw() -> void:
 			_foe(unit, origin, pal)
 
 
-func _outline(cell: Vector2i, origin: Vector2, color: Color, thick: bool) -> void:
+func _outline(cell: Vector2i, origin: Vector2, color: Color) -> void:
 	var pts := _diamond(cell, origin)
 	for i in 4:
-		draw_line(pts[i], pts[(i + 1) % 4], color, 1.0 if not thick else 1.0)
+		_plot_line(pts[i], pts[(i + 1) % 4], color)
+
+
+func _plot_line(a: Vector2, b: Vector2, color: Color) -> void:
+	var x0 := int(round(a.x))
+	var y0 := int(round(a.y))
+	var x1 := int(round(b.x))
+	var y1 := int(round(b.y))
+	var dx := absi(x1 - x0)
+	var dy := -absi(y1 - y0)
+	var sx := 1 if x0 < x1 else -1
+	var sy := 1 if y0 < y1 else -1
+	var err := dx + dy
+	while true:
+		draw_rect(Rect2(x0, y0, 1, 1), color, true)
+		if x0 == x1 and y0 == y1:
+			break
+		var e2 := 2 * err
+		if e2 >= dy:
+			err += dy
+			x0 += sx
+		if e2 <= dx:
+			err += dx
+			y0 += sy
 
 
 func _fill(cell: Vector2i, origin: Vector2, color: Color) -> void:

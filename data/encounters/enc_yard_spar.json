@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/encounter.schema.json",
   "id": "enc_yard_spar",
-  "display_name": "Sparring Dummy",
+  "display_name": "Armoured Guard",
   "phase": 1,
   "zone_id": "academy_yard",
   "units": [
