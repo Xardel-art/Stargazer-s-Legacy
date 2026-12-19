@@ -1,7 +1,7 @@
 class_name HudChrome
 extends Control
 
-## Native 384×216 chamfered slate HUD. Every drawn string comes from the ViewModel.
+## Native 768×432 chamfered slate HUD. Every drawn string comes from the ViewModel.
 
 var _pal: Dictionary = {}
 var _pointer := Vector2(-1, -1)
@@ -11,7 +11,7 @@ var _pointer_ok := false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = Vector2.ZERO
-	size = Vector2(384, 216)
+	size = Vector2(768, 432)
 	_pal = DataIndex.art["palette"]
 	set_process(true)
 
@@ -64,7 +64,7 @@ func _draw() -> void:
 	if bool(chip["visible"]):
 		_panel(layout["chip"])
 		var chip_text := "%s vs R%d %s" % [str(chip["density"]), int(chip["resistance"]), str(chip["gap_label"])]
-		PixelFont.draw(self, Vector2i(int(layout["chip"].position.x) + 4, int(layout["chip"].position.y) + 3), chip_text, _gap_color(str(chip["gap_state"])))
+		PixelFont.draw(self, Vector2i(int(layout["chip"].position.x) + 8, int(layout["chip"].position.y) + 6), chip_text, _gap_color(str(chip["gap_state"])))
 	_portraits(vm, layout)
 	var vial_key := str(vm["hints"]["vial_key"])
 	_vial(layout["vial"], int(vm["quick_item"]["qty"]), vial_key)
@@ -82,9 +82,9 @@ func _toast(text: String) -> void:
 	if text == "":
 		return
 	var width := PixelFont.width(text)
-	var x := int((384 - width) / 2.0)
-	var y := 186
-	draw_rect(Rect2(x - 4, y - 2, width + 8, 11), _c("slate"), true)
+	var x := int((768 - width) / 2.0)
+	var y := 372
+	draw_rect(Rect2(x - 8, y - 4, width + 16, 22), _c("slate"), true)
 	PixelFont.draw(self, Vector2i(x, y), text, _c("brass_hi"))
 
 
@@ -112,14 +112,14 @@ func _era(vm: Dictionary) -> void:
 	if text == "" or Game.mode == "combat" or Game.paused or Game.inventory_open:
 		return
 	var width := PixelFont.width(text)
-	var x := int((384 - width) / 2.0)
-	PixelChrome.panel(self, Rect2i(x - 4, 203, width + 8, 12), _pal, false)
-	PixelFont.draw(self, Vector2i(x, 205), text, _c("brass_hi"))
+	var x := int((768 - width) / 2.0)
+	PixelChrome.panel(self, Rect2i(x - 8, 406, width + 16, 24), _pal, false)
+	PixelFont.draw(self, Vector2i(x, 410), text, _c("brass_hi"))
 
 
 func _gold(rect: Rect2i, amount: int) -> void:
-	_coin(Vector2i(rect.position.x + 3, rect.position.y + 2))
-	PixelFont.draw(self, Vector2i(rect.position.x + 13, rect.position.y + 2), str(amount), _c("gold"))
+	_coin(Vector2i(rect.position.x + 6, rect.position.y + 4))
+	PixelFont.draw(self, Vector2i(rect.position.x + 26, rect.position.y + 4), str(amount), _c("gold"))
 
 
 func _portraits(vm: Dictionary, layout: Dictionary) -> void:
@@ -128,20 +128,20 @@ func _portraits(vm: Dictionary, layout: Dictionary) -> void:
 		var rect: Rect2i = frames[i]
 		_panel(rect)
 		if i == 0:
-			var at := Vector2i(rect.position.x + 2, rect.position.y + 2)
-			if rect.size.x >= 26:
-				at = Vector2i(rect.position.x + 5, rect.position.y + 3)
+			var at := Vector2i(rect.position.x + 4, rect.position.y + 4)
+			if rect.size.x >= 52:
+				at = Vector2i(rect.position.x + 10, rect.position.y + 6)
 			_draw_portrait(at, vm)
 			var hp: Dictionary = vm["hp"]
 			var frac := 0.0 if int(hp["max"]) <= 0 else float(hp["current"]) / float(hp["max"])
-			var bar_w := rect.size.x - 8
-			var bar_y := rect.position.y + rect.size.y - 5
-			draw_rect(Rect2(rect.position.x + 4, bar_y, bar_w, 2), _c("slate_mid"), true)
-			draw_rect(Rect2(rect.position.x + 4, bar_y, maxf(1.0, float(bar_w) * frac), 2), _c("hp"), true)
-			draw_rect(Rect2(rect.position.x + rect.size.x - 7, rect.position.y + 3, 3, 3), _c("cyan"), true)
-			draw_rect(Rect2(rect.position.x + 4, rect.position.y + 3, 3, 3), _c("cyan"), true)
+			var bar_w := rect.size.x - 16
+			var bar_y := rect.position.y + rect.size.y - 10
+			draw_rect(Rect2(rect.position.x + 8, bar_y, bar_w, 4), _c("slate_mid"), true)
+			draw_rect(Rect2(rect.position.x + 8, bar_y, maxf(1.0, float(bar_w) * frac), 4), _c("hp"), true)
+			draw_rect(Rect2(rect.position.x + rect.size.x - 14, rect.position.y + 6, 6, 6), _c("cyan"), true)
+			draw_rect(Rect2(rect.position.x + 8, rect.position.y + 6, 6, 6), _c("cyan"), true)
 		else:
-			draw_rect(Rect2(rect.position.x + 3, rect.position.y + 3, rect.size.x - 6, rect.size.y - 6), Color(0.12, 0.12, 0.14, 1), true)
+			draw_rect(Rect2(rect.position.x + 6, rect.position.y + 6, rect.size.x - 12, rect.size.y - 12), Color(0.12, 0.12, 0.14, 1), true)
 
 
 func _draw_portrait(at: Vector2i, vm: Dictionary) -> void:
@@ -149,29 +149,29 @@ func _draw_portrait(at: Vector2i, vm: Dictionary) -> void:
 	var hood := _c("hood")
 	var hood_l := _c("hood_light")
 	var skin := _c("skin")
-	draw_rect(Rect2(at.x + 3, at.y, 10, 6), outline, true)
-	draw_rect(Rect2(at.x + 4, at.y + 1, 8, 4), hood, true)
-	draw_rect(Rect2(at.x + 8, at.y + 1, 3, 2), hood_l, true)
-	draw_rect(Rect2(at.x + 9, at.y + 3, 3, 2), skin, true)
+	draw_rect(Rect2(at.x + 6, at.y, 20, 12), outline, true)
+	draw_rect(Rect2(at.x + 8, at.y + 2, 16, 8), hood, true)
+	draw_rect(Rect2(at.x + 16, at.y + 2, 6, 4), hood_l, true)
+	draw_rect(Rect2(at.x + 18, at.y + 6, 6, 4), skin, true)
 	if bool(vm["portrait"]["void_state"]):
-		draw_rect(Rect2(at.x + 10, at.y + 3, 2, 1), _c("strain_rot"), true)
+		draw_rect(Rect2(at.x + 20, at.y + 6, 4, 2), _c("strain_rot"), true)
 	else:
-		draw_rect(Rect2(at.x + 10, at.y + 3, 1, 1), outline, true)
-	draw_rect(Rect2(at.x + 2, at.y + 6, 12, 8), outline, true)
-	draw_rect(Rect2(at.x + 3, at.y + 7, 10, 6), hood, true)
-	draw_rect(Rect2(at.x, at.y + 7, 3, 5), _c("brass_dark"), true)
-	draw_rect(Rect2(at.x + 1, at.y + 8, 1, 2), _c("cyan"), true)
+		draw_rect(Rect2(at.x + 20, at.y + 6, 2, 2), outline, true)
+	draw_rect(Rect2(at.x + 4, at.y + 12, 24, 16), outline, true)
+	draw_rect(Rect2(at.x + 6, at.y + 14, 20, 12), hood, true)
+	draw_rect(Rect2(at.x, at.y + 14, 6, 10), _c("brass_dark"), true)
+	draw_rect(Rect2(at.x + 2, at.y + 16, 2, 4), _c("cyan"), true)
 
 
 func _clock(rect: Rect2i, vm: Dictionary) -> void:
 	_panel(rect)
 	var period := str(vm["clock"]["period"])
 	var clock := str(vm["clock"]["display"])
-	var gear := 6 if rect.size.y < 32 else 8
-	_gear(Vector2i(rect.position.x + gear + 4, rect.position.y + int(rect.size.y / 2.0)), gear)
-	var text_x := rect.position.x + gear * 2 + 8
-	PixelFont.draw(self, Vector2i(text_x, rect.position.y + 4), period, _c("brass_hi"))
-	PixelFont.draw(self, Vector2i(text_x, rect.position.y + 14), clock, _c("brass"))
+	var gear := 12 if rect.size.y < 64 else 16
+	_gear(Vector2i(rect.position.x + gear + 8, rect.position.y + int(rect.size.y / 2.0)), gear)
+	var text_x := rect.position.x + gear * 2 + 16
+	PixelFont.draw(self, Vector2i(text_x, rect.position.y + 8), period, _c("brass_hi"))
+	PixelFont.draw(self, Vector2i(text_x, rect.position.y + 28), clock, _c("brass"))
 
 
 func _gear(center: Vector2i, radius: int) -> void:
@@ -442,4 +442,4 @@ func _bits(at: Vector2i, rows: Array, color: Color) -> void:
 		var bits: String = rows[y]
 		for x in bits.length():
 			if bits.substr(x, 1) == "1":
-				draw_rect(Rect2(at.x + x, at.y + y, 1, 1), color, true)
+				draw_rect(Rect2(at.x + x * 2, at.y + y * 2, 2, 2), color, true)

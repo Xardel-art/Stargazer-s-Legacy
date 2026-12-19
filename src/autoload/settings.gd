@@ -57,7 +57,7 @@ func reset_bindings() -> void:
 
 func chosen_scale() -> int:
 	if not data.has("graphics"):
-		return 4
+		return 2
 	return int(data["graphics"]["scale"])
 
 

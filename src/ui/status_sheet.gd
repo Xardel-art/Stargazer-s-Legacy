@@ -5,7 +5,7 @@ extends RefCounted
 ## Balance, and Resistance. Display words are read from data.
 
 const TAB := 3
-const COL_W := 156
+const COL_W := 312
 
 static var _catalog: Dictionary = {}
 
@@ -81,7 +81,7 @@ static func _add_powers(out: Array, rows: Array, pc: Dictionary, balance: Dictio
 	for power in balance["combat"]["rps_order"]:
 		var label := str(DataIndex.ui.get("powers", {}).get(power, power))
 		_add(out, rows, 1, "power_%s" % power, label, power == active, dx, false)
-		dx += PixelFont.width(label) + 6
+		dx += PixelFont.width(label) + 12
 	rows[1] += 1
 
 

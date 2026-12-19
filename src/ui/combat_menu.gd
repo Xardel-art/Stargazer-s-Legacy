@@ -10,7 +10,7 @@ var hover_id := ""
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = Vector2.ZERO
-	size = Vector2(384, 216)
+	size = Vector2(768, 432)
 	set_process(true)
 
 
@@ -45,21 +45,21 @@ func targets() -> Array:
 		return out
 	var labels := ["ATTACK", "DEFENCE", "RUNES", "WAIT"]
 	var ids := ["attack", "defence", "runes", "wait"]
-	var w := 52
-	var gap := 4
+	var w := 104
+	var gap := 8
 	var total := 4 * w + 3 * gap
-	var x := int((384 - total) / 2.0)
+	var x := int((768 - total) / 2.0)
 	for i in 4:
-		out.append({"id": ids[i], "rect": Rect2(x + i * (w + gap), 198, w, 14), "label": labels[i]})
+		out.append({"id": ids[i], "rect": Rect2(x + i * (w + gap), 396, w, 28), "label": labels[i]})
 	if str(fight.menu) != "":
-		var y := 120
+		var y := 240
 		for i in fight.submenu.size():
 			var entry: Dictionary = fight.submenu[i]
 			var line := "%s  %d  %d  %d  %s" % [str(entry.get("name", "")), int(entry.get("mana", 0)), int(entry.get("cooldown", 0)), int(entry.get("range", 0)), str(entry.get("effect", ""))]
 			if not bool(entry.get("ok", false)):
 				line = "%s  %s" % [str(entry.get("name", "")), str(entry.get("reason", ""))]
-			out.append({"id": "entry_%d" % i, "rect": Rect2(48, y, 288, 10), "label": line, "ok": bool(entry.get("ok", false))})
-			y += 10
+			out.append({"id": "entry_%d" % i, "rect": Rect2(96, y, 576, 20), "label": line, "ok": bool(entry.get("ok", false))})
+			y += 20
 	return out
 
 
@@ -71,14 +71,14 @@ func _draw() -> void:
 		_atb(pal)
 		_bars(pal)
 		if str(fight.hover_text) != "":
-			PixelChrome.panel(self, Rect2i(48, 168, 288, 12), pal, false)
-			PixelFont.draw(self, Vector2i(52, 170), str(fight.hover_text), Color(str(pal["brass_hi"])))
+			PixelChrome.panel(self, Rect2i(96, 336, 576, 24), pal, false)
+			PixelFont.draw(self, Vector2i(104, 340), str(fight.hover_text), Color(str(pal["brass_hi"])))
 		if str(fight.toast) != "":
-			PixelFont.draw(self, Vector2i(8, 156), str(fight.toast), Color(str(pal["brass"])))
+			PixelFont.draw(self, Vector2i(16, 312), str(fight.toast), Color(str(pal["brass"])))
 		if str(fight.log_line) != "":
-			var log_w := PixelFont.width(str(fight.log_line)) + 8
-			PixelChrome.panel(self, Rect2i(8, 52, log_w, 12), pal, false)
-			PixelFont.draw(self, Vector2i(12, 54), str(fight.log_line), Color(str(pal["brass_hi"])))
+			var log_w := PixelFont.width(str(fight.log_line)) + 16
+			PixelChrome.panel(self, Rect2i(16, 104, log_w, 24), pal, false)
+			PixelFont.draw(self, Vector2i(24, 108), str(fight.log_line), Color(str(pal["brass_hi"])))
 	for row in targets():
 		var rect: Rect2 = row["rect"]
 		var lit := hover_id == str(row["id"])
@@ -86,7 +86,7 @@ func _draw() -> void:
 		var color := Color(str(pal["brass_hi"]))
 		if row.has("ok") and not bool(row["ok"]):
 			color = Color(str(pal["brass"]))
-		PixelFont.draw(self, Vector2i(int(rect.position.x) + 3, int(rect.position.y) + 3), str(row["label"]), color)
+		PixelFont.draw(self, Vector2i(int(rect.position.x) + 6, int(rect.position.y) + 6), str(row["label"]), color)
 
 
 func _popup_open() -> bool:
@@ -100,15 +100,15 @@ func _popup_open() -> bool:
 
 
 func _atb(pal: Dictionary) -> void:
-	var x := 8
+	var x := 16
 	for unit in fight.units:
 		if not bool(unit["alive"]):
 			continue
-		var rect := Rect2i(x, 40, 36, 8)
+		var rect := Rect2i(x, 80, 72, 20)
 		PixelChrome.panel(self, rect, pal, fight.player_ready() and str(unit["side"]) == "player")
 		var name := "YOU" if str(unit["side"]) == "player" else "FOE"
-		PixelFont.draw(self, Vector2i(x + 2, 40), name, Color(str(pal["brass_hi"])))
-		x += 40
+		PixelFont.draw(self, Vector2i(x + 4, 82), name, Color(str(pal["brass_hi"])))
+		x += 80
 
 
 func _bars(pal: Dictionary) -> void:
@@ -121,4 +121,4 @@ func _bars(pal: Dictionary) -> void:
 			break
 	if foe.is_empty():
 		return
-	PixelFont.draw(self, Vector2i(300, 42), "HP %d" % int(foe["hp"]), Color(str(pal["hp"])))
+	PixelFont.draw(self, Vector2i(600, 84), "HP %d" % int(foe["hp"]), Color(str(pal["hp"])))

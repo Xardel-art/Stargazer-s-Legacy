@@ -209,9 +209,9 @@ def main() -> int:
     if cluster["resistance"]["con_div"] != 4 or cluster["resistance"]["mana_level_div"] != 10:
         errors.append("resistance divisors")
     camera = balance["camera"]
-    if [camera["virtual_width"], camera["virtual_height"], camera["tile_width"], camera["tile_height"]] != [384, 216, 32, 16]:
+    if [camera["virtual_width"], camera["virtual_height"], camera["tile_width"], camera["tile_height"]] != [768, 432, 64, 32]:
         errors.append("camera constants")
-    if camera["allowed_integer_scales"] != [2, 3, 4, 5, 6]:
+    if camera["allowed_integer_scales"] != [1, 2, 3]:
         errors.append("scales")
     verdant = load(ROOT / "data" / "clusters" / "verdant.json")
     sizes = {(ring["id"], ring["size"]["w"], ring["size"]["h"], ring["density"]) for ring in verdant["rings"]}

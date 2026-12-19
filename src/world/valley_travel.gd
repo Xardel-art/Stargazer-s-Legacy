@@ -3,13 +3,13 @@ extends RefCounted
 
 ## 5-node Central River Valley. Roads are bidirectional. Only a graph edge can be walked.
 
-const SHEET := Vector2(384, 216)
+const SHEET := Vector2(768, 432)
 const LAYOUT := {
-	"node_academy": Vector2(72, 108),
-	"node_crossroads": Vector2(196, 108),
-	"node_ford": Vector2(318, 70),
-	"node_ruins": Vector2(196, 52),
-	"node_verdant": Vector2(300, 162),
+	"node_academy": Vector2(144, 216),
+	"node_crossroads": Vector2(392, 216),
+	"node_ford": Vector2(636, 140),
+	"node_ruins": Vector2(392, 104),
+	"node_verdant": Vector2(600, 324),
 }
 
 
@@ -71,7 +71,7 @@ static func layout_of(graph: Dictionary, node_id: String) -> Vector2:
 	if nodes.has(node_id):
 		var spot: Dictionary = nodes[node_id]
 		return Vector2(float(spot["x"]), float(spot["y"]))
-	return LAYOUT.get(node_id, Vector2(192, 108))
+	return LAYOUT.get(node_id, Vector2(384, 216))
 
 
 static func sheet_size(graph: Dictionary) -> Vector2:

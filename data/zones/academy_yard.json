@@ -10,8 +10,8 @@
     "h": 32
   },
   "tile_size": {
-    "w": 32,
-    "h": 16
+    "w": 64,
+    "h": 32
   },
   "tileset_id": "tilesets/valley",
   "density": "D0",

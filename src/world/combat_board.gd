@@ -108,10 +108,10 @@ func _fill(cell: Vector2i, origin: Vector2, color: Color) -> void:
 func _diamond(cell: Vector2i, origin: Vector2) -> PackedVector2Array:
 	var foot := IsoMath.project(cell.x, cell.y, 0, origin, Balance.data)
 	return PackedVector2Array([
-		Vector2(roundf(foot.x), roundf(foot.y - 8.0)),
-		Vector2(roundf(foot.x + 16.0), roundf(foot.y)),
-		Vector2(roundf(foot.x), roundf(foot.y + 8.0)),
-		Vector2(roundf(foot.x - 16.0), roundf(foot.y)),
+		Vector2(roundf(foot.x), roundf(foot.y - 16.0)),
+		Vector2(roundf(foot.x + 32.0), roundf(foot.y)),
+		Vector2(roundf(foot.x), roundf(foot.y + 16.0)),
+		Vector2(roundf(foot.x - 32.0), roundf(foot.y)),
 	])
 
 
@@ -136,6 +136,7 @@ func _chevron(unit: Dictionary, origin: Vector2, pal: Dictionary) -> void:
 func _sync_foe_sprites() -> void:
 	if fight == null or room == null or str(Game.mode) != "combat":
 		_clear_foe_sprites()
+		_dress_player()
 		return
 	var origin: Vector2 = room.board_origin()
 	var seen := {}
@@ -158,9 +159,10 @@ func _sync_foe_sprites() -> void:
 			_foe_sprites[key] = sprite
 		sprite.texture = load(path)
 		sprite.visible = true
-		var tall := 48.0 if path.ends_with("alpha.png") else 32.0
 		var foot := IsoMath.project(int(unit["x"]), int(unit["y"]), 0, origin, Balance.data)
-		sprite.position = Vector2(roundf(foot.x - tall * 0.5), roundf(foot.y - tall))
+		sprite.position = Vector2(roundf(foot.x - sprite.texture.get_width() / 2.0), roundf(foot.y - sprite.texture.get_height()))
+		FigureDress.dress_foe(sprite, unit)
+	_dress_player()
 	var doomed: Array = []
 	for key in _foe_sprites.keys():
 		if seen.has(key):
@@ -170,6 +172,18 @@ func _sync_foe_sprites() -> void:
 		var sprite: Sprite2D = _foe_sprites[key]
 		sprite.queue_free()
 		_foe_sprites.erase(key)
+
+
+func _dress_player() -> void:
+	if room == null:
+		return
+	var dress := room.get_node_or_null("Actors/Walker/FigureDress") as FigureDress
+	if dress == null:
+		return
+	if fight == null or str(Game.mode) != "combat" or fight.units.is_empty():
+		dress.clear_unit()
+		return
+	dress.show_unit(fight.units[0])
 
 
 func _clear_foe_sprites() -> void:
@@ -188,8 +202,7 @@ func _foe(unit: Dictionary, origin: Vector2, pal: Dictionary) -> void:
 	var path := WorldLook.combat_foe_path(str(Game.zone_id), unit)
 	if FileAccess.file_exists(path):
 		var tex: Texture2D = load(path)
-		var tall := 48.0 if path.ends_with("alpha.png") else 32.0
-		draw_texture_rect(tex, Rect2(x - tall * 0.5, y - tall, tall, tall), false)
+		draw_texture(tex, Vector2(x - tex.get_width() / 2.0, y - tex.get_height()))
 	else:
 		var fill := Color(str(pal["power_defence"]))
 		var outline := Color(str(pal["outline"]))

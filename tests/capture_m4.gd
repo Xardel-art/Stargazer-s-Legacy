@@ -66,7 +66,7 @@ func _image() -> Image:
 	if sub == null:
 		return null
 	var image := sub.get_texture().get_image()
-	if image == null or image.get_width() != 384:
+	if image == null or image.get_width() != 768:
 		return image
 	return image
 

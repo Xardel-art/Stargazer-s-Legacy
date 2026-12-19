@@ -17,7 +17,7 @@ var _from := Vector2.ZERO
 var _to := Vector2.ZERO
 var _travel_t := 0.0
 var _token := Vector2.ZERO
-var _bounds := Rect2(0, 0, 384, 216)
+var _bounds := Rect2(0, 0, 768, 432)
 var _icons := {}
 var _walker: Sprite2D
 
@@ -33,7 +33,7 @@ func setup(graph: Dictionary, start_id: String) -> void:
 		add_child(_camera)
 	var sheet := ValleyTravel.sheet_size(graph)
 	_bounds = Rect2(Vector2.ZERO, sheet)
-	_camera.position = IsoMath.clamp_camera(_token, _bounds, Vector2(384, 216))
+	_camera.position = IsoMath.clamp_camera(_token, _bounds, Vector2(768, 432))
 	if is_inside_tree():
 		_camera.make_current()
 	_ensure_sprites()
@@ -44,7 +44,7 @@ func setup(graph: Dictionary, start_id: String) -> void:
 func on_click(virtual_position: Vector2) -> void:
 	if Game.paused or traveling or _camera == null or HudChrome.blocks_point(virtual_position):
 		return
-	var world := _camera.position + (virtual_position - Vector2(192, 108))
+	var world := _camera.position + (virtual_position - Vector2(384, 216))
 	var picked := _node_at(world)
 	if picked == "":
 		return
@@ -121,7 +121,7 @@ func _process(delta: float) -> void:
 			_token = _from.lerp(_to, _travel_t)
 	if _camera != null:
 		var nxt := IsoMath.soft_follow(_camera.position, _token)
-		_camera.position = IsoMath.clamp_camera(nxt, _bounds, Vector2(384, 216))
+		_camera.position = IsoMath.clamp_camera(nxt, _bounds, Vector2(768, 432))
 	_place_sprites()
 	modulate = TimeSystem.tint()
 	queue_redraw()
@@ -219,14 +219,14 @@ func _place_sprites() -> void:
 		if sprite == null:
 			continue
 		var at := ValleyTravel.layout_of(_graph, id)
-		sprite.position = Vector2(roundf(at.x - 16), roundf(at.y - 28))
+		sprite.position = Vector2(roundf(at.x - 32), roundf(at.y - 56))
 	if _walker != null:
-		_walker.position = Vector2(roundf(_token.x - 16), roundf(_token.y - 30))
+		_walker.position = Vector2(roundf(_token.x - 32), roundf(_token.y - 76))
 
 
 func _node_at(world: Vector2) -> String:
 	var best := ""
-	var best_d := 18.0
+	var best_d := 36.0
 	for entry in _graph.get("nodes", []):
 		var row: Dictionary = entry
 		var at := ValleyTravel.layout_of(_graph, str(row["id"]))

@@ -31,8 +31,7 @@ func _bind_sprite() -> void:
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(_sprite)
 	_sprite.texture = load(path)
-	var tall := 48 if path.ends_with("alpha.png") else 32
-	_sprite.position = Vector2(-tall / 2.0, -tall)
+	_sprite.position = Vector2(-_sprite.texture.get_width() / 2.0, -_sprite.texture.get_height())
 	queue_redraw()
 
 

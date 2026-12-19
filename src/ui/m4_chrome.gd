@@ -14,13 +14,13 @@ var result_shown := false
 var cursor := 0
 var sheet: Array = []
 const HINT := "CLICK OR ENTER. ESC CLOSE"
-const SHEET_PITCH := 9
+const SHEET_PITCH := 18
 
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = Vector2.ZERO
-	size = Vector2(384, 216)
+	size = Vector2(768, 432)
 	set_process(true)
 
 
@@ -37,8 +37,8 @@ func _draw() -> void:
 		_paint_target(row)
 	if panel.size.x > 0:
 		if mode == "inventory" or mode == "combat_bag":
-			PixelChrome.divider(self, panel.position.x + 6, panel.position.y + 17, panel.size.x - 12, DataIndex.art["palette"])
-		_text(panel.position.x + 8, panel.position.y + panel.size.y - 12, HINT, _col("brass"))
+			PixelChrome.divider(self, panel.position.x + 12, panel.position.y + 34, panel.size.x - 24, DataIndex.art["palette"])
+		_text(panel.position.x + 16, panel.position.y + panel.size.y - 24, HINT, _col("brass"))
 
 
 func targets() -> Array:
@@ -47,7 +47,7 @@ func targets() -> Array:
 	if panel.size.x <= 0:
 		return out
 	if _dismissible():
-		out.append({"id": "close", "rect": Rect2(panel.position.x + panel.size.x - 22, panel.position.y + 4, 16, 12), "label": "[X]"})
+		out.append({"id": "close", "rect": Rect2(panel.position.x + panel.size.x - 44, panel.position.y + 8, 32, 24), "label": "[X]"})
 	if mode == "creation":
 		_creation_targets(out)
 	elif mode == "inventory" or mode == "combat_bag":
@@ -88,41 +88,41 @@ func _dismissible() -> bool:
 
 func _panel_rect() -> Rect2i:
 	if mode == "creation":
-		return Rect2i(16, 8, 352, 200)
+		return Rect2i(32, 16, 704, 400)
 	if mode == "inventory" or (mode == "combat_bag" and tab == StatusSheet.TAB):
 		var hud: Dictionary = Balance.data["hud"]["inventory_panel"]
 		return Rect2i(int(hud["x"]), int(hud["y"]), int(hud["w"]), int(hud["h"]))
 	if mode == "combat_bag":
-		return Rect2i(48, 28, 288, 160)
+		return Rect2i(96, 56, 576, 320)
 	if mode == "notes":
-		return Rect2i(24, 20, 336, 176)
+		return Rect2i(48, 40, 672, 352)
 	if mode == "ritual":
-		return Rect2i(48, 28, 288, 156)
+		return Rect2i(96, 56, 576, 312)
 	if mode == "travel" or mode == "shop" or mode == "talk":
-		return Rect2i(48, 28, 288, 160)
+		return Rect2i(96, 56, 576, 320)
 	return Rect2i()
 
 
 func _creation_targets(out: Array) -> void:
-	var y := 36
+	var y := 72
 	var presets: Array = CreationCatalog.presets()
 	for i in presets.size():
-		out.append({"id": "preset_%d" % i, "rect": Rect2(24, y, 300, 12), "label": "%d %s" % [i + 1, str(presets[i]["display_name"])], "hot": i == tab and not custom})
-		y += 12
-	out.append({"id": "customize", "rect": Rect2(24, y + 4, 180, 12), "label": "5 %s" % _ui("customize"), "hot": custom})
+		out.append({"id": "preset_%d" % i, "rect": Rect2(48, y, 600, 24), "label": "%d %s" % [i + 1, str(presets[i]["display_name"])], "hot": i == tab and not custom})
+		y += 24
+	out.append({"id": "customize", "rect": Rect2(48, y + 8, 360, 24), "label": "5 %s" % _ui("customize"), "hot": custom})
 	if not custom:
 		return
 	var species_name := ""
 	if lines.size() > 0:
 		species_name = str(lines[0])
-	out.append({"id": "species", "rect": Rect2(24, y + 20, 200, 12), "label": species_name, "hot": hover_id == "species"})
-	var stat_y := y + 36
+	out.append({"id": "species", "rect": Rect2(48, y + 40, 400, 24), "label": species_name, "hot": hover_id == "species"})
+	var stat_y := y + 72
 	for i in range(1, mini(lines.size(), 6)):
-		out.append({"id": "stat_%d" % (i - 1), "rect": Rect2(24, stat_y, 150, 12), "label": str(lines[i]), "hot": (i - 1) == cursor})
-		out.append({"id": "minus_%d" % (i - 1), "rect": Rect2(190, stat_y, 16, 12), "label": "-", "hot": false})
-		out.append({"id": "plus_%d" % (i - 1), "rect": Rect2(210, stat_y, 16, 12), "label": "+", "hot": false})
-		stat_y += 12
-	out.append({"id": "confirm", "rect": Rect2(24, stat_y + 2, 90, 12), "label": "[CONFIRM]", "hot": false})
+		out.append({"id": "stat_%d" % (i - 1), "rect": Rect2(48, stat_y, 300, 24), "label": str(lines[i]), "hot": (i - 1) == cursor})
+		out.append({"id": "minus_%d" % (i - 1), "rect": Rect2(380, stat_y, 32, 24), "label": "-", "hot": false})
+		out.append({"id": "plus_%d" % (i - 1), "rect": Rect2(420, stat_y, 32, 24), "label": "+", "hot": false})
+		stat_y += 24
+	out.append({"id": "confirm", "rect": Rect2(48, stat_y + 4, 180, 24), "label": "[CONFIRM]", "hot": false})
 
 
 func _inventory_targets(out: Array, combat: bool) -> void:
@@ -130,25 +130,25 @@ func _inventory_targets(out: Array, combat: bool) -> void:
 	var labels: Array = [_ui("tab_satchel"), _ui("tab_arms"), _ui("tab_path"), _ui("tab_status")]
 	if not combat:
 		labels.append(_ui("tab_herbs"))
-	var x := panel.position.x + 8
+	var x := panel.position.x + 16
 	for i in labels.size():
-		var width := PixelFont.width(str(labels[i])) + 6
-		out.append({"id": "tab_%d" % i, "rect": Rect2(x, panel.position.y + 4, width, 12), "label": str(labels[i]), "hot": i == tab})
-		x += width + 6
+		var width := PixelFont.width(str(labels[i])) + 12
+		out.append({"id": "tab_%d" % i, "rect": Rect2(x, panel.position.y + 8, width, 24), "label": str(labels[i]), "hot": i == tab})
+		x += width + 12
 	if tab == StatusSheet.TAB:
 		_sheet_targets(out, panel)
 		return
 	if combat:
-		out.append({"id": "badge", "rect": Rect2(panel.position.x + 8, panel.position.y + 18, 160, 12), "label": _ui("combat_badge"), "hot": false})
-	var text_y := panel.position.y + 32
+		out.append({"id": "badge", "rect": Rect2(panel.position.x + 16, panel.position.y + 36, 320, 24), "label": _ui("combat_badge"), "hot": false})
+	var text_y := panel.position.y + 64
 	for i in lines.size():
-		out.append({"id": "item_%d" % i, "rect": Rect2(panel.position.x + 8, text_y, panel.size.x - 20, 10), "label": str(lines[i]), "hot": i == cursor})
-		text_y += 10
+		out.append({"id": "item_%d" % i, "rect": Rect2(panel.position.x + 16, text_y, panel.size.x - 40, 20), "label": str(lines[i]), "hot": i == cursor})
+		text_y += 20
 
 
 func _sheet_targets(out: Array, panel: Rect2i) -> void:
-	var col_x := [panel.position.x + 8, panel.position.x + 168]
-	var top := panel.position.y + 18
+	var col_x := [panel.position.x + 16, panel.position.x + 336]
+	var top := panel.position.y + 36
 	for entry in sheet:
 		var field: Dictionary = entry
 		var label := str(field.get("label", ""))
@@ -164,33 +164,33 @@ func _sheet_targets(out: Array, panel: Rect2i) -> void:
 
 
 func _ritual_targets(out: Array, panel: Rect2i) -> void:
-	out.append({"id": "title", "rect": Rect2(panel.position.x + 8, panel.position.y + 16, 120, 12), "label": "RITUAL", "hot": false})
-	out.append({"id": "odds", "rect": Rect2(panel.position.x + 8, panel.position.y + 32, 200, 12), "label": odds_line, "hot": false})
+	out.append({"id": "title", "rect": Rect2(panel.position.x + 16, panel.position.y + 32, 240, 24), "label": "RITUAL", "hot": false})
+	out.append({"id": "odds", "rect": Rect2(panel.position.x + 16, panel.position.y + 64, 400, 24), "label": odds_line, "hot": false})
 	if result_shown:
-		out.append({"id": "dismiss", "rect": Rect2(panel.position.x + 8, panel.position.y + 52, panel.size.x - 16, 40), "label": ritual_note, "hot": true})
+		out.append({"id": "dismiss", "rect": Rect2(panel.position.x + 16, panel.position.y + 104, panel.size.x - 32, 80), "label": ritual_note, "hot": true})
 		return
-	out.append({"id": "hold", "rect": Rect2(panel.position.x + 8, panel.position.y + 52, 150, 14), "label": "[HOLD TO CONFIRM]", "hot": hover_id == "hold"})
-	out.append({"id": "force", "rect": Rect2(panel.position.x + 164, panel.position.y + 52, 70, 14), "label": "[FORCE]", "hot": false})
-	out.append({"id": "note", "rect": Rect2(panel.position.x + 8, panel.position.y + 72, 200, 12), "label": ritual_note, "hot": false})
+	out.append({"id": "hold", "rect": Rect2(panel.position.x + 16, panel.position.y + 104, 300, 28), "label": "[HOLD TO CONFIRM]", "hot": hover_id == "hold"})
+	out.append({"id": "force", "rect": Rect2(panel.position.x + 328, panel.position.y + 104, 140, 28), "label": "[FORCE]", "hot": false})
+	out.append({"id": "note", "rect": Rect2(panel.position.x + 16, panel.position.y + 144, 400, 24), "label": ritual_note, "hot": false})
 
 
 func _note_targets(out: Array, panel: Rect2i) -> void:
-	out.append({"id": "title", "rect": Rect2(panel.position.x + 8, panel.position.y + 8, 140, 12), "label": _ui("tab_notes"), "hot": false})
-	var y := panel.position.y + 28
+	out.append({"id": "title", "rect": Rect2(panel.position.x + 16, panel.position.y + 16, 280, 24), "label": _ui("tab_notes"), "hot": false})
+	var y := panel.position.y + 56
 	if lines.is_empty():
-		out.append({"id": "empty", "rect": Rect2(panel.position.x + 8, y, 120, 12), "label": "NONE YET", "hot": false})
+		out.append({"id": "empty", "rect": Rect2(panel.position.x + 16, y, 240, 24), "label": "NONE YET", "hot": false})
 		return
 	for i in lines.size():
-		out.append({"id": "note_%d" % i, "rect": Rect2(panel.position.x + 8, y, panel.size.x - 20, 12), "label": str(lines[i]), "hot": false})
-		y += 12
+		out.append({"id": "note_%d" % i, "rect": Rect2(panel.position.x + 16, y, panel.size.x - 40, 24), "label": str(lines[i]), "hot": false})
+		y += 24
 
 
 func _list_targets(out: Array, panel: Rect2i) -> void:
-	out.append({"id": "title", "rect": Rect2(panel.position.x + 8, panel.position.y + 8, 160, 12), "label": mode.to_upper(), "hot": false})
-	var y := panel.position.y + 28
+	out.append({"id": "title", "rect": Rect2(panel.position.x + 16, panel.position.y + 16, 320, 24), "label": mode.to_upper(), "hot": false})
+	var y := panel.position.y + 56
 	for i in lines.size():
-		out.append({"id": "row_%d" % i, "rect": Rect2(panel.position.x + 8, y, panel.size.x - 20, 12), "label": str(lines[i]), "hot": i == tab})
-		y += 12
+		out.append({"id": "row_%d" % i, "rect": Rect2(panel.position.x + 16, y, panel.size.x - 40, 24), "label": str(lines[i]), "hot": i == tab})
+		y += 24
 
 
 func _paint_target(row: Dictionary) -> void:
@@ -199,7 +199,7 @@ func _paint_target(row: Dictionary) -> void:
 		var rect: Rect2 = row["rect"]
 		var hot: bool = bool(row.get("hot", false)) or hover_id == id
 		PixelChrome.panel(self, Rect2i(int(rect.position.x), int(rect.position.y), int(rect.size.x), int(rect.size.y)), DataIndex.art["palette"], hot)
-		_text(int(rect.position.x) + 2, int(rect.position.y) + 2, str(row["label"]), _col("brass_hi") if hot else _col("brass"))
+		_text(int(rect.position.x) + 4, int(rect.position.y) + 4, str(row["label"]), _col("brass_hi") if hot else _col("brass"))
 		return
 	if id == "title" or id == "odds" or id == "note" or id == "badge" or id == "empty":
 		var quiet: Rect2 = row["rect"]
@@ -211,7 +211,7 @@ func _paint_target(row: Dictionary) -> void:
 		draw_rect(rect, _col("slate_mid"), true)
 	var marked := id.begins_with("preset_") or id.begins_with("row_") or id.begins_with("item_") or id.begins_with("stat_") or id == "customize" or id == "species"
 	var prefix := ("> " if active else "  ") if marked else ""
-	_text(int(rect.position.x) + 1, int(rect.position.y) + 2, prefix + str(row["label"]), _col("brass_hi") if active else _col("brass"))
+	_text(int(rect.position.x) + 2, int(rect.position.y) + 4, prefix + str(row["label"]), _col("brass_hi") if active else _col("brass"))
 
 
 func _panel(rect: Rect2i) -> void:

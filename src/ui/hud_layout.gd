@@ -1,7 +1,8 @@
 class_name HudLayout
 extends RefCounted
 
-## Integer rectangles for the 384×216 HUD. Scale 1 is the compact default.
+## Integer rectangles for the 768×432 HUD. Pixel sizes are doubled from the
+## compact 384×216 chrome so each block keeps the same share of the screen.
 
 
 static func build(scale: int) -> Dictionary:
@@ -41,60 +42,60 @@ static func anchor(layout: Dictionary, id: String) -> Rect2i:
 	var index := ids.find(id)
 	if index >= 0:
 		return layout["slots"][index]
-	return Rect2i(160, 100, 16, 16)
+	return Rect2i(320, 200, 32, 32)
 
 
 static func _compact() -> Dictionary:
 	return {
-		"vitals": Rect2i(2, 2, 116, 38),
-		"hp": Rect2i(2, 2, 116, 12),
-		"strain": Rect2i(2, 14, 116, 10),
-		"stream": Rect2i(2, 24, 116, 14),
-		"gold": Rect2i(120, 2, 48, 12),
-		"chip": Rect2i(2, 42, 168, 12),
-		"portraits": [Rect2i(222, 2, 20, 26), Rect2i(244, 2, 20, 26), Rect2i(266, 2, 20, 26)],
-		"vial": Rect2i(288, 2, 22, 26),
-		"clock": Rect2i(312, 2, 70, 26),
-		"slots": _slots(48, 15, 3, 199),
-		"bar_x": 56,
-		"bar_w": 56,
-		"bar_h": 3,
-		"bar_ys": [6, 16, 26],
-		"label_x": 18,
-		"label_ys": [4, 14, 24],
-		"subtitle_y": 31,
-		"icon_x": 8,
-		"icon_ys": [4, 14, 24],
+		"vitals": Rect2i(4, 4, 232, 76),
+		"hp": Rect2i(4, 4, 232, 24),
+		"strain": Rect2i(4, 28, 232, 20),
+		"stream": Rect2i(4, 48, 232, 28),
+		"gold": Rect2i(240, 4, 96, 24),
+		"chip": Rect2i(4, 84, 336, 24),
+		"portraits": [Rect2i(444, 4, 40, 52), Rect2i(488, 4, 40, 52), Rect2i(532, 4, 40, 52)],
+		"vial": Rect2i(576, 4, 44, 52),
+		"clock": Rect2i(624, 4, 140, 52),
+		"slots": _slots(96, 30, 6, 398),
+		"bar_x": 112,
+		"bar_w": 112,
+		"bar_h": 6,
+		"bar_ys": [12, 32, 52],
+		"label_x": 36,
+		"label_ys": [8, 28, 48],
+		"subtitle_y": 62,
+		"icon_x": 16,
+		"icon_ys": [8, 28, 48],
 	}
 
 
 static func _roomy() -> Dictionary:
 	return {
-		"vitals": Rect2i(4, 4, 148, 50),
-		"hp": Rect2i(4, 4, 148, 14),
-		"strain": Rect2i(4, 18, 148, 14),
-		"stream": Rect2i(4, 32, 148, 22),
-		"gold": Rect2i(4, 56, 56, 14),
-		"chip": Rect2i(64, 56, 120, 14),
-		"portraits": [Rect2i(168, 4, 26, 34), Rect2i(198, 4, 26, 34), Rect2i(228, 4, 26, 34)],
-		"vial": Rect2i(260, 6, 24, 30),
-		"clock": Rect2i(288, 4, 92, 40),
-		"slots": _slots(40, 24, 4, 188),
-		"bar_x": 68,
-		"bar_w": 76,
-		"bar_h": 4,
-		"bar_ys": [8, 22, 36],
-		"label_x": 22,
-		"label_ys": [7, 21, 35],
-		"subtitle_y": 44,
-		"icon_x": 10,
-		"icon_ys": [6, 20, 34],
+		"vitals": Rect2i(8, 8, 296, 100),
+		"hp": Rect2i(8, 8, 296, 28),
+		"strain": Rect2i(8, 36, 296, 28),
+		"stream": Rect2i(8, 64, 296, 44),
+		"gold": Rect2i(8, 112, 112, 28),
+		"chip": Rect2i(128, 112, 240, 28),
+		"portraits": [Rect2i(336, 8, 52, 68), Rect2i(396, 8, 52, 68), Rect2i(456, 8, 52, 68)],
+		"vial": Rect2i(520, 12, 48, 60),
+		"clock": Rect2i(576, 8, 184, 80),
+		"slots": _slots(80, 48, 8, 376),
+		"bar_x": 136,
+		"bar_w": 152,
+		"bar_h": 8,
+		"bar_ys": [16, 44, 72],
+		"label_x": 44,
+		"label_ys": [14, 42, 70],
+		"subtitle_y": 88,
+		"icon_x": 20,
+		"icon_ys": [12, 40, 68],
 	}
 
 
 static func _slots(slot_w: int, slot_h: int, gap: int, y: int) -> Array:
 	var total := 5 * slot_w + 4 * gap
-	var x := int((384 - total) / 2.0)
+	var x := int((768 - total) / 2.0)
 	var slots: Array = []
 	for i in 5:
 		slots.append(Rect2i(x + i * (slot_w + gap), y, slot_w, slot_h))

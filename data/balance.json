@@ -248,19 +248,17 @@
     ]
   },
   "camera": {
-    "virtual_width": 384,
-    "virtual_height": 216,
-    "tile_width": 32,
-    "tile_height": 16,
-    "sprite_cell": 32,
-    "body_height_px": 24,
+    "virtual_width": 768,
+    "virtual_height": 432,
+    "tile_width": 64,
+    "tile_height": 32,
+    "sprite_cell": 64,
+    "body_height_px": 72,
     "outline": "#1D1715",
     "allowed_integer_scales": [
+      1,
       2,
-      3,
-      4,
-      5,
-      6
+      3
     ],
     "projection": "iso_2_1"
   },
@@ -601,20 +599,20 @@
       "adaptation"
     ],
     "inventory_panel": {
-      "x": 24,
-      "y": 20,
-      "w": 320,
-      "h": 160
+      "x": 48,
+      "y": 40,
+      "w": 640,
+      "h": 320
     },
     "combat_drawer": {
-      "w": 176,
-      "h": 150
+      "w": 352,
+      "h": 300
     },
     "satchel_grid": {
       "cols": 8,
       "rows": 4,
-      "cell": 16,
-      "pitch": 20
+      "cell": 32,
+      "pitch": 40
     },
     "quick_belt_slots": 3
   }

@@ -17,7 +17,7 @@ static func run(balance: Dictionary) -> Array:
 	boot.confirm_preset(0)
 	boot._node = "node_academy"
 	boot.show_roads()
-	boot.click_at(Vector2(72, 108))
+	boot.click_at(Vector2(144, 216))
 	_ok(not boot._on_roads and str(Game.zone_id) == "academy_courtyard", "click current node enters", failed)
 	var gold := int(Game.session["gold"])
 	boot._enter_zone("whispering_ford", false)

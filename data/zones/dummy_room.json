@@ -10,8 +10,8 @@
     "h": 16
   },
   "tile_size": {
-    "w": 32,
-    "h": 16
+    "w": 64,
+    "h": 32
   },
   "tileset_id": "tilesets/greybox_yard",
   "density": "D0",

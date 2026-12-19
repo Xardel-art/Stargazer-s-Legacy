@@ -35,7 +35,7 @@ var _pause_restore := false
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	position = Vector2.ZERO
-	size = Vector2(384, 216)
+	size = Vector2(768, 432)
 	_pal = DataIndex.art["palette"]
 	set_process(true)
 
@@ -189,7 +189,7 @@ func _sync() -> void:
 func _draw() -> void:
 	if _model.is_closed() or _pal.is_empty():
 		return
-	draw_rect(Rect2(0, 0, 384, 216), Color(0.02, 0.015, 0.03, 0.62), true)
+	draw_rect(Rect2(0, 0, 768, 432), Color(0.02, 0.015, 0.03, 0.62), true)
 	var page := _model.page()
 	var layout := MenuLayout.build(page)
 	var panel: Rect2i = layout["panel"]
@@ -209,16 +209,16 @@ func _draw() -> void:
 			PixelChrome.panel(self, rect, _pal, true)
 		var kind := str(row["kind"])
 		var id := str(row["id"])
-		var text_y := rect.position.y + int((rect.size.y - 7) / 2.0)
+		var text_y := rect.position.y + int((rect.size.y - 14) / 2.0)
 		var color := _c("brass_hi") if selected else _c("brass")
-		PixelFont.draw(self, Vector2i(rect.position.x + 6, text_y), _label(id), color)
+		PixelFont.draw(self, Vector2i(rect.position.x + 12, text_y), _label(id), color)
 		var value := _value(id, kind)
 		if value != "":
 			var value_w := PixelFont.width(value)
-			var value_x := rect.position.x + rect.size.x - 4 - value_w
+			var value_x := rect.position.x + rect.size.x - 8 - value_w
 			if kind == "choice":
-				PixelFont.draw(self, Vector2i(value_x - 8, text_y), "-", color)
-				PixelFont.draw(self, Vector2i(value_x + value_w + 2, text_y), "+", color)
+				PixelFont.draw(self, Vector2i(value_x - 16, text_y), "-", color)
+				PixelFont.draw(self, Vector2i(value_x + value_w + 4, text_y), "+", color)
 			PixelFont.draw(self, Vector2i(value_x, text_y), value, _c("brass_hi"))
 		if kind == "slider":
 			var track := MenuLayout.track_rect(rect)
@@ -228,7 +228,7 @@ func _draw() -> void:
 			if fill_w > 0:
 				draw_rect(Rect2(track.position.x, track.position.y, fill_w, track.size.y), _c("stream"), true)
 	var hint_key := "hint_resume" if page == "pause" else "hint_back"
-	_centered(str(menu[hint_key]), Rect2i(0, 0, 384, 216), int(layout["hint_y"]), _c("brass"))
+	_centered(str(menu[hint_key]), Rect2i(0, 0, 768, 432), int(layout["hint_y"]), _c("brass"))
 
 
 func _label(id: String) -> String:

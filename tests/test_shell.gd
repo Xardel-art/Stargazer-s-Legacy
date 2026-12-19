@@ -27,25 +27,24 @@ static func _chrome(failed: Array) -> void:
 	_ok(PixelChrome.row_inset(18, 20, 3) == 2, "chamfer near end", failed)
 	var compact := HudLayout.build(1)
 	var roomy := HudLayout.build(2)
-	# Previous always-on plaques: vitals 150×58, gold 54×16, portraits 30×40×3,
-	# vial 14×20, clock 60×50, hotbar 154×26.
-	var previous := 150 * 58 + 54 * 16 + 30 * 40 * 3 + 14 * 20 + 60 * 50 + 154 * 26
+	# Previous always-on plaques, scaled with the 768×432 canvas so the share stays the same.
+	var previous := 4 * (150 * 58 + 54 * 16 + 30 * 40 * 3 + 14 * 20 + 60 * 50 + 154 * 26)
 	_ok(HudLayout.chrome_area(compact) * 100 < previous * 75, "compact hud is smaller", failed)
 	_ok(HudLayout.chrome_area(roomy) > HudLayout.chrome_area(compact), "hud scale 2 is larger", failed)
 	_ok(HudLayout.chrome_area(roomy) < previous, "roomy hud still under the old shell", failed)
 	var vitals: Rect2i = compact["vitals"]
-	_ok(vitals.size.y <= 40, "compact vitals are short", failed)
-	_ok(vitals.position.y + vitals.size.y <= 44, "compact top band", failed)
+	_ok(vitals.size.y <= 80, "compact vitals are short", failed)
+	_ok(vitals.position.y + vitals.size.y <= 88, "compact top band", failed)
 	var slots: Array = compact["slots"]
 	_ok(slots.size() == 5, "five hotbar slots", failed)
-	_ok((slots[0] as Rect2i).size.y <= 16, "compact slots are short", failed)
-	_ok((slots[0] as Rect2i).position.y >= 180, "hotbar stays at the bottom", failed)
+	_ok((slots[0] as Rect2i).size.y <= 32, "compact slots are short", failed)
+	_ok((slots[0] as Rect2i).position.y >= 360, "hotbar stays at the bottom", failed)
 	_ok((roomy["vitals"] as Rect2i).size.y > vitals.size.y, "roomy vitals grow", failed)
 	_placed(compact, "compact", failed)
 	_placed(roomy, "roomy", failed)
 	var hud: GDScript = load("res://src/ui/hud.gd")
 	_ok(bool(hud.call("blocks_point", Vector2(8, 8))), "vitals block the cursor", failed)
-	_ok(not bool(hud.call("blocks_point", Vector2(192, 120))), "yard center stays walkable", failed)
+	_ok(not bool(hud.call("blocks_point", Vector2(384, 240))), "yard center stays walkable", failed)
 	var slot: Rect2i = slots[0]
 	_ok(bool(hud.call("blocks_point", Vector2(slot.position.x + 2, slot.position.y + 2))), "hotbar blocks the cursor", failed)
 	_ok(HudLayout.hit(compact, Vector2(slot.position.x + 2, slot.position.y + 2)) == "attack", "slot 1 is attack", failed)
@@ -62,7 +61,7 @@ static func _placed(layout: Dictionary, tag: String, failed: Array) -> void:
 		rects.append(rect)
 	for i in rects.size():
 		var a: Rect2i = rects[i]
-		_ok(a.position.x >= 0 and a.position.y >= 0 and a.end.x <= 384 and a.end.y <= 216, "%s inside the canvas" % tag, failed)
+		_ok(a.position.x >= 0 and a.position.y >= 0 and a.end.x <= 768 and a.end.y <= 432, "%s inside the canvas" % tag, failed)
 		for j in range(i + 1, rects.size()):
 			var b: Rect2i = rects[j]
 			if _overlaps(a, b):
@@ -77,9 +76,9 @@ static func _menu(failed: Array) -> void:
 	for page in MenuLayout.pages():
 		var layout: Dictionary = MenuLayout.build(page)
 		var panel: Rect2i = layout["panel"]
-		_ok(panel.position.x >= 2 and panel.end.x <= 382 and panel.end.y <= 214, "%s panel fits" % page, failed)
-		_ok(panel.position.y >= 42, "%s clears the top hud" % page, failed)
-		_ok(int(layout["hint_y"]) >= panel.end.y and int(layout["hint_y"]) + 7 <= 216, "%s hint fits" % page, failed)
+		_ok(panel.position.x >= 2 and panel.end.x <= 766 and panel.end.y <= 430, "%s panel fits" % page, failed)
+		_ok(panel.position.y >= 84, "%s clears the top hud" % page, failed)
+		_ok(int(layout["hint_y"]) >= panel.end.y and int(layout["hint_y"]) + 14 <= 432, "%s hint fits" % page, failed)
 		var rows: Array = layout["rows"]
 		_ok(rows.size() == MenuModel.rows_for(page).size(), "%s row count" % page, failed)
 		var previous_y := panel.position.y
@@ -118,8 +117,8 @@ static func _menu(failed: Array) -> void:
 
 
 static func _settings(failed: Array) -> void:
-	_ok(SettingsStore.effective_scale(4, 5) == 4, "chosen scale wins when it fits", failed)
-	_ok(SettingsStore.effective_scale(6, 3) == 3, "scale drops to the fit", failed)
+	_ok(SettingsStore.effective_scale(2, 3) == 2, "chosen scale wins when it fits", failed)
+	_ok(SettingsStore.effective_scale(3, 2) == 2, "scale drops to the fit", failed)
 	_ok(SettingsStore.effective_scale(2, 2) == 2, "minimum scale", failed)
 	_ok(SettingsStore.volume_db(0) == -80.0, "silent bus", failed)
 	_ok(absf(SettingsStore.volume_db(100)) < 0.001, "full bus", failed)
@@ -137,7 +136,7 @@ static func _settings(failed: Array) -> void:
 	SettingsStore.nudge(data, "graphics", "scale", 1)
 	SettingsStore.nudge(data, "graphics", "scale", 1)
 	SettingsStore.nudge(data, "graphics", "scale", 1)
-	_ok(int(data["graphics"]["scale"]) == 6, "scale caps at 6", failed)
+	_ok(int(data["graphics"]["scale"]) == 3, "scale caps at 3", failed)
 	SettingsStore.nudge(data, "gameplay", "hud_scale", 1)
 	_ok(int(data["gameplay"]["hud_scale"]) == 2, "hud scale 2", failed)
 	SettingsStore.nudge(data, "gameplay", "hud_scale", 1)
@@ -155,7 +154,7 @@ static func _settings(failed: Array) -> void:
 	data["graphics"]["scale"] = 9
 	data["gameplay"]["walk"] = "dash"
 	SettingsStore.sanitize(data)
-	_ok(int(data["graphics"]["scale"]) == 6 and str(data["gameplay"]["walk"]) == "normal", "sanitize", failed)
+	_ok(int(data["graphics"]["scale"]) == 3 and str(data["gameplay"]["walk"]) == "normal", "sanitize", failed)
 	SettingsStore.assign_binding(data, "move_north", KEY_S)
 	_ok(int(data["controls"]["move_north"]) == KEY_S, "north rebound", failed)
 	_ok(int(data["controls"]["move_south"]) == KEY_W, "south swapped", failed)
@@ -179,7 +178,7 @@ static func _settings(failed: Array) -> void:
 	_ok(disk.save(path) == OK, "settings file saves", failed)
 	var read_back := ConfigFile.new()
 	_ok(read_back.load(path) == OK, "settings file loads", failed)
-	_ok(int(SettingsStore.read_from(read_back)["graphics"]["scale"]) == 4, "saved scale", failed)
+	_ok(int(SettingsStore.read_from(read_back)["graphics"]["scale"]) == 2, "saved scale", failed)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	var changed := SettingsStore.default_bindings()
 	changed["move_north"] = KEY_K

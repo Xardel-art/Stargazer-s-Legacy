@@ -33,14 +33,14 @@ func validate_or_die() -> String:
 	if not Balance.data.has("camera"):
 		return "balance"
 	var cam: Dictionary = Balance.data["camera"]
-	if int(cam["virtual_width"]) != 384 or int(cam["virtual_height"]) != 216:
+	if int(cam["virtual_width"]) != 768 or int(cam["virtual_height"]) != 432:
 		errors.append("virtual canvas")
-	if int(cam["tile_width"]) != 32 or int(cam["tile_height"]) != 16:
+	if int(cam["tile_width"]) != 64 or int(cam["tile_height"]) != 32:
 		errors.append("tile size")
 	var scales: Array = []
 	for entry in cam["allowed_integer_scales"]:
 		scales.append(int(entry))
-	if scales != [2, 3, 4, 5, 6]:
+	if scales != [1, 2, 3]:
 		errors.append("scales")
 	if not zones.has("dummy_room"):
 		errors.append("dummy room")

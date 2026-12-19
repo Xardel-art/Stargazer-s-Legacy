@@ -29,7 +29,7 @@ func _draw() -> void:
 	if available:
 		_glow()
 	if _tex != null and available:
-		draw_texture(_tex, Vector2(-16, -32))
+		draw_texture(_tex, Vector2(-_tex.get_width() / 2.0, -_tex.get_height()))
 	elif available:
 		_sprout()
 	else:

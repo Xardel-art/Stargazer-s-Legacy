@@ -28,7 +28,7 @@ const FIXED_PAD := {
 static func defaults() -> Dictionary:
 	return {
 		"audio": {"master": 80, "music": 70, "sfx": 80},
-		"graphics": {"scale": 4, "fullscreen": false, "vsync": true},
+		"graphics": {"scale": 2, "fullscreen": false, "vsync": true},
 		"gameplay": {"walk": "normal", "tooltips": true, "hud_scale": 1, "reduce_flash": false},
 		"controls": default_bindings(),
 	}
@@ -63,7 +63,7 @@ static func volume_db(percent: int) -> float:
 
 
 static func effective_scale(chosen: int, fit: int) -> int:
-	return clampi(mini(chosen, fit), 2, 6)
+	return clampi(mini(chosen, fit), 1, 3)
 
 
 static func write_to(cfg: ConfigFile, data: Dictionary) -> void:
@@ -88,7 +88,7 @@ static func read_from(cfg: ConfigFile) -> Dictionary:
 static func sanitize(data: Dictionary) -> void:
 	for key in ["master", "music", "sfx"]:
 		data["audio"][key] = clampi(int(data["audio"][key]), 0, 100)
-	data["graphics"]["scale"] = clampi(int(data["graphics"]["scale"]), 2, 6)
+	data["graphics"]["scale"] = clampi(int(data["graphics"]["scale"]), 1, 3)
 	data["graphics"]["fullscreen"] = bool(data["graphics"]["fullscreen"])
 	data["graphics"]["vsync"] = bool(data["graphics"]["vsync"])
 	var walk := str(data["gameplay"]["walk"])
@@ -114,7 +114,7 @@ static func nudge(data: Dictionary, page: String, id: String, direction: int) ->
 				data["audio"][id] = clampi(int(data["audio"][id]) + step * 5, 0, 100)
 		"graphics":
 			if id == "scale":
-				data["graphics"]["scale"] = clampi(int(data["graphics"]["scale"]) + step, 2, 6)
+				data["graphics"]["scale"] = clampi(int(data["graphics"]["scale"]) + step, 1, 3)
 			elif id == "fullscreen":
 				data["graphics"]["fullscreen"] = not bool(data["graphics"]["fullscreen"])
 			elif id == "vsync":

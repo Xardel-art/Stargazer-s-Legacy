@@ -18,8 +18,8 @@ func _draw() -> void:
 	var widest := 0
 	for line in lines:
 		widest = maxi(widest, PixelFont.width(line))
-	var top := -46
-	var height := lines.size() * 8 + 4
+	var top := -92
+	var height := lines.size() * 16 + 8
 	var panel := Rect2(-widest / 2 - 3, top, widest + 6, height)
 	draw_rect(panel.grow(1), Color(str(pal["outline"])))
 	draw_rect(panel, Color(str(pal["slate_mid"])))
@@ -27,4 +27,4 @@ func _draw() -> void:
 	for line in lines:
 		var origin := Vector2i(-PixelFont.width(line) / 2, y)
 		PixelFont.draw(self, origin, line, Color(str(pal["brass_hi"])))
-		y += 8
+		y += 16

@@ -43,11 +43,11 @@ func setup(zone: Dictionary) -> void:
 	_elevation = zone.get("elevation", {})
 	var spawn: Dictionary = zone["spawn"]
 	_tile = Vector2i(int(spawn["x"]), int(spawn["y"]))
-	_origin = Vector2(16 + (_height - 1) * 16, 24)
+	_origin = Vector2(32 + (_height - 1) * 32, 48)
 	_tiles_per_second = Formulas.exploration_tiles_per_second(Balance.data) * GameSettings.walk_pace()
 	_build()
 	_place(1.0, _tile, _tile, _elev(_tile))
-	_camera.position = IsoMath.clamp_camera(_foot(_tile, _elev(_tile)), _bounds, Vector2(384, 216))
+	_camera.position = IsoMath.clamp_camera(_foot(_tile, _elev(_tile)), _bounds, _view())
 	if is_inside_tree():
 		_camera.make_current()
 
@@ -77,7 +77,7 @@ func _process(delta: float) -> void:
 			_place(_step_t, _step_from, _step_to, _elev(_step_from) if _step_t < 0.5 else _elev(_step_to))
 	_update_marker()
 	var nxt := IsoMath.soft_follow(_camera.position, _host.position)
-	_camera.position = IsoMath.clamp_camera(nxt, _bounds, Vector2(384, 216))
+	_camera.position = IsoMath.clamp_camera(nxt, _bounds, _view())
 	modulate = TimeSystem.tint()
 
 
@@ -100,7 +100,7 @@ func map_size() -> Vector2i:
 func tile_from_virtual(virtual_position: Vector2) -> Vector2i:
 	if _camera == null:
 		return Vector2i(-1, -1)
-	var world := _camera.position + (virtual_position - Vector2(192, 108))
+	var world := _camera.position + (virtual_position - _view() * 0.5)
 	return _pick_tile(world)
 
 
@@ -119,7 +119,7 @@ func warp_to(at: Vector2i) -> void:
 	_tile = at
 	_place(1.0, at, at, _elev(at))
 	if _camera != null:
-		_camera.position = IsoMath.clamp_camera(_foot(at, _elev(at)), _bounds, Vector2(384, 216))
+		_camera.position = IsoMath.clamp_camera(_foot(at, _elev(at)), _bounds, _view())
 
 
 func char_at(at: Vector2i) -> String:
@@ -146,7 +146,7 @@ func place_markers(cells: Array) -> void:
 			sprite.hframes = 4
 			sprite.vframes = 2
 			sprite.frame = 0
-		sprite.position = Vector2(-16, -32)
+		sprite.position = Vector2(-32, -80)
 		host.add_child(sprite)
 
 
@@ -201,7 +201,7 @@ func place_gates(cells: Array) -> void:
 		if host == null:
 			continue
 		var post := _sprite_tex("res://assets/art/tilesets/prop_timber.png", false)
-		post.position = Vector2(-16, -32)
+		_anchor_on_tile(post)
 		host.add_child(post)
 		var mat := _sprite_tex("res://assets/art/tilesets/tile_select.png", true)
 		mat.modulate = Color(str(DataIndex.art["palette"]["brass_hi"]))
@@ -333,7 +333,7 @@ func queue_step(delta: Vector2i) -> void:
 func on_click(virtual_position: Vector2) -> void:
 	if Game.paused or HudChrome.blocks_point(virtual_position):
 		return
-	var world := _camera.position + (virtual_position - Vector2(192, 108))
+	var world := _camera.position + (virtual_position - _view() * 0.5)
 	var goal := _pick_tile(world)
 	if not _walkable(goal):
 		return
@@ -390,17 +390,17 @@ func _build() -> void:
 			var kind := str(_tiles.get(ch, "stone"))
 			var elev := _elev_at(x, y)
 			var foot := IsoMath.project(x, y, 0, _origin, Balance.data)
-			min_p.x = minf(min_p.x, foot.x - 16.0)
-			min_p.y = minf(min_p.y, foot.y - 8.0)
-			max_p.x = maxf(max_p.x, foot.x + 16.0)
-			max_p.y = maxf(max_p.y, foot.y + 8.0)
+			min_p.x = minf(min_p.x, foot.x - 32.0)
+			min_p.y = minf(min_p.y, foot.y - 16.0)
+			max_p.x = maxf(max_p.x, foot.x + 32.0)
+			max_p.y = maxf(max_p.y, foot.y + 16.0)
 			var zone_id := str(_zone.get("id", ""))
 			var floor := _sprite_tex(WorldLook.floor_path(zone_id, kind, x, y, _width, _height, _paved_edge(zone_id, kind, x, y)), true)
 			floor.position = Vector2(roundf(foot.x), roundf(foot.y))
 			floors.add_child(floor)
 			if kind == "wall" or kind == "timber" or kind == "boiler" or kind == "lamp" or kind == "crate":
 				var host := Node2D.new()
-				host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 16.0))
+				host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 32.0))
 				var prop := _sprite_tex(WorldLook.prop_path(zone_id, kind, ch, x, y), false)
 				_anchor_on_tile(prop)
 				host.add_child(prop)
@@ -408,7 +408,7 @@ func _build() -> void:
 			var landmark := WorldLook.landmark_path(zone_id, kind, x)
 			if landmark != "":
 				var mark_host := Node2D.new()
-				mark_host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 16.0))
+				mark_host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 32.0))
 				var mark := _sprite_tex(landmark, false)
 				_anchor_on_tile(mark)
 				mark_host.add_child(mark)
@@ -424,8 +424,11 @@ func _build() -> void:
 	_sprite.hframes = 4
 	_sprite.vframes = 2
 	_sprite.frame = 0
-	_sprite.position = Vector2(-16, -32)
+	_sprite.position = Vector2(-32, -80)
 	_host.add_child(_sprite)
+	var dress := FigureDress.new()
+	dress.name = "FigureDress"
+	_host.add_child(dress)
 	var shadow := _sprite_tex("res://assets/art/tilesets/shadow.png", true)
 	shadow.z_index = -2
 	shadow.position = Vector2(0, 2)
@@ -458,7 +461,7 @@ func _sprite_tex(path: String, centered: bool) -> Sprite2D:
 
 func _anchor_on_tile(sprite: Sprite2D) -> void:
 	if sprite.texture == null:
-		sprite.position = Vector2(-16, -32)
+		sprite.position = Vector2(-32, -80)
 		return
 	sprite.position = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
 
@@ -489,6 +492,10 @@ func _paved_edge(zone_id: String, kind: String, x: int, y: int) -> bool:
 	return false
 
 
+func _view() -> Vector2:
+	return Vector2(int(Balance.data["camera"]["virtual_width"]), int(Balance.data["camera"]["virtual_height"]))
+
+
 func _elev_at(x: int, y: int) -> int:
 	if y < 0 or y >= _height or x < 0 or x >= _width:
 		return 0
@@ -509,8 +516,8 @@ func _pick_tile(world: Vector2) -> Vector2i:
 		for x in range(guess.x - 2, guess.x + 3):
 			var elev := _elev_at(x, y)
 			var foot := IsoMath.project(x, y, elev, _origin, Balance.data)
-			var dx := absf(world.x - foot.x) / 16.0
-			var dy := absf(world.y - foot.y) / 8.0
+			var dx := absf(world.x - foot.x) / 32.0
+			var dy := absf(world.y - foot.y) / 16.0
 			var diamond := dx + dy
 			if diamond <= 1.0 and diamond < best_d:
 				best_d = diamond

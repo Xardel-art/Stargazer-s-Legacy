@@ -1,7 +1,7 @@
 class_name VirtualViewport
 extends Node
 
-## 384×216 framebuffer, drawn with integer nearest-neighbour scale only.
+## 768×432 framebuffer, drawn with integer nearest-neighbour scale only.
 
 signal clicked(virtual_position: Vector2)
 signal pointer_moved(virtual_position: Vector2)
@@ -11,7 +11,7 @@ signal pointer_released(virtual_position: Vector2)
 
 var world: Node2D
 var hud_layer: CanvasLayer
-var scale := 4
+var scale := 2
 var _sub: SubViewport
 var _display: TextureRect
 var _root: Control

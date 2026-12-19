@@ -2,25 +2,23 @@
   "$schema": "schemas/art_manifest.schema.json",
   "id": "art_manifest_v1",
   "virtual_canvas": {
-    "w": 384,
-    "h": 216
+    "w": 768,
+    "h": 432
   },
   "tile": {
-    "w": 32,
-    "h": 16,
+    "w": 64,
+    "h": 32,
     "projection": "iso_2_1"
   },
   "sprite_cell": {
-    "w": 32,
-    "h": 32
+    "w": 64,
+    "h": 80
   },
   "scale_policy": "integer_nearest",
   "allowed_integer_scales": [
+    1,
     2,
-    3,
-    4,
-    5,
-    6
+    3
   ],
   "outline": "#1D1715",
   "locked_references": [
@@ -45,10 +43,10 @@
       "id": "characters/pc_hood",
       "path": "assets/art/characters/pc_hood.png",
       "cell": [
-        32,
-        32
+        64,
+        80
       ],
-      "height_px": 24,
+      "height_px": 72,
       "footprint": {
         "w": 1,
         "h": 1
@@ -83,19 +81,17 @@
   },
   "version": "1.1",
   "virtual_resolution": [
-    384,
-    216
+    768,
+    432
   ],
   "tile_size": [
-    32,
-    16
+    64,
+    32
   ],
   "integer_scales_allowed": [
+    1,
     2,
-    3,
-    4,
-    5,
-    6
+    3
   ],
   "qa_scales": [
     3,

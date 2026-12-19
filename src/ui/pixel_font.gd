@@ -4,6 +4,7 @@ extends RefCounted
 ## 5×7 native bitmap. One pixel, no antialiasing.
 
 const ADVANCE := 6
+const SCALE := 2
 
 const GLYPHS := {
 	" ": ["00000", "00000", "00000", "00000", "00000", "00000", "00000"],
@@ -63,7 +64,7 @@ const GLYPHS := {
 static func width(text: String) -> int:
 	if text.is_empty():
 		return 0
-	return text.length() * ADVANCE - 1
+	return (text.length() * ADVANCE - 1) * SCALE
 
 
 static func wrap(text: String, max_px: int) -> PackedStringArray:
@@ -97,5 +98,5 @@ static func draw(canvas: CanvasItem, origin: Vector2i, text: String, color: Colo
 			var bits: String = rows[row]
 			for col in bits.length():
 				if bits.substr(col, 1) == "1":
-					canvas.draw_rect(Rect2(x + col, origin.y + row, 1, 1), color, true)
-		x += ADVANCE
+					canvas.draw_rect(Rect2(x + col * SCALE, origin.y + row * SCALE, SCALE, SCALE), color, true)
+		x += ADVANCE * SCALE
