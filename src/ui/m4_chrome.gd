@@ -36,6 +36,8 @@ func _draw() -> void:
 	for row in targets():
 		_paint_target(row)
 	if panel.size.x > 0:
+		if mode == "inventory" or mode == "combat_bag":
+			PixelChrome.divider(self, panel.position.x + 6, panel.position.y + 17, panel.size.x - 12, DataIndex.art["palette"])
 		_text(panel.position.x + 8, panel.position.y + panel.size.y - 12, HINT, _col("brass"))
 
 
@@ -138,7 +140,7 @@ func _inventory_targets(out: Array, combat: bool) -> void:
 		return
 	if combat:
 		out.append({"id": "badge", "rect": Rect2(panel.position.x + 8, panel.position.y + 18, 160, 12), "label": _ui("combat_badge"), "hot": false})
-	var text_y := panel.position.y + (96 if not combat and tab == 0 else 32)
+	var text_y := panel.position.y + 32
 	for i in lines.size():
 		out.append({"id": "item_%d" % i, "rect": Rect2(panel.position.x + 8, text_y, panel.size.x - 20, 10), "label": str(lines[i]), "hot": i == cursor})
 		text_y += 10
@@ -193,11 +195,10 @@ func _list_targets(out: Array, panel: Rect2i) -> void:
 
 func _paint_target(row: Dictionary) -> void:
 	var id := str(row["id"])
-	if id == "close" or id.begins_with("minus_") or id.begins_with("plus_"):
+	if id == "close" or id.begins_with("tab_") or id.begins_with("minus_") or id.begins_with("plus_"):
 		var rect: Rect2 = row["rect"]
 		var hot: bool = bool(row.get("hot", false)) or hover_id == id
-		if hot:
-			draw_rect(rect, _col("slate_mid"), true)
+		PixelChrome.panel(self, Rect2i(int(rect.position.x), int(rect.position.y), int(rect.size.x), int(rect.size.y)), DataIndex.art["palette"], hot)
 		_text(int(rect.position.x) + 2, int(rect.position.y) + 2, str(row["label"]), _col("brass_hi") if hot else _col("brass"))
 		return
 	if id == "title" or id == "odds" or id == "note" or id == "badge" or id == "empty":

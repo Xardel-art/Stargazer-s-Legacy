@@ -113,7 +113,8 @@ func _era(vm: Dictionary) -> void:
 		return
 	var width := PixelFont.width(text)
 	var x := int((384 - width) / 2.0)
-	PixelFont.draw(self, Vector2i(x, 206), text, _c("brass"))
+	PixelChrome.panel(self, Rect2i(x - 4, 203, width + 8, 12), _pal, false)
+	PixelFont.draw(self, Vector2i(x, 205), text, _c("brass_hi"))
 
 
 func _gold(rect: Rect2i, amount: int) -> void:

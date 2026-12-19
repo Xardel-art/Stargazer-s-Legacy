@@ -206,8 +206,7 @@ func _draw() -> void:
 		var rect: Rect2i = row["rect"]
 		var selected := i == _model.index
 		if selected:
-			draw_rect(Rect2(rect), _c("slate_mid"), true)
-			draw_rect(Rect2(rect.position.x, rect.position.y, 2, rect.size.y), _c("brass_hi"), true)
+			PixelChrome.panel(self, rect, _pal, true)
 		var kind := str(row["kind"])
 		var id := str(row["id"])
 		var text_y := rect.position.y + int((rect.size.y - 7) / 2.0)

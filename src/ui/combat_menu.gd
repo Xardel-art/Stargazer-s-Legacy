@@ -76,7 +76,9 @@ func _draw() -> void:
 		if str(fight.toast) != "":
 			PixelFont.draw(self, Vector2i(8, 156), str(fight.toast), Color(str(pal["brass"])))
 		if str(fight.log_line) != "":
-			PixelFont.draw(self, Vector2i(8, 42), str(fight.log_line), Color(str(pal["brass_hi"])))
+			var log_w := PixelFont.width(str(fight.log_line)) + 8
+			PixelChrome.panel(self, Rect2i(8, 52, log_w, 12), pal, false)
+			PixelFont.draw(self, Vector2i(12, 54), str(fight.log_line), Color(str(pal["brass_hi"])))
 	for row in targets():
 		var rect: Rect2 = row["rect"]
 		var lit := hover_id == str(row["id"])

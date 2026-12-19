@@ -34,22 +34,50 @@ static func fill_chamfer(canvas: CanvasItem, rect: Rect2i, color: Color, chamfer
 
 static func panel(canvas: CanvasItem, rect: Rect2i, pal: Dictionary, lit: bool = false) -> void:
 	var outline := Color(str(pal["outline"]))
-	var brass := Color(str(pal["brass"]))
+	var brass := Color(str(pal["brass_hi"] if lit else pal["brass"]))
+	var dark := Color(str(pal["brass_dark"]))
 	var hi := Color(str(pal["brass_hi"]))
 	var slate := Color(str(pal["slate_mid"] if lit else pal["slate"]))
 	if rect.size.x < 8 or rect.size.y < 8:
 		canvas.draw_rect(Rect2(rect), outline, true)
 		if rect.size.x > 2 and rect.size.y > 2:
-			canvas.draw_rect(Rect2(rect.position.x + 1, rect.position.y + 1, rect.size.x - 2, rect.size.y - 2), slate, true)
+			canvas.draw_rect(Rect2(rect.position.x + 1, rect.position.y + 1, rect.size.x - 2, rect.size.y - 2), brass, true)
+		if rect.size.x > 4 and rect.size.y > 4:
+			canvas.draw_rect(Rect2(rect.position.x + 2, rect.position.y + 2, rect.size.x - 4, rect.size.y - 4), slate, true)
 		return
 	fill_chamfer(canvas, rect, outline, 3)
 	var brass_rect := Rect2i(rect.position + Vector2i(1, 1), rect.size - Vector2i(2, 2))
 	fill_chamfer(canvas, brass_rect, brass, 2)
-	var core := Rect2i(rect.position + Vector2i(2, 2), rect.size - Vector2i(4, 4))
+	var inset := 2
+	if rect.size.x >= 28 and rect.size.y >= 18:
+		var line := Rect2i(rect.position + Vector2i(2, 2), rect.size - Vector2i(4, 4))
+		fill_chamfer(canvas, line, dark, 2)
+		inset = 3
+	var core := Rect2i(rect.position + Vector2i(inset, inset), rect.size - Vector2i(inset * 2, inset * 2))
 	if core.size.x > 0 and core.size.y > 0:
 		fill_chamfer(canvas, core, slate, 2)
-	if rect.size.x >= 36 and rect.size.y >= 20:
-		_brackets(canvas, rect, hi)
+	if rect.size.x >= 28 and rect.size.y >= 18:
+		_rivets(canvas, rect, hi)
+	if lit and rect.size.y >= 10:
+		canvas.draw_rect(Rect2(rect.position.x + 3, rect.position.y + rect.size.y - 2, rect.size.x - 6, 1), hi, true)
+
+
+static func divider(canvas: CanvasItem, x: int, y: int, width: int, pal: Dictionary) -> void:
+	if width <= 0:
+		return
+	canvas.draw_rect(Rect2(x, y, width, 1), Color(str(pal["brass_dark"])), true)
+	canvas.draw_rect(Rect2(x, y + 1, width, 1), Color(str(pal["brass"])), true)
+
+
+static func _rivets(canvas: CanvasItem, rect: Rect2i, color: Color) -> void:
+	var points := [
+		Vector2i(rect.position.x + 3, rect.position.y + 3),
+		Vector2i(rect.position.x + rect.size.x - 4, rect.position.y + 3),
+		Vector2i(rect.position.x + 3, rect.position.y + rect.size.y - 4),
+		Vector2i(rect.position.x + rect.size.x - 4, rect.position.y + rect.size.y - 4),
+	]
+	for point in points:
+		canvas.draw_rect(Rect2(point.x, point.y, 1, 1), color, true)
 
 
 static func _brackets(canvas: CanvasItem, rect: Rect2i, color: Color) -> void:

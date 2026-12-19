@@ -41,7 +41,7 @@ static func run(balance: Dictionary) -> Array:
 	_ok(not bool(hub["cluster_chip"]["visible"]) and bool(cluster["cluster_chip"]["visible"]), "chip", failed)
 	var bag: Dictionary = WorldRules.inventory_chrome("exploration", balance)
 	var fight: Dictionary = WorldRules.inventory_chrome("combat", balance)
-	_ok(bool(bag["pause_clock"]) and int(bag["w"]) == 336 and int(bag["h"]) == 176, "inventory", failed)
+	_ok(bool(bag["pause_clock"]) and int(bag["w"]) == 320 and int(bag["h"]) == 160, "inventory", failed)
 	_ok(bool(fight["view_only"]) and not bool(fight["pause_clock"]) and int(fight["w"]) == 176, "combat drawer", failed)
 	var heart = JSON.parse_string(FileAccess.get_file_as_string("res://data/zones/verdant_5b_heart.json"))
 	_ok(heart.get("engineered_lamps") == false, "no lamps", failed)
