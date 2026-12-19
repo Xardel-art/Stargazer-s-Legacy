@@ -15,6 +15,7 @@ static func run(balance: Dictionary) -> Array:
 	_shield_wall(balance, failed)
 	_preview_armour(balance, failed)
 	_starter_burst(balance, failed)
+	_clock_pauses_on_player_turn(balance, failed)
 	return failed
 
 
@@ -217,6 +218,67 @@ static func _ready_fight(balance: Dictionary) -> AtbFight:
 	fight.units[1]["y"] = 16
 	_wait_player(fight, balance)
 	return fight
+
+
+static func _clock_pauses_on_player_turn(balance: Dictionary, failed: Array) -> void:
+	var fight := AtbFight.new()
+	var pc: Dictionary = SaveCodec._blank()["party"][0]
+	fight.setup_encounter("enc_yard_spar", pc, balance)
+	fight.force_hit = true
+	_wait_player(fight, balance)
+	_ok(fight.player_ready(), "clock pause turn opens", failed)
+	var foe_atb := float(fight.units[1]["atb"])
+	var foe_hp := int(fight.units[1]["hp"])
+	var foe_x := int(fight.units[1]["x"])
+	var foe_y := int(fight.units[1]["y"])
+	var player_hp := int(fight.units[0]["hp"])
+	var player_atb := float(fight.units[0]["atb"])
+	for _step in 40:
+		fight.tick(0.08, balance)
+	_ok(fight.player_ready(), "turn stays open while waiting", failed)
+	_ok(is_equal_approx(float(fight.units[1]["atb"]), foe_atb), "enemy atb frozen on player turn", failed)
+	_ok(is_equal_approx(float(fight.units[0]["atb"]), player_atb), "player atb frozen on player turn", failed)
+	_ok(int(fight.units[0]["hp"]) == player_hp, "enemy does not act on player turn", failed)
+	_ok(int(fight.units[1]["hp"]) == foe_hp and int(fight.units[1]["x"]) == foe_x and int(fight.units[1]["y"]) == foe_y, "enemy stays put on player turn", failed)
+	var moved := false
+	for cell in fight.reachable(fight.units[0]):
+		if fight.move_to(cell):
+			moved = true
+			break
+	_ok(moved or fight.reachable(fight.units[0]).is_empty(), "move during paused turn", failed)
+	_ok(fight.player_ready(), "move does not end the turn", failed)
+	foe_atb = float(fight.units[1]["atb"])
+	player_hp = int(fight.units[0]["hp"])
+	for _step in 20:
+		fight.tick(0.08, balance)
+	_ok(fight.player_ready(), "clock stays paused after move", failed)
+	_ok(is_equal_approx(float(fight.units[1]["atb"]), foe_atb), "enemy atb frozen after move", failed)
+	_ok(int(fight.units[0]["hp"]) == player_hp, "enemy does not act after move", failed)
+	fight.wait_turn()
+	_ok(not fight.player_ready(), "wait ends the paused turn", failed)
+	var resumed := false
+	var before := float(fight.units[1]["atb"])
+	for _step in 30:
+		fight.tick(0.08, balance)
+		if float(fight.units[1]["atb"]) > before or float(fight.units[1]["atb"]) < before:
+			resumed = true
+			break
+		if fight.player_ready():
+			break
+	_ok(resumed, "clock resumes after the player acts", failed)
+	_wait_player(fight, balance)
+	_ok(fight.player_ready(), "next player turn opens", failed)
+	before = float(fight.units[1]["atb"])
+	player_hp = int(fight.units[0]["hp"])
+	fight.units[1]["atb"] = 100.0
+	for _step in 12:
+		fight.tick(0.08, balance)
+	_ok(fight.player_ready(), "ready foe waits for the open turn", failed)
+	_ok(is_equal_approx(float(fight.units[1]["atb"]), 100.0), "ready foe atb stays full", failed)
+	_ok(int(fight.units[0]["hp"]) == player_hp, "ready foe does not act during player turn", failed)
+	fight.wait_turn()
+	fight.tick(0.08, balance)
+	_ok(float(fight.units[1]["atb"]) < 100.0 or int(fight.units[0]["hp"]) < player_hp or int(fight.units[1]["x"]) != foe_x, "foe acts after the turn ends", failed)
 
 
 static func _wait_player(fight: AtbFight, balance: Dictionary) -> void:

@@ -67,20 +67,29 @@ func tick(delta: float, _balance: Dictionary) -> void:
 	if outcome != "":
 		return
 	_resolve_channel()
+	# The player's open turn freezes every gauge. Enemies wait until that turn ends.
+	if player_ready():
+		return
 	if not units.is_empty() and bool(units[0]["alive"]) and float(units[0]["atb"]) >= 100.0 and not bool(units[0].get("turn_open", false)):
 		_begin_turn(units[0])
+		return
+	# A foe already at full gauge acts before this tick fills anyone else.
+	for i in units.size():
+		var ready_foe: Dictionary = units[i]
+		if str(ready_foe["side"]) == "player" or not bool(ready_foe["alive"]):
+			continue
+		if float(ready_foe["atb"]) >= 100.0 and not bool(ready_foe.get("turn_open", false)):
+			_begin_turn(ready_foe)
+			_enemy_act(ready_foe)
+			_end_turn(ready_foe)
+			_finish()
+			if outcome != "" or player_ready():
+				return
 	for i in units.size():
 		var unit: Dictionary = units[i]
 		if not bool(unit["alive"]):
 			continue
 		if float(unit["atb"]) >= 100.0:
-			if str(unit["side"]) == "player":
-				if not bool(unit.get("turn_open", false)):
-					_begin_turn(unit)
-			elif not bool(unit.get("turn_open", false)):
-				_begin_turn(unit)
-				_enemy_act(unit)
-				_end_turn(unit)
 			continue
 		var rate := M7Formulas.spd_base(unit["stats"], rules) * delta * 0.35
 		rate *= 1.0 + float(unit.get("atb_mod", 0.0))
@@ -90,10 +99,13 @@ func tick(delta: float, _balance: Dictionary) -> void:
 		if float(unit["atb"]) >= 100.0:
 			if str(unit["side"]) == "player":
 				_begin_turn(unit)
-			else:
-				_begin_turn(unit)
-				_enemy_act(unit)
-				_end_turn(unit)
+				return
+			_begin_turn(unit)
+			_enemy_act(unit)
+			_end_turn(unit)
+			_finish()
+			if outcome != "":
+				return
 	_finish()
 
 
