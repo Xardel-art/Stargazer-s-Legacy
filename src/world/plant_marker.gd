@@ -28,9 +28,8 @@ func _process(_delta: float) -> void:
 func _draw() -> void:
 	if available:
 		_glow()
-	if _tex != null:
-		var tint := fill if available else Color(0.45, 0.42, 0.4)
-		draw_texture(_tex, Vector2(-16, -32), tint)
+	if _tex != null and available:
+		draw_texture(_tex, Vector2(-16, -32))
 	elif available:
 		_sprout()
 	else:

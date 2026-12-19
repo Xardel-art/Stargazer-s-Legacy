@@ -18,6 +18,8 @@ var _to := Vector2.ZERO
 var _travel_t := 0.0
 var _token := Vector2.ZERO
 var _bounds := Rect2(0, 0, 384, 216)
+var _icons := {}
+var _walker: Sprite2D
 
 
 func setup(graph: Dictionary, start_id: String) -> void:
@@ -34,6 +36,8 @@ func setup(graph: Dictionary, start_id: String) -> void:
 	_camera.position = IsoMath.clamp_camera(_token, _bounds, Vector2(384, 216))
 	if is_inside_tree():
 		_camera.make_current()
+	_ensure_sprites()
+	_place_sprites()
 	queue_redraw()
 
 
@@ -118,6 +122,7 @@ func _process(delta: float) -> void:
 	if _camera != null:
 		var nxt := IsoMath.soft_follow(_camera.position, _token)
 		_camera.position = IsoMath.clamp_camera(nxt, _bounds, Vector2(384, 216))
+	_place_sprites()
 	modulate = TimeSystem.tint()
 	queue_redraw()
 
@@ -127,7 +132,7 @@ func _draw() -> void:
 		return
 	var sheet := ValleyTravel.sheet_size(_graph)
 	var pal: Dictionary = DataIndex.art["palette"]
-	draw_rect(Rect2(Vector2.ZERO, sheet), Color(str(pal["slate"])))
+	_valley_ground(sheet, pal)
 	for edge in _graph.get("edges", []):
 		var row: Dictionary = edge
 		var a := ValleyTravel.layout_of(_graph, str(row["from"]))
@@ -144,40 +149,79 @@ func _draw() -> void:
 		var here := str(row["id"]) == node_id and not traveling
 		_node_mark(at, here)
 		var label := str(row["display_name"])
-		var origin := Vector2(at.x - float(PixelFont.width(label)) * 0.5, at.y + 10)
+		var origin := Vector2(at.x - float(PixelFont.width(label)) * 0.5, at.y + 18)
 		PixelFont.draw(self, Vector2i(origin), label, Color(str(pal["brass_hi"])))
-	_hood(_token)
+
+
+func _valley_ground(sheet: Vector2, pal: Dictionary) -> void:
+	draw_rect(Rect2(Vector2.ZERO, sheet), Color(0.30, 0.42, 0.22, 1))
+	var dirt := Color(0.66, 0.53, 0.36, 1)
+	var grass := Color(0.37, 0.48, 0.24, 1)
+	for y in range(0, int(sheet.y), 8):
+		for x in range(0, int(sheet.x), 8):
+			if ((x / 8) + (y / 8)) % 2 == 0:
+				draw_rect(Rect2(x, y, 8, 8), grass, true)
+			elif (x + y) % 24 == 0:
+				draw_rect(Rect2(x + 2, y + 3, 2, 1), dirt, true)
+	# Soft river wash toward the ford.
+	draw_rect(Rect2(250, 40, 120, 28), Color(0.22, 0.38, 0.44, 0.55), true)
 
 
 func _road(a: Vector2, b: Vector2, open: bool) -> void:
 	var pal: Dictionary = DataIndex.art["palette"]
-	var ink := Color(str(pal["brass_dark"]))
-	var line := Color(str(pal["brass"])) if open else Color(str(pal["outline"]))
-	draw_line(a, b, ink, 3.0)
-	draw_line(a, b, line, 1.0)
+	var ink := Color(0.42, 0.32, 0.20, 1)
+	var line := Color(0.79, 0.68, 0.50, 1) if open else Color(str(pal["outline"]))
+	draw_line(a, b, ink, 5.0)
+	draw_line(a, b, line, 2.0)
 
 
 func _node_mark(at: Vector2, current: bool) -> void:
 	var pal: Dictionary = DataIndex.art["palette"]
-	var fill := Color(str(pal["brass_hi"])) if current else Color(str(pal["brass"]))
-	var points := PackedVector2Array([
-		at + Vector2(0, -7), at + Vector2(8, 0), at + Vector2(0, 7), at + Vector2(-8, 0),
-	])
-	draw_colored_polygon(points, Color(str(pal["outline"])))
-	var inner := PackedVector2Array([
-		at + Vector2(0, -5), at + Vector2(6, 0), at + Vector2(0, 5), at + Vector2(-6, 0),
-	])
-	draw_colored_polygon(inner, fill)
+	if current:
+		var ring := PackedVector2Array([
+			at + Vector2(0, -6), at + Vector2(10, 2), at + Vector2(0, 8), at + Vector2(-10, 2),
+		])
+		draw_polyline(ring, Color(str(pal["brass_hi"])), 1.0)
+		draw_line(ring[3], ring[0], Color(str(pal["brass_hi"])), 1.0)
 
 
-func _hood(at: Vector2) -> void:
-	var pal: Dictionary = DataIndex.art["palette"]
-	var x := int(at.x) - 4
-	var y := int(at.y) - 14
-	draw_rect(Rect2(x + 1, y, 6, 4), Color(str(pal["outline"])))
-	draw_rect(Rect2(x + 2, y + 1, 4, 2), Color(str(pal["hood"])))
-	draw_rect(Rect2(x, y + 4, 8, 6), Color(str(pal["outline"])))
-	draw_rect(Rect2(x + 1, y + 5, 6, 4), Color(str(pal["hood_light"])))
+func _ensure_sprites() -> void:
+	if _walker == null:
+		_walker = Sprite2D.new()
+		_walker.centered = false
+		_walker.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_walker.texture = load("res://assets/art/characters/pc_hood.png")
+		_walker.hframes = 4
+		_walker.vframes = 2
+		_walker.frame = 0
+		_walker.z_index = 2
+		add_child(_walker)
+	for entry in _graph.get("nodes", []):
+		var id := str(entry["id"])
+		if _icons.has(id):
+			continue
+		var sprite := Sprite2D.new()
+		sprite.centered = false
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		sprite.texture = load(WorldLook.node_icon(id))
+		sprite.z_index = 1
+		add_child(sprite)
+		_icons[id] = sprite
+
+
+func _place_sprites() -> void:
+	if _graph.is_empty():
+		return
+	_ensure_sprites()
+	for entry in _graph.get("nodes", []):
+		var id := str(entry["id"])
+		var sprite: Sprite2D = _icons.get(id)
+		if sprite == null:
+			continue
+		var at := ValleyTravel.layout_of(_graph, id)
+		sprite.position = Vector2(roundf(at.x - 16), roundf(at.y - 28))
+	if _walker != null:
+		_walker.position = Vector2(roundf(_token.x - 16), roundf(_token.y - 30))
 
 
 func _node_at(world: Vector2) -> String:
