@@ -26,6 +26,7 @@ var rng := RandomNumberGenerator.new()
 var rules: Dictionary = {}
 var last_arc := ""
 var last_damage := 0
+var last_blocked := false
 var toast := ""
 
 
@@ -66,26 +67,38 @@ func tick(delta: float, _balance: Dictionary) -> void:
 	if outcome != "":
 		return
 	_resolve_channel()
+	if not units.is_empty() and bool(units[0]["alive"]) and float(units[0]["atb"]) >= 100.0 and not bool(units[0].get("turn_open", false)):
+		_begin_turn(units[0])
 	for i in units.size():
 		var unit: Dictionary = units[i]
 		if not bool(unit["alive"]):
 			continue
-		if str(unit["side"]) == "player" and float(unit["atb"]) >= 100.0:
+		if float(unit["atb"]) >= 100.0:
+			if str(unit["side"]) == "player":
+				if not bool(unit.get("turn_open", false)):
+					_begin_turn(unit)
+			elif not bool(unit.get("turn_open", false)):
+				_begin_turn(unit)
+				_enemy_act(unit)
+				_end_turn(unit)
 			continue
 		var rate := M7Formulas.spd_base(unit["stats"], rules) * delta * 0.35
 		rate *= 1.0 + float(unit.get("atb_mod", 0.0))
 		if bool(unit.get("wait_boost", false)):
 			rate *= float(rules["wait_atb_mult"])
 		unit["atb"] = float(unit["atb"]) + rate
-		if float(unit["atb"]) >= 100.0 and str(unit["side"]) != "player":
-			_begin_turn(unit)
-			_enemy_act(unit)
-			_end_turn(unit)
+		if float(unit["atb"]) >= 100.0:
+			if str(unit["side"]) == "player":
+				_begin_turn(unit)
+			else:
+				_begin_turn(unit)
+				_enemy_act(unit)
+				_end_turn(unit)
 	_finish()
 
 
 func player_ready() -> bool:
-	return outcome == "" and not units.is_empty() and bool(units[0]["alive"]) and float(units[0]["atb"]) >= 100.0
+	return outcome == "" and not units.is_empty() and bool(units[0]["alive"]) and float(units[0]["atb"]) >= 100.0 and bool(units[0].get("turn_open", false)) and not acted
 
 
 func force_player_ready() -> void:
@@ -98,8 +111,9 @@ func force_player_ready() -> void:
 		_begin_turn(units[0])
 
 
-func player_strike(balance: Dictionary) -> void:
-	force_player_ready()
+func player_strike(_balance: Dictionary) -> void:
+	if not player_ready():
+		return
 	var target := _living_enemy()
 	if target.is_empty():
 		return
@@ -389,7 +403,7 @@ func _spawn_dummy(spots: Array) -> void:
 	if not spots.is_empty():
 		at = Vector2i(int(spots[0].get("x", 20)), int(spots[0].get("y", 16)))
 	_spawn_guard(at)
-	units[units.size() - 1]["name"] = "Sparring Dummy"
+	units[units.size() - 1]["name"] = "Armoured Guard"
 	units[units.size() - 1]["ai"] = "guard"
 
 
@@ -457,6 +471,7 @@ func _face_start() -> void:
 func _begin_turn(unit: Dictionary) -> void:
 	unit["turn_open"] = true
 	unit["wait_boost"] = false
+	unit["guard"] = {}
 	_tick_cooldowns(unit)
 	var bonus := M7Cores.regen_bonus(unit["cores"], rules)
 	var regen := M7Formulas.mana_regen(int(unit["mana_max"]), rules, bonus, bool(unit.get("waited", false)))
@@ -479,7 +494,6 @@ func _begin_turn(unit: Dictionary) -> void:
 func _end_turn(unit: Dictionary) -> void:
 	unit["atb"] = 0.0
 	unit["turn_open"] = false
-	unit["guard"] = {}
 	unit["hit_since"] = false
 
 
@@ -595,7 +609,7 @@ func _use_art(unit: Dictionary, target: Dictionary, art_id: String) -> void:
 	var art := M7Data.art(art_id)
 	var cost := M7Formulas.skill_mana(int(art["mana"]), str(art["rarity"]), rules, float(unit.get("passives", {}).get("mana_cost", 0.0)))
 	unit["mana"] = int(unit["mana"]) - cost
-	unit["cooldowns"][art_id] = M7Formulas.skill_cooldown(int(art["cooldown"]), str(art["rarity"]), rules)
+	_set_cooldown(unit, art_id, M7Formulas.skill_cooldown(int(art["cooldown"]), str(art["rarity"]), rules))
 	if bool(art.get("guard", false)):
 		unit["guard"] = art.duplicate(true)
 		unit["facing"] = str(unit["facing"])
@@ -640,14 +654,16 @@ func _strike(attacker: Dictionary, defender: Dictionary, skill: Dictionary) -> v
 	attacker["next_skill"] = 1.0
 	var rarity := M7Formulas.rarity_mult(str(skill.get("rarity", "common")), rules)
 	var block := 1.0
+	last_blocked = false
 	if not rune and arc == "front":
 		var shield: Dictionary = M7Data.equipment()["shields"].get(str(defender.get("shield", "none")), {})
-		var chance := float(shield.get("block", 0.0)) + float(method.get("block_bonus", 0.0) if str(defender.get("method", "")) == "method_shield_wall" else 0.0)
+		var def_method: Dictionary = M7Data.method(str(defender.get("method", "")))
+		var chance := float(shield.get("block", 0.0)) + float(def_method.get("block_bonus", 0.0))
 		if chance > 0.0 and rng.randf() <= chance:
 			block = 0.5
+			last_blocked = true
 	var damage := M7Formulas.resolve_hit(raw, M7Formulas.aura_mult(attacker["cores"], rules), skill_mult, skill_pr - def_pr, arc, crit, rarity, block, rules)
-	var armour: Dictionary = M7Data.equipment()["armour"].get(str(defender.get("armour", "none")), {"taken": 1.0})
-	damage = maxi(1, Formulas.round_half_away(float(damage) * float(armour.get("taken", 1.0))))
+	damage = M7Formulas.apply_armour(damage, defender)
 	if not defender.get("guard", {}).is_empty():
 		var g: Dictionary = defender["guard"]
 		if g.has("guard_mult"):
@@ -671,7 +687,6 @@ func _strike(attacker: Dictionary, defender: Dictionary, skill: Dictionary) -> v
 	if not bool(skill.get("no_counter", false)) and float(defender.get("guard", {}).get("counter", 0.0)) > 0.0:
 		if bool(defender["alive"]) and bool(attacker["alive"]) and M7Facing.steps(Vector2i(int(defender["x"]), int(defender["y"])), from) <= _attack_range(defender):
 			var counter := float(defender["guard"].get("counter", 0.8))
-			defender["guard"] = {}
 			_strike(defender, attacker, {"kind": "art", "skill_mult": counter, "skill_bonus": 2, "rune": false, "no_counter": true})
 
 
@@ -795,17 +810,21 @@ func _skill_entry(unit: Dictionary, skill: Dictionary, kind: String) -> Dictiona
 		reasons.append("NOT ENOUGH MANA")
 	if cool > 0:
 		reasons.append("COOLDOWN %d" % cool)
+	var skill_range := int(skill.get("range", 1))
+	var self_target := skill_range <= 0 or bool(skill.get("guard", false)) or str(skill.get("menu", "")) == "defence"
+	if not self_target and not _enemy_in_range(unit, skill_range):
+		reasons.append("OUT OF RANGE")
 	return {
 		"id": str(skill.get("id", "")),
 		"name": str(skill.get("name", "")),
 		"mana": cost,
 		"cooldown": cool,
-		"range": int(skill.get("range", 1)),
+		"range": skill_range,
 		"effect": str(skill.get("effect_line", "")),
 		"ok": reasons.is_empty(),
 		"reason": " ".join(reasons),
 		"kind": kind,
-		"target": "self" if int(skill.get("range", 1)) <= 0 or bool(skill.get("guard", false)) or str(skill.get("menu", "")) == "defence" else "enemy",
+		"target": "self" if self_target else "enemy",
 		"skill": skill,
 	}
 
@@ -819,14 +838,17 @@ func _combo_entry(unit: Dictionary, combo: Dictionary, talisman: bool) -> Dictio
 	var cool := 0 if talisman else int(unit["cooldowns"].get(str(combo.get("id", "")), 0))
 	var reasons: Array = []
 	if not talisman:
-		var lock := M7Runes.locked_reason(runes, int(unit["stats"]["int"]), int(unit["knowledge"]), rules)
-		if lock != "":
-			reasons.append(lock)
+		if not _starter_combo(str(combo.get("id", ""))):
+			var lock := M7Runes.locked_reason(runes, int(unit["stats"]["int"]), int(unit["knowledge"]), rules)
+			if lock != "":
+				reasons.append(lock)
 		if int(unit["mana"]) < cost:
 			reasons.append("NOT ENOUGH MANA")
 		if cool > 0:
 			reasons.append("COOLDOWN %d" % cool)
 	var target := "self" if str(combo.get("kind", "")) == "ward" else "enemy"
+	if target != "self" and not _enemy_in_range(unit, int(combo.get("range", 1))):
+		reasons.append("OUT OF RANGE")
 	return {
 		"id": str(combo.get("id", "")),
 		"name": str(combo.get("name", "")),
@@ -873,11 +895,15 @@ func _cast_pending(cell: Vector2i) -> void:
 
 func _cast_core(unit: Dictionary, entry: Dictionary, cell: Vector2i) -> void:
 	var skill: Dictionary = entry.get("skill", {})
+	if str(skill.get("id", "")) == "flowing_strike":
+		var preview := _unit_at(cell)
+		if preview.is_empty() or str(preview.get("side", "")) == "player" or M7Facing.steps(_player_cell(), cell) > int(skill.get("range", 1)):
+			toast = "OUT OF RANGE"
+			pending_skill = entry
+			return
 	_pay(unit, entry)
 	if str(skill.get("id", "")) == "flowing_strike":
 		var target := _unit_at(cell)
-		if target.is_empty():
-			target = _living_enemy()
 		_strike(unit, target, {"kind": "art", "skill_mult": float(skill.get("skill_mult", 1.2)), "skill_bonus": 0, "rune": false})
 	elif str(skill.get("id", "")) == "rooted_guard":
 		unit["guard"] = {"guard_mult": float(skill.get("guard_mult", 0.75))}
@@ -886,16 +912,26 @@ func _cast_core(unit: Dictionary, entry: Dictionary, cell: Vector2i) -> void:
 
 func _cast_combo(unit: Dictionary, entry: Dictionary, cell: Vector2i) -> void:
 	var combo: Dictionary = entry.get("combo", {})
+	if str(combo.get("kind", "")) != "ward" and str(combo.get("shape", "single")) == "single":
+		var aim := _unit_at(cell)
+		if aim.is_empty() or str(aim.get("side", "")) == "player" or M7Facing.steps(_player_cell(), cell) > int(combo.get("range", 1)):
+			toast = "OUT OF RANGE"
+			pending_skill = entry
+			return
 	if str(entry.get("kind", "")) == "talisman":
 		_spend_talisman(unit, str(entry.get("talisman_id", "")))
 	else:
 		_pay(unit, entry)
-		unit["cooldowns"][str(combo.get("id", ""))] = M7Formulas.combo_cooldown(combo.get("runes", []), str(combo.get("rarity", "common")), rules)
+		_set_cooldown(unit, str(combo.get("id", "")), M7Formulas.combo_cooldown(combo.get("runes", []), str(combo.get("rarity", "common")), rules))
 	var kind := str(combo.get("kind", "damage"))
 	if kind == "ward" or kind == "hybrid":
 		unit["ward"] = int(unit.get("ward", 0)) + int(combo.get("ward", 0))
 	if kind == "damage" or kind == "hybrid":
 		var targets := _rune_targets(unit, combo, cell)
+		if targets.is_empty() and str(combo.get("shape", "single")) == "single":
+			toast = "OUT OF RANGE"
+			pending_skill = entry
+			return
 		var combo_mult := M7Formulas.combo_mult(combo.get("runes", []), rules) * float(combo.get("skill_mult", 1.0))
 		for target in targets:
 			_strike(unit, target, {"kind": "rune", "skill_mult": 1.0, "skill_bonus": 0, "rune": true, "combo_mult": combo_mult, "rarity": str(combo.get("rarity", "common"))})
@@ -919,8 +955,11 @@ func _rune_targets(unit: Dictionary, combo: Dictionary, cell: Vector2i) -> Array
 				out.append(other)
 		return out
 	var target := _unit_at(cell)
-	if not target.is_empty():
-		out.append(target)
+	if target.is_empty() or str(target.get("side", "")) == "player":
+		return out
+	if M7Facing.steps(_player_cell(), cell) > int(combo.get("range", 1)):
+		return out
+	out.append(target)
 	return out
 
 
@@ -929,13 +968,35 @@ func _pay(unit: Dictionary, entry: Dictionary) -> void:
 	var skill_id := str(entry.get("id", ""))
 	if skill_id != "":
 		var skill: Dictionary = entry.get("skill", entry.get("combo", {}))
-		unit["cooldowns"][skill_id] = M7Formulas.skill_cooldown(int(skill.get("cooldown", 0)), str(skill.get("rarity", "common")), rules)
+		_set_cooldown(unit, skill_id, M7Formulas.skill_cooldown(int(skill.get("cooldown", 0)), str(skill.get("rarity", "common")), rules))
 
 
 func _spend_talisman(unit: Dictionary, talisman_id: String) -> void:
 	for row in unit.get("talismans", []):
 		if str(row.get("id", "")) == talisman_id:
 			row["qty"] = int(row.get("qty", 1)) - 1
+
+
+func _set_cooldown(unit: Dictionary, skill_id: String, turns: int) -> void:
+	if skill_id == "" or turns <= 0:
+		return
+	# Spec: used on turn N with cooldown C is ready on turn N+C+1.
+	unit["cooldowns"][skill_id] = turns + 1
+
+
+func _enemy_in_range(unit: Dictionary, reach: int) -> bool:
+	var origin := Vector2i(int(unit["x"]), int(unit["y"]))
+	for other in units:
+		if str(other["side"]) == str(unit["side"]) or not bool(other["alive"]):
+			continue
+		if M7Facing.steps(origin, Vector2i(int(other["x"]), int(other["y"]))) <= reach:
+			return true
+	return false
+
+
+func _starter_combo(combo_id: String) -> bool:
+	var starter: Array = M7Data.loadout().get("player", {}).get("combinations", [])
+	return starter.find(combo_id) >= 0
 
 
 func _weapon_ok(unit: Dictionary, need: String) -> bool:

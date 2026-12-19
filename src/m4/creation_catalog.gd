@@ -83,9 +83,6 @@ static func start_state(preset: Dictionary, balance: Dictionary) -> Dictionary:
 	if weapon != null:
 		save["inventory"].append({"item_id": str(weapon), "qty": 1})
 	M7Loadout.apply_player(pc)
-	if str(preset.get("method", "")) == "method_pugnum":
-		pc["equipped_weapon"] = "unarmed"
-		pc["methods"]["equipped_id"] = "method_pugnum"
 	if str(preset["heritage_trait"]) == "trait_forged_body":
 		pc["bonus_max_hp"] = int(balance["heritage_traits"]["forged_body"]["max_hp_add"])
 		pc["hp"] = int(pc["hp"]) + int(pc["bonus_max_hp"])

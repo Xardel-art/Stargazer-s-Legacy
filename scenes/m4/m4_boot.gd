@@ -764,6 +764,7 @@ func _start_fight(encounter_id: String) -> void:
 		_room.add_child(_board)
 		_board.setup(_fight, _room)
 		_room.clear_kind("foe")
+		_room.clear_kind("banner")
 	if _combat_menu != null:
 		_combat_menu.bind(_fight)
 	Game.mode = "combat"
@@ -823,7 +824,6 @@ func _on_victory() -> void:
 		_fight.sync_player(Game.session["party"][0])
 		var pc: Dictionary = Game.session["party"][0]
 		pc["cores"] = M7Cores.grant_xp(pc.get("cores", M7Cores.fresh(4)), int(M7Data.rules().get("victory_core_xp", 40)), M7Data.rules())
-		pc["knowledge"] = int(pc.get("knowledge", 0)) + 2
 		_refill_mana(pc)
 	_clear_board()
 	_fight = null

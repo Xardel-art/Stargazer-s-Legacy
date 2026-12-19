@@ -113,8 +113,8 @@ static func preview_basic(attacker: Dictionary, defender: Dictionary, rules: Dic
 	var def_pr := float(power_rating(defender["cores"])) + float(defender.get("guard_bonus", 0))
 	var delta := skill_pr - def_pr
 	var aura := aura_mult(attacker["cores"], rules)
-	var low := resolve_hit(raw, aura, 1.0, delta, arc_name, false, 1.0, 1.0, rules)
-	var high := resolve_hit(raw, aura, 1.0, delta, arc_name, true, 1.0, 1.0, rules)
+	var low := apply_armour(resolve_hit(raw, aura, 1.0, delta, arc_name, false, 1.0, 1.0, rules), defender)
+	var high := apply_armour(resolve_hit(raw, aura, 1.0, delta, arc_name, true, 1.0, 1.0, rules), defender)
 	return {
 		"low": low,
 		"high": high,
@@ -122,6 +122,11 @@ static func preview_basic(attacker: Dictionary, defender: Dictionary, rules: Dic
 		"crit": crit_chance(int(attacker["stats"]["luk"]), rules, arc_name),
 		"arc": arc_name,
 	}
+
+
+static func apply_armour(damage: int, defender: Dictionary) -> int:
+	var armour: Dictionary = M7Data.equipment()["armour"].get(str(defender.get("armour", "none")), {"taken": 1.0})
+	return maxi(1, Formulas.round_half_away(float(damage) * float(armour.get("taken", 1.0))))
 
 
 static func combo_power(rune_ids: Array, rules: Dictionary) -> int:

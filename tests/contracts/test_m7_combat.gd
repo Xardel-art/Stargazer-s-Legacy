@@ -109,12 +109,12 @@ static func _fight(balance: Dictionary, failed: Array) -> void:
 	fight.setup_encounter("enc_yard_spar", pc, balance)
 	fight.force_hit = true
 	_ok(fight.menu_options() == ["attack", "defence", "runes", "wait"], "four options", failed)
-	_ok(str(fight.units[1]["name"]) == "Sparring Dummy", "dummy name", failed)
+	_ok(str(fight.units[1]["name"]) == "Armoured Guard", "guard name", failed)
 	fight.place_player(Vector2i(20, 18))
 	fight.units[1]["x"] = 20
 	fight.units[1]["y"] = 16
 	fight.units[1]["facing"] = "sw"
-	fight.force_player_ready()
+	_wait_player(fight, balance)
 	_ok(fight.player_ready(), "player ready", failed)
 	_ok(fight.move_to(Vector2i(20, 17)), "move adjacent", failed)
 	_ok(int(fight.units[0]["y"]) == 17, "moved", failed)
@@ -126,10 +126,10 @@ static func _fight(balance: Dictionary, failed: Array) -> void:
 	fight.units[1]["alive"] = true
 	fight.units[1]["facing"] = "ne"
 	fight.place_player(Vector2i(20, 17))
-	fight.force_player_ready()
+	_wait_player(fight, balance)
 	fight.basic_attack(Vector2i(20, 16))
 	_ok(fight.last_arc == "front" or fight.last_damage > 0, "second strike", failed)
-	fight.force_player_ready()
+	_wait_player(fight, balance)
 	fight.open_menu("attack")
 	_ok(fight.menu == "attack" and fight.submenu.size() > 0, "attack submenu", failed)
 	_ok(fight.close_menu(), "close submenu", failed)
@@ -143,14 +143,14 @@ static func _fight(balance: Dictionary, failed: Array) -> void:
 	if str(fight.submenu[0].get("target", "")) != "self" and not fight.pending_skill.is_empty():
 		fight.click_tile(Vector2i(20, 16))
 	_ok(int(fight.units[0]["mana"]) <= mana_before, "rune spends mana or waits target", failed)
-	fight.force_player_ready()
+	_wait_player(fight, balance)
 	var mana_wait := int(fight.units[0]["mana"])
 	fight.wait_turn()
 	_ok(not fight.player_ready(), "wait ends turn", failed)
-	fight.force_player_ready()
+	_wait_player(fight, balance)
 	_ok(int(fight.units[0]["mana"]) >= mana_wait, "wait regen", failed)
 	fight.units[0]["mana"] = 0
-	fight.force_player_ready()
+	_wait_player(fight, balance)
 	fight.open_menu("attack")
 	var blocked := false
 	for entry in fight.submenu:
@@ -160,9 +160,12 @@ static func _fight(balance: Dictionary, failed: Array) -> void:
 	fight.close_menu()
 	fight.units[1]["hp"] = 1
 	fight.units[1]["alive"] = true
-	fight.force_player_ready()
+	_wait_player(fight, balance)
 	fight.units[0]["x"] = 20
 	fight.units[0]["y"] = 17
+	fight.units[1]["x"] = 20
+	fight.units[1]["y"] = 16
+	fight.units[1]["alive"] = true
 	fight.basic_attack(Vector2i(20, 16))
 	_ok(fight.outcome == "victory" or int(fight.units[1]["hp"]) <= 0, "win when foe falls", failed)
 	var lose := AtbFight.new()
@@ -205,6 +208,13 @@ static func _labels(balance: Dictionary, failed: Array) -> void:
 		_ok(str(row["label"]).find("ITEM") < 0, "no item button", failed)
 	_ok(ids == ["attack", "defence", "runes", "wait"], "menu ids", failed)
 	menu.free()
+
+
+static func _wait_player(fight: AtbFight, balance: Dictionary) -> void:
+	var steps := 0
+	while not fight.player_ready() and fight.outcome == "" and steps < 500:
+		fight.tick(0.08, balance)
+		steps += 1
 
 
 static func _pc() -> Dictionary:

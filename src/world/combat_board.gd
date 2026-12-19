@@ -23,9 +23,9 @@ func _draw() -> void:
 	if fight == null or room == null or str(Game.mode) != "combat":
 		return
 	var pal: Dictionary = DataIndex.art["palette"]
-	var brass := Color(str(pal["brass"]))
-	brass.a = 0.45
-	var hi := Color(str(pal["brass_hi"]))
+	var brass := Color(str(pal["brass_hi"]))
+	brass.a = 1.0
+	var hi := Color(1, 0.95, 0.7, 1)
 	var move_fill := Color(str(pal["brass_hi"]))
 	move_fill.a = 0.28
 	var attack := Color(str(pal["hp"]))
@@ -97,6 +97,15 @@ func _foe(unit: Dictionary, origin: Vector2, pal: Dictionary) -> void:
 	var cell := Vector2i(int(unit["x"]), int(unit["y"]))
 	var foot := IsoMath.project(cell.x, cell.y, 0, origin, Balance.data)
 	var fill := Color(str(pal["power_defence"]))
-	draw_rect(Rect2(roundf(foot.x) - 6, roundf(foot.y) - 20, 12, 14), Color(str(pal["outline"])), true)
-	draw_rect(Rect2(roundf(foot.x) - 5, roundf(foot.y) - 19, 10, 12), fill, true)
-	draw_rect(Rect2(roundf(foot.x) - 3, roundf(foot.y) - 26, 6, 6), fill.lightened(0.2), true)
+	var outline := Color(str(pal["outline"]))
+	var tone := fill.lightened(0.25)
+	var x := roundf(foot.x)
+	var y := roundf(foot.y)
+	draw_rect(Rect2(x - 6, y - 20, 12, 14), outline, true)
+	draw_rect(Rect2(x - 5, y - 19, 10, 12), fill, true)
+	draw_rect(Rect2(x - 3, y - 16, 6, 3), tone, true)
+	draw_rect(Rect2(x - 3, y - 27, 6, 6), outline, true)
+	draw_rect(Rect2(x - 2, y - 26, 4, 4), tone, true)
+	if str(unit.get("shield", "none")) != "none":
+		draw_rect(Rect2(x + 5, y - 18, 4, 8), outline, true)
+		draw_rect(Rect2(x + 6, y - 17, 2, 6), Color(str(pal["brass"])), true)

@@ -57,7 +57,7 @@ static func run(balance: Dictionary) -> Array:
 	boot._enter_zone("academy_yard", false)
 	_ok(boot._room.has_role("yard") and boot._room.count_kind("foe") >= 1, "yard partner and npc", failed)
 	boot.arrive(Vector2i(20, 16))
-	_ok(str(Game.mode) == "combat" and str(boot._fight.units[1]["name"]) == "Sparring Dummy", "spar starts", failed)
+	_ok(str(Game.mode) == "combat" and str(boot._fight.units[1]["name"]) == "Armoured Guard", "spar starts", failed)
 	_forfeit_menu(boot, failed)
 	_ok(str(Game.mode) == "explore" and str(Game.zone_id) == "academy_yard", "spar forfeit", failed)
 	boot.press_key(KEY_P)

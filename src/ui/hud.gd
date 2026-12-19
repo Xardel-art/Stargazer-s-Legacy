@@ -105,7 +105,7 @@ func _vitals(vm: Dictionary, layout: Dictionary) -> void:
 	var mana_frac := 0.0 if int(mana["max"]) <= 0 else float(mana["current"]) / float(mana["max"])
 	_bar(Rect2(int(layout["bar_x"]), int(bar_ys[1]), int(layout["bar_w"]), int(layout["bar_h"])), mana_frac, _c("cyan"), _c("slate_mid"), [])
 	if str(vm.get("era", "")) != "":
-		PixelFont.draw(self, Vector2i(label_x, int(label_ys[2])), str(vm["era"]), _c("brass"))
+		PixelFont.draw(self, Vector2i(4, 186), str(vm["era"]), _c("brass"))
 
 
 func _gold(rect: Rect2i, amount: int) -> void:
