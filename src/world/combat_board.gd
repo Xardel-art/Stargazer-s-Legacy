@@ -33,7 +33,7 @@ func _draw() -> void:
 	for y in fight.height:
 		for x in fight.width:
 			var cell := Vector2i(x, y)
-			if cell.x < 0 or cell.y < 0:
+			if not room.can_walk(cell):
 				continue
 			_outline(cell, origin, brass)
 	var player_ready: bool = fight.player_ready() and not fight.acted

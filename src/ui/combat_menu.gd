@@ -68,14 +68,15 @@ func _draw() -> void:
 		return
 	var pal: Dictionary = DataIndex.art["palette"]
 	_atb(pal)
-	_bars(pal)
-	if str(fight.hover_text) != "":
-		PixelChrome.panel(self, Rect2i(48, 168, 288, 12), pal, false)
-		PixelFont.draw(self, Vector2i(52, 170), str(fight.hover_text), Color(str(pal["brass_hi"])))
-	if str(fight.toast) != "":
-		PixelFont.draw(self, Vector2i(8, 156), str(fight.toast), Color(str(pal["brass"])))
-	if str(fight.log_line) != "":
-		PixelFont.draw(self, Vector2i(8, 42), str(fight.log_line), Color(str(pal["brass_hi"])))
+	if not _popup_open():
+		_bars(pal)
+		if str(fight.hover_text) != "":
+			PixelChrome.panel(self, Rect2i(48, 168, 288, 12), pal, false)
+			PixelFont.draw(self, Vector2i(52, 170), str(fight.hover_text), Color(str(pal["brass_hi"])))
+		if str(fight.toast) != "":
+			PixelFont.draw(self, Vector2i(8, 156), str(fight.toast), Color(str(pal["brass"])))
+		if str(fight.log_line) != "":
+			PixelFont.draw(self, Vector2i(8, 42), str(fight.log_line), Color(str(pal["brass_hi"])))
 	for row in targets():
 		var rect: Rect2 = row["rect"]
 		var lit := hover_id == str(row["id"])
@@ -84,6 +85,16 @@ func _draw() -> void:
 		if row.has("ok") and not bool(row["ok"]):
 			color = Color(str(pal["brass"]))
 		PixelFont.draw(self, Vector2i(int(rect.position.x) + 3, int(rect.position.y) + 3), str(row["label"]), color)
+
+
+func _popup_open() -> bool:
+	if Game.paused:
+		return true
+	var parent := get_parent()
+	if parent == null:
+		return false
+	var chrome := parent.get_node_or_null("M4Chrome")
+	return chrome != null and str(chrome.mode) != ""
 
 
 func _atb(pal: Dictionary) -> void:

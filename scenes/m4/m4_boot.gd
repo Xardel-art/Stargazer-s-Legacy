@@ -63,6 +63,9 @@ func boot_now() -> void:
 	var hud := HudChrome.new()
 	hud.name = "HudChrome"
 	_viewport.hud_layer.add_child(hud)
+	_combat_menu = CombatMenu.new()
+	_combat_menu.name = "CombatMenu"
+	_viewport.hud_layer.add_child(_combat_menu)
 	_menu = PauseMenu.new()
 	_menu.name = "PauseMenu"
 	_menu.forfeit_chosen.connect(_forfeit_fight)
@@ -71,9 +74,6 @@ func boot_now() -> void:
 	_chrome.name = "M4Chrome"
 	_chrome.mode = "creation"
 	_viewport.hud_layer.add_child(_chrome)
-	_combat_menu = CombatMenu.new()
-	_combat_menu.name = "CombatMenu"
-	_viewport.hud_layer.add_child(_combat_menu)
 	_viewport.pointer_moved.connect(hud.set_pointer)
 	_viewport.pointer_moved.connect(_menu.set_pointer)
 	_viewport.pointer_left.connect(hud.clear_pointer)
