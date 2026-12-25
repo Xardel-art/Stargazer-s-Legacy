@@ -52,6 +52,7 @@ static func run(_balance: Dictionary) -> Array:
 	_ok(FileAccess.file_exists("res://assets/art/aquarius/tiles/tile_grass_v2.png"), "grass v2", failed)
 	Game.push_log("+25 XP")
 	_ok(Game.event_log.has("+25 XP"), "xp log entry", failed)
+	_ok(PixelFont.width("LOG", 1) * 2 == PixelFont.width("LOG"), "compact log font", failed)
 	var section := InputEventKey.new()
 	section.pressed = true
 	section.unicode = 0x00A7

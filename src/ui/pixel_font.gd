@@ -61,10 +61,10 @@ const GLYPHS := {
 }
 
 
-static func width(text: String) -> int:
+static func width(text: String, scale: int = SCALE) -> int:
 	if text.is_empty():
 		return 0
-	return (text.length() * ADVANCE - 1) * SCALE
+	return (text.length() * ADVANCE - 1) * maxi(1, scale)
 
 
 static func wrap(text: String, max_px: int) -> PackedStringArray:
@@ -85,7 +85,8 @@ static func wrap(text: String, max_px: int) -> PackedStringArray:
 	return lines
 
 
-static func draw(canvas: CanvasItem, origin: Vector2i, text: String, color: Color) -> void:
+static func draw(canvas: CanvasItem, origin: Vector2i, text: String, color: Color, scale: int = SCALE) -> void:
+	var px := maxi(1, scale)
 	var x := origin.x
 	for i in text.length():
 		var glyph := text.substr(i, 1)
@@ -98,5 +99,5 @@ static func draw(canvas: CanvasItem, origin: Vector2i, text: String, color: Colo
 			var bits: String = rows[row]
 			for col in bits.length():
 				if bits.substr(col, 1) == "1":
-					canvas.draw_rect(Rect2(x + col * SCALE, origin.y + row * SCALE, SCALE, SCALE), color, true)
-		x += ADVANCE * SCALE
+					canvas.draw_rect(Rect2(x + col * px, origin.y + row * px, px, px), color, true)
+		x += ADVANCE * px

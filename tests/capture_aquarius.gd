@@ -54,6 +54,7 @@ func _process(_delta: float) -> bool:
 			_boot._unhandled_input(section)
 		3:
 			_save(image, folder, "aquarius_wolf_combat.png")
+			_save(image, folder, "aquarius_log_compact.png")
 			quit(0)
 			return true
 	_phase += 1
