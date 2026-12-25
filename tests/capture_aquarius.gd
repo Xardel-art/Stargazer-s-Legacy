@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Capture painterly Situla, cottage interior, and Sadalsuud.
+## Capture Situla, compact cottage, and Timber Wolf combat.
 
 var _frames := 0
 var _phase := 0
@@ -16,7 +16,7 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	_frames += 1
-	if _frames > 500:
+	if _frames > 600:
 		quit(1)
 		return true
 	if _frames < 10:
@@ -35,24 +35,29 @@ func _process(_delta: float) -> bool:
 		0:
 			_boot.confirm_preset(0)
 			if _boot._room != null:
-				_boot._room.warp_to(Vector2i(12, 12))
+				_boot._room.warp_to(Vector2i(8, 16))
 		1:
 			_save(image, folder, "aquarius_situla.png")
 			_boot.arrive(Vector2i(16, 10))
 			if _boot._room != null:
-				_boot._room.warp_to(Vector2i(8, 7))
+				_boot._room.warp_to(Vector2i(3, 4))
 		2:
 			_save(image, folder, "aquarius_cottage_interior.png")
-			_boot.arrive(Vector2i(8, 13))
-			_boot._enter_zone("sadalsuud", false)
+			_boot.arrive(Vector2i(3, 6))
+			_boot._enter_zone("situla", false)
 			if _boot._room != null:
-				_boot._room.warp_to(Vector2i(16, 12))
+				_boot._room.warp_to(Vector2i(4, 20))
+			_boot.arrive(Vector2i(3, 20))
+			var section := InputEventKey.new()
+			section.pressed = true
+			section.unicode = 0x00A7
+			_boot._unhandled_input(section)
 		3:
-			_save(image, folder, "aquarius_sadalsuud.png")
+			_save(image, folder, "aquarius_wolf_combat.png")
 			quit(0)
 			return true
 	_phase += 1
-	_hold = 8
+	_hold = 10
 	return false
 
 

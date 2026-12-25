@@ -42,7 +42,10 @@ func setup_encounter(encounter_id: String, player: Dictionary, balance: Dictiona
 		_spawn_dummy(spots)
 	else:
 		for row in spots:
-			_spawn_guard(Vector2i(int(row.get("x", 0)), int(row.get("y", 0))))
+			if str(row.get("unit_id", "")) == "mob_timber_wolf":
+				_spawn_wolf(Vector2i(int(row.get("x", 0)), int(row.get("y", 0))))
+			else:
+				_spawn_guard(Vector2i(int(row.get("x", 0)), int(row.get("y", 0))))
 	if units.size() < 2:
 		_spawn_guard(Vector2i(int(units[0]["x"]) + 2, int(units[0]["y"])))
 	_face_start()
@@ -361,6 +364,20 @@ func _make_player(pc: Dictionary) -> Dictionary:
 		"turn_open": false,
 		"ai": "player",
 	}
+
+
+func _spawn_wolf(at: Vector2i) -> void:
+	_spawn_guard(at)
+	var wolf: Dictionary = units[units.size() - 1]
+	wolf["name"] = "Timber Wolf"
+	wolf["unit_id"] = "mob_timber_wolf"
+	wolf["stats"] = {"str": 5, "con": 4, "dex": 6, "int": 2, "luk": 3}
+	wolf["weapon"] = "none"
+	wolf["shield"] = "none"
+	var cores: Dictionary = wolf["cores"]
+	var passives := M7Cores.passives(cores)
+	wolf["max_hp"] = M7Formulas.hp_max(wolf["stats"], cores, rules, passives)
+	wolf["hp"] = int(wolf["max_hp"])
 
 
 func _spawn_guard(at: Vector2i) -> void:

@@ -255,6 +255,7 @@ static func _blank() -> Dictionary:
 			"rot_seen": false,
 			"ford_cleared": false,
 			"reed_flats_cleared": false,
+			"situla_wolf_cleared": false,
 			"stream_shrine_attuned": false,
 			"tutorial_free_tonic_given": false,
 			"rumors": [],

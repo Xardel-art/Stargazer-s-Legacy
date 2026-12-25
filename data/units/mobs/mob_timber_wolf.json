@@ -1,0 +1,29 @@
+{
+  "$schema": "schemas/unit.schema.json",
+  "id": "mob_timber_wolf",
+  "display_name": "Timber Wolf",
+  "role": "mob",
+  "archetype": "beast",
+  "species": "wolf",
+  "phase": 1,
+  "footprint": {"w": 1, "h": 1},
+  "sprite_id": "aquarius/wolf",
+  "portrait_id": "portraits/wolf",
+  "stats": {"str": 5, "con": 4, "dex": 6, "int": 2, "luk": 3},
+  "mana": {
+    "level": 2,
+    "stream_pct": 4,
+    "path": "martialist",
+    "lower_core_open": false,
+    "circle": 0
+  },
+  "combat": {
+    "preferred_power": "speed",
+    "power_tier": "novice",
+    "stance_id": null,
+    "ai": "martialist",
+    "can_rps": false
+  },
+  "loot_table_id": "loot_ford_martialist",
+  "tags": ["beast", "situla", "timber_wolf"]
+}

@@ -212,6 +212,9 @@
         "reed_flats_cleared": {
           "type": "boolean"
         },
+        "situla_wolf_cleared": {
+          "type": "boolean"
+        },
         "stream_shrine_attuned": {
           "type": "boolean"
         },

@@ -76,6 +76,7 @@ func _draw() -> void:
 		_tooltip(vm, layout, hover)
 	_toast(str(vm.get("toast", "")))
 	_era(vm)
+	_event_log()
 
 
 func _toast(text: String) -> void:
@@ -435,6 +436,31 @@ func _icon_shield(at: Vector2i) -> void:
 
 func _icon_flask(at: Vector2i) -> void:
 	_bits(at, ["00111100", "00100100", "00011000", "01111110", "01100110", "01111110", "00111100", "00000000", "00000000", "00000000", "00000000", "00000000"], _c("cyan"))
+
+
+func _event_log() -> void:
+	var lines: Array = Game.event_log
+	var expanded := bool(Game.log_expanded)
+	var visible := 12 if expanded else 5
+	var width := 280 if expanded else 220
+	var height := 18 + visible * 14
+	var x := 8
+	var y := 432 - height - 8
+	draw_rect(Rect2(x, y, width, height), Color(0.08, 0.07, 0.09, 0.88), true)
+	draw_rect(Rect2(x, y, width, height), Color(0.72, 0.58, 0.28, 1), false)
+	PixelFont.draw(self, Vector2i(x + 6, y + 4), "LOG" if not expanded else "LOG  ESC CLOSE", Color(0.86, 0.72, 0.38, 1))
+	if lines.is_empty():
+		PixelFont.draw(self, Vector2i(x + 6, y + 20), "NO EVENTS YET", Color(0.62, 0.54, 0.36, 1))
+		return
+	var end := lines.size() - int(Game.log_scroll)
+	var start := maxi(0, end - visible)
+	var row_y := y + 20
+	for i in range(start, end):
+		var text := str(lines[i])
+		if text.length() > 28:
+			text = text.substr(0, 28)
+		PixelFont.draw(self, Vector2i(x + 6, row_y), text, Color(0.9, 0.84, 0.68, 1))
+		row_y += 14
 
 
 func _bits(at: Vector2i, rows: Array, color: Color) -> void:

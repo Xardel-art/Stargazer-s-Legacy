@@ -200,6 +200,8 @@ static func foe_path(role: String, wide: bool = false) -> String:
 			return "res://assets/art/mobs/mantis.png"
 		"verdant_thorn_stag":
 			return "res://assets/art/mobs/stag.png"
+		"mob_timber_wolf":
+			return "res://assets/art/aquarius/characters/wolf_front.png"
 		_:
 			if wide:
 				return "res://assets/art/mobs/alpha.png"
@@ -207,6 +209,10 @@ static func foe_path(role: String, wide: bool = false) -> String:
 
 
 static func combat_foe_path(zone_id: String, unit: Dictionary) -> String:
+	if str(unit.get("unit_id", "")) == "mob_timber_wolf" or str(unit.get("name", "")) == "Timber Wolf":
+		return "res://assets/art/aquarius/characters/wolf_front.png"
+	if zone_id == "situla":
+		return "res://assets/art/aquarius/characters/wolf_front.png"
 	if zone_id == "verdant_5b_heart":
 		return "res://assets/art/mobs/alpha.png"
 	if zone_id == "ley_ruins":
@@ -256,15 +262,22 @@ static func _aquarius_floor(kind: String, zone_id: String = "", x: int = 0, y: i
 		ground = "dirt" if kind == "willow" else "grass"
 	match ground:
 		"cobble", "stone":
-			return "res://assets/art/aquarius/tiles/tile_cobble.png"
+			return _ground_variant("tile_cobble", x, y)
 		"planks":
 			return "res://assets/art/aquarius/tiles/tile_planks.png"
 		"water":
 			return "res://assets/art/aquarius/tiles/tile_water.png"
 		"dirt":
-			return "res://assets/art/aquarius/tiles/tile_dirt.png"
+			return _ground_variant("tile_dirt", x, y)
 		_:
-			return "res://assets/art/aquarius/tiles/tile_grass.png"
+			return _ground_variant("tile_grass", x, y)
+
+
+static func _ground_variant(stem: String, x: int, y: int) -> String:
+	var pick := absi((x * 73856093) ^ (y * 19349663)) % 2
+	if pick == 1:
+		return "res://assets/art/aquarius/tiles/%s_v2.png" % stem
+	return "res://assets/art/aquarius/tiles/%s.png" % stem
 
 
 static func _prop_ground(zone_id: String, kind: String, x: int, y: int) -> String:
@@ -303,8 +316,12 @@ static func _aquarius_prop(kind: String, _glyph: String) -> String:
 			return "res://assets/art/aquarius/interiors/interior_bed_prop.png"
 		"workbench":
 			return "res://assets/art/aquarius/interiors/interior_workbench_prop.png"
+		"shelf":
+			return "res://assets/art/aquarius/interiors/interior_shelf_prop.png"
+		"barrels":
+			return "res://assets/art/aquarius/interiors/interior_barrels_prop.png"
 		"interior_wall":
-			return "res://assets/art/aquarius/interiors/interior_wall_wood_stone.png"
+			return ""
 		_:
 			return "res://assets/art/aquarius/props/village_props_cluster.png"
 

@@ -105,6 +105,7 @@ func _process(delta: float) -> void:
 		return
 	if _fight != null and Game.mode == "combat":
 		_fight.tick(delta, Balance.data)
+		Game.note_fight_line(str(_fight.log_line))
 		_sync_fight_hp()
 		_sync_fight_pose()
 		if _fight.outcome == "victory":
@@ -270,6 +271,9 @@ func handle_esc() -> bool:
 			return true
 		_close_ritual()
 		return true
+	if Game.log_expanded:
+		Game.log_expanded = false
+		return true
 	if _map != null and _map.visible:
 		_map.close_map()
 		Game.inventory_open = false
@@ -427,6 +431,19 @@ func _rebuild_from_session() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
+	if event is InputEventKey and event.pressed and _is_section_key(event):
+		Game.toggle_log()
+		return
+	if Game.log_expanded and event is InputEventKey and event.pressed:
+		if event.keycode == KEY_ESCAPE:
+			Game.log_expanded = false
+			return
+		if event.keycode == KEY_UP or event.keycode == KEY_PAGEUP:
+			Game.scroll_log(1)
+			return
+		if event.keycode == KEY_DOWN or event.keycode == KEY_PAGEDOWN:
+			Game.scroll_log(-1)
+			return
 	if event is InputEventKey and event.keycode == KEY_ESCAPE:
 		if event.pressed and handle_esc():
 			return
@@ -861,6 +878,9 @@ func _start_fight(encounter_id: String) -> void:
 		_combat_menu.bind(_fight)
 	Game.mode = "combat"
 	_chrome.mode = ""
+	Game.push_log("FIGHT START")
+	if _fight != null and _fight.units.size() > 1:
+		Game.push_log(str(_fight.units[1].get("name", "FOE")))
 	if encounter_id == "enc_ford_bandit_bridge":
 		_mark("beat_ford")
 
@@ -915,7 +935,10 @@ func _on_victory() -> void:
 	if _fight != null:
 		_fight.sync_player(Game.session["party"][0])
 		var pc: Dictionary = Game.session["party"][0]
-		pc["cores"] = M7Cores.grant_xp(pc.get("cores", M7Cores.fresh(4)), int(M7Data.rules().get("victory_core_xp", 40)), M7Data.rules())
+		var gained := int(M7Data.rules().get("victory_core_xp", 40))
+		pc["cores"] = M7Cores.grant_xp(pc.get("cores", M7Cores.fresh(4)), gained, M7Data.rules())
+		Game.push_log("+%d XP" % gained)
+		Game.push_log("VICTORY")
 		_refill_mana(pc)
 	_clear_board()
 	_fight = null
@@ -925,6 +948,12 @@ func _on_victory() -> void:
 	elif zone == "reed_flats":
 		AquariusRules.mark_flats_cleared(Game.session)
 		Game.session["flags"]["reed_flats_cleared"] = true
+	elif zone == "situla":
+		Game.session["flags"]["situla_wolf_cleared"] = true
+		var cleared: Array = Game.session["world"].get("encounters_cleared", [])
+		if "enc_situla_wolf" not in cleared:
+			cleared.append("enc_situla_wolf")
+		Game.session["world"]["encounters_cleared"] = cleared
 	elif zone == "verdant_5b_heart":
 		Game.session["flags"]["alpha_cleared"] = true
 		Game.session["world"]["combat_wins_in_5a"] = int(Game.session["world"].get("combat_wins_in_5a", 0))
@@ -1160,8 +1189,21 @@ func _open_map() -> void:
 
 
 func _on_wheel(up: bool) -> void:
+	if Game.log_expanded:
+		Game.scroll_log(1 if up else -1)
+		return
 	if _map != null and _map.visible:
 		_map.on_wheel(up)
+
+
+func _is_section_key(event: InputEventKey) -> bool:
+	if event.unicode == 0x00A7:
+		return true
+	if event.keycode == KEY_QUOTELEFT or event.physical_keycode == KEY_QUOTELEFT:
+		return true
+	if event.keycode == KEY_SECTION or event.physical_keycode == KEY_SECTION:
+		return true
+	return false
 
 
 func _fast_travel(area_id: String) -> void:
@@ -1191,7 +1233,7 @@ func _pick_kingdom(kingdom_id: String) -> void:
 func _apply_aquarius(ch: String, zone: String) -> bool:
 	var role := ""
 	match ch:
-		"S":
+		"S", "P":
 			role = "sluicewright"
 		"U":
 			role = "cupbearer"
@@ -1458,6 +1500,8 @@ func _place_fights(zone_id: String) -> void:
 		_lay_encounter("enc_ley_watch", "", Vector2i(12, 8))
 	elif zone_id == "academy_yard":
 		_lay_encounter("enc_yard_spar", "", Vector2i(20, 16))
+	elif zone_id == "situla" and not bool(flags.get("situla_wolf_cleared", false)):
+		_lay_encounter("enc_situla_wolf", "situla_wolf_cleared", Vector2i(3, 20))
 	elif zone_id == "reed_flats" and not AquariusRules.flats_cleared(Game.session):
 		_lay_encounter("enc_reed_flats", "reed_flats_cleared", Vector2i(6, 10))
 	elif zone_id == "verdant_5b_heart" and not bool(flags.get("alpha_cleared", false)):
@@ -1583,6 +1627,8 @@ func _person_glyph(ch: String, zone_id: String) -> Dictionary:
 	if AquariusRules.is_aquarius_zone(zone_id):
 		match ch:
 			"S":
+				return {"role": "sluicewright", "color": Color(0.55, 0.42, 0.28)}
+			"P":
 				return {"role": "sluicewright", "color": Color(0.55, 0.42, 0.28)}
 			"U":
 				return {"role": "cupbearer", "color": Color(0.78, 0.72, 0.55)}
