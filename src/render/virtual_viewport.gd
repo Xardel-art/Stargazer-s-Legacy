@@ -8,6 +8,7 @@ signal pointer_moved(virtual_position: Vector2)
 signal pointer_left
 signal pointer_pressed(virtual_position: Vector2)
 signal pointer_released(virtual_position: Vector2)
+signal wheel(up: bool)
 
 var world: Node2D
 var hud_layer: CanvasLayer
@@ -104,6 +105,12 @@ func _on_gui(event: InputEvent) -> void:
 	if scale <= 0 or not (event is InputEventMouseButton):
 		return
 	var button := event as InputEventMouseButton
+	if button.button_index == MOUSE_BUTTON_WHEEL_UP and button.pressed and inside:
+		wheel.emit(true)
+		return
+	if button.button_index == MOUSE_BUTTON_WHEEL_DOWN and button.pressed and inside:
+		wheel.emit(false)
+		return
 	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if not inside:

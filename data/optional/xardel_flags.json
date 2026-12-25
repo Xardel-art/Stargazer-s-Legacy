@@ -6,7 +6,8 @@
     "imbued_attribute_policy": "auto"
   },
   "preset_uri": {
-    "display_name": "Uri",
+    "display_name": "Reed Wanderer",
+    "legacy_profile_name": "Uri",
     "species": "human",
     "path": "martialist",
     "stats": {

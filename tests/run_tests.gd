@@ -37,6 +37,9 @@ func _initialize() -> void:
 		"test_m7_combat",
 		"test_m7_turns",
 		"test_m7_playthrough",
+		"test_aquarius",
+		"test_mastery",
+		"test_methods_retaliation",
 	]:
 		_run(contract, load("res://tests/contracts/%s.gd" % contract), balance, failures)
 	if failures.is_empty():

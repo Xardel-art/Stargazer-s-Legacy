@@ -13,6 +13,10 @@ static func floor_path(zone_id: String, kind: String, x: int, y: int, width: int
 		return "res://assets/art/tilesets/tile_vent.png"
 	if kind == "dais":
 		return "res://assets/art/tilesets/tile_dais.png"
+	if AquariusRules.is_interior(zone_id):
+		return _interior_floor(zone_id, kind)
+	if _aquarius(zone_id):
+		return _aquarius_floor(kind, zone_id, x, y)
 	if zone_id == "whispering_ford":
 		if kind == "stone":
 			return _variant("tile_ford", x, y)
@@ -69,6 +73,8 @@ static func _variant(stem: String, x: int, y: int) -> String:
 
 
 static func prop_path(zone_id: String, kind: String, glyph: String, x: int = 0, y: int = 0) -> String:
+	if _aquarius(zone_id):
+		return _aquarius_prop(kind, glyph)
 	if kind == "wall":
 		var facade := building_path(zone_id, x, y)
 		if facade != "":
@@ -126,6 +132,12 @@ static func lamp_cells(zone_id: String) -> Array[Vector2i]:
 			return [Vector2i(6, 4), Vector2i(3, 6)]
 		"crossroads":
 			return [Vector2i(6, 12), Vector2i(10, 12), Vector2i(8, 15)]
+		"situla":
+			return [Vector2i(10, 11), Vector2i(13, 11), Vector2i(21, 18)]
+		"sadalsuud":
+			return [Vector2i(6, 15), Vector2i(16, 15), Vector2i(26, 15), Vector2i(11, 21), Vector2i(21, 21)]
+		"canal_road":
+			return [Vector2i(8, 3), Vector2i(12, 7), Vector2i(8, 11), Vector2i(12, 15)]
 		_:
 			return []
 
@@ -133,6 +145,14 @@ static func lamp_cells(zone_id: String) -> Array[Vector2i]:
 static func landmark_path(zone_id: String, kind: String, x: int) -> String:
 	if zone_id == "verdant_5b_heart" and kind == "dais" and x % 2 == 0:
 		return "res://assets/art/tilesets/prop_monolith.png"
+	if _aquarius(zone_id):
+		match kind:
+			"well":
+				return ""
+			"mill":
+				return ""
+			"aqueduct":
+				return ""
 	return ""
 
 
@@ -150,6 +170,8 @@ static func person_path(role: String) -> String:
 			return "res://assets/art/characters/npc_innkeeper.png"
 		"shrine":
 			return "res://assets/art/characters/npc_shrine.png"
+		"sluicewright", "cupbearer", "reedborn", "cisternkin", "warden", "customs", "villager", "guard":
+			return L3Look.path(L3Look.npc_stem(role), "s")
 		_:
 			return "res://assets/art/characters/npc_greeter.png"
 
@@ -178,6 +200,8 @@ static func foe_path(role: String, wide: bool = false) -> String:
 			return "res://assets/art/mobs/mantis.png"
 		"verdant_thorn_stag":
 			return "res://assets/art/mobs/stag.png"
+		"mob_timber_wolf":
+			return "res://assets/art/aquarius/characters/wolf_front.png"
 		_:
 			if wide:
 				return "res://assets/art/mobs/alpha.png"
@@ -185,6 +209,10 @@ static func foe_path(role: String, wide: bool = false) -> String:
 
 
 static func combat_foe_path(zone_id: String, unit: Dictionary) -> String:
+	if str(unit.get("unit_id", "")) == "mob_timber_wolf" or str(unit.get("name", "")) == "Timber Wolf":
+		return "res://assets/art/aquarius/characters/wolf_front.png"
+	if zone_id == "situla":
+		return "res://assets/art/aquarius/characters/wolf_front.png"
 	if zone_id == "verdant_5b_heart":
 		return "res://assets/art/mobs/alpha.png"
 	if zone_id == "ley_ruins":
@@ -210,6 +238,92 @@ static func node_icon(node_id: String) -> String:
 			return "res://assets/art/overworld/node_verdant.png"
 		_:
 			return "res://assets/art/overworld/node_academy.png"
+
+
+static func _aquarius(zone_id: String) -> bool:
+	return AquariusRules.is_aquarius_zone(zone_id)
+
+
+static func _interior_floor(zone_id: String, kind: String) -> String:
+	if kind == "exit_rug":
+		return "res://assets/art/aquarius/interiors/interior_exit_rug_64x32.png"
+	if zone_id == "situla_cottage_interior" or kind == "wood":
+		return "res://assets/art/aquarius/interiors/interior_wood_floor_64x32.png"
+	return "res://assets/art/aquarius/interiors/interior_stone_floor_64x32.png"
+
+
+static func _aquarius_floor(kind: String, zone_id: String = "", x: int = 0, y: int = 0) -> String:
+	var ground := kind
+	if kind in ["well", "aqueduct"]:
+		ground = "grass"
+	elif kind in ["lamp", "crate"]:
+		ground = _prop_ground(zone_id, kind, x, y)
+	elif kind in ["timber", "willow"]:
+		ground = "dirt" if kind == "willow" else "grass"
+	match ground:
+		"cobble", "stone":
+			return _ground_variant("tile_cobble", x, y)
+		"planks":
+			return "res://assets/art/aquarius/tiles/tile_planks.png"
+		"water":
+			return "res://assets/art/aquarius/tiles/tile_water.png"
+		"dirt":
+			return _ground_variant("tile_dirt", x, y)
+		_:
+			return _ground_variant("tile_grass", x, y)
+
+
+static func _ground_variant(stem: String, x: int, y: int) -> String:
+	var pick := absi((x * 73856093) ^ (y * 19349663)) % 2
+	if pick == 1:
+		return "res://assets/art/aquarius/tiles/%s_v2.png" % stem
+	return "res://assets/art/aquarius/tiles/%s.png" % stem
+
+
+static func _prop_ground(zone_id: String, kind: String, x: int, y: int) -> String:
+	if kind == "crate" and ((zone_id == "situla" and y >= 18) or (zone_id == "sadalsuud" and y >= 24)):
+		return "planks"
+	if kind == "lamp" and zone_id == "situla" and y >= 18:
+		return "planks"
+	if kind == "lamp" and zone_id == "canal_road":
+		return "cobble"
+	return "cobble"
+
+
+static func _aquarius_prop(kind: String, _glyph: String) -> String:
+	match kind:
+		"wall":
+			return "res://assets/art/aquarius/props/stone_timber_wall.png"
+		"timber":
+			return "res://assets/art/aquarius/props/tree_broadleaf_large.png"
+		"willow":
+			return "res://assets/art/aquarius/props/tree_willow_canal_large.png"
+		"lamp":
+			return "res://assets/art/aquarius/props/streetlamp.png"
+		"crate":
+			return "res://assets/art/aquarius/props/village_props_cluster.png"
+		"well":
+			return "res://assets/art/aquarius/buildings/situla_wellhead_large.png"
+		"mill":
+			return "res://assets/art/aquarius/buildings/situla_mill_large.png"
+		"aqueduct":
+			return "res://assets/art/aquarius/buildings/sadalsuud_aqueduct_arch_large.png"
+		"hearth":
+			return "res://assets/art/aquarius/interiors/interior_hearth_prop.png"
+		"table":
+			return "res://assets/art/aquarius/interiors/interior_table_prop.png"
+		"bed":
+			return "res://assets/art/aquarius/interiors/interior_bed_prop.png"
+		"workbench":
+			return "res://assets/art/aquarius/interiors/interior_workbench_prop.png"
+		"shelf":
+			return "res://assets/art/aquarius/interiors/interior_shelf_prop.png"
+		"barrels":
+			return "res://assets/art/aquarius/interiors/interior_barrels_prop.png"
+		"interior_wall":
+			return ""
+		_:
+			return "res://assets/art/aquarius/props/village_props_cluster.png"
 
 
 static func _ford_water(x: int, y: int) -> bool:

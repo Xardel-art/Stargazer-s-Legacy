@@ -1,0 +1,71 @@
+{
+  "$schema": "schemas/aquarius_buildings.schema.json",
+  "id": "aquarius_buildings",
+  "buildings": [
+    {
+      "id": "situla_mill",
+      "exterior_zone": "situla",
+      "sprite": "res://assets/art/aquarius/buildings/situla_mill_large.png",
+      "x": 7,
+      "y": 9,
+      "door_x": 8,
+      "door_y": 10,
+      "interior_zone": "situla_mill_interior",
+      "return_x": 8,
+      "return_y": 11,
+      "footprint": [[5,6],[6,6],[7,6],[8,6],[9,6],[5,7],[6,7],[7,7],[8,7],[9,7],[5,8],[6,8],[7,8],[8,8],[9,8],[5,9],[6,9],[7,9],[8,9],[9,9]]
+    },
+    {
+      "id": "situla_cottage",
+      "exterior_zone": "situla",
+      "sprite": "res://assets/art/aquarius/buildings/situla_cottage_large.png",
+      "x": 16,
+      "y": 9,
+      "door_x": 16,
+      "door_y": 10,
+      "interior_zone": "situla_cottage_interior",
+      "return_x": 16,
+      "return_y": 11,
+      "footprint": [[14,6],[15,6],[16,6],[17,6],[18,6],[14,7],[15,7],[16,7],[17,7],[18,7],[14,8],[15,8],[16,8],[17,8],[18,8],[14,9],[15,9],[16,9],[17,9],[18,9]]
+    },
+    {
+      "id": "situla_wellhead",
+      "exterior_zone": "situla",
+      "sprite": "res://assets/art/aquarius/buildings/situla_wellhead_large.png",
+      "x": 19,
+      "y": 11,
+      "door_x": -1,
+      "door_y": -1,
+      "interior_zone": "",
+      "return_x": 19,
+      "return_y": 12,
+      "footprint": [[19,11]]
+    },
+    {
+      "id": "sadalsuud_aqueduct",
+      "exterior_zone": "sadalsuud",
+      "sprite": "res://assets/art/aquarius/buildings/sadalsuud_aqueduct_arch_large.png",
+      "x": 16,
+      "y": 8,
+      "door_x": -1,
+      "door_y": -1,
+      "interior_zone": "",
+      "return_x": 16,
+      "return_y": 9,
+      "footprint": [[13,5],[14,5],[15,5],[16,5],[17,5],[18,5],[19,5],[13,6],[14,6],[15,6],[16,6],[17,6],[18,6],[19,6],[13,7],[14,7],[18,7],[19,7],[13,8],[14,8],[18,8],[19,8]]
+    },
+    {
+      "id": "sadalsuud_guild",
+      "exterior_zone": "sadalsuud",
+      "sprite": "res://assets/art/aquarius/buildings/situla_cottage_large.png",
+      "x": 8,
+      "y": 19,
+      "door_x": 8,
+      "door_y": 20,
+      "interior_zone": "sadalsuud_guild_interior",
+      "return_x": 8,
+      "return_y": 21,
+      "footprint": [[6,16],[7,16],[8,16],[9,16],[10,16],[6,17],[7,17],[8,17],[9,17],[10,17],[6,18],[7,18],[8,18],[9,18],[10,18],[6,19],[7,19],[8,19],[9,19],[10,19]]
+    }
+  ]
+}

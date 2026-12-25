@@ -32,11 +32,11 @@ func _process(_delta: float) -> void:
 	_weapon.flip_h = flip
 	_shield.flip_h = flip
 	_wound.flip_h = flip
-	var weapon := str(pc.get("equipped_weapon", pc.get("weapon", "sword")))
-	_show(_weapon, _gear_path(weapon))
-	var shield := str(pc.get("shield", "none"))
-	_show(_shield, "res://assets/art/characters/gear_shield.png" if shield != "none" else "")
+	# Painterly L3 figures keep weapons sheathed as drawn. No floating gear overlay.
+	_weapon.visible = false
+	_shield.visible = false
 	_show(_wound, _wound_path(_hp_frac(pc)))
+	_align_to_host()
 
 
 static func wound_frac(unit: Dictionary) -> float:
@@ -72,7 +72,7 @@ func _layer() -> Sprite2D:
 	var sprite := Sprite2D.new()
 	sprite.centered = false
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	sprite.position = Vector2(-32, -80)
+	sprite.position = Vector2(-16, -58)
 	add_child(sprite)
 	return sprite
 
@@ -139,13 +139,29 @@ func _hp_frac(unit: Dictionary) -> float:
 	return hp / max_hp
 
 
+func _align_to_host() -> void:
+	var host := get_parent()
+	if host == null:
+		return
+	for child in host.get_children():
+		if child is Sprite2D and (child as Sprite2D).texture != null and (child as Sprite2D).name != "Wound":
+			var sprite := child as Sprite2D
+			var pos := Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
+			_weapon.position = pos
+			_shield.position = pos
+			_wound.position = pos
+			return
+
+
 func _mirrored() -> bool:
 	var host := get_parent()
 	if host == null:
 		return false
 	for child in host.get_children():
-		if child is Sprite2D and (child as Sprite2D).hframes == 4:
-			return int((child as Sprite2D).frame) % 2 == 1
+		if child is Sprite2D and (child as Sprite2D).texture != null and (child as Sprite2D).name != "Wound":
+			if (child as Sprite2D).hframes == 4:
+				return int((child as Sprite2D).frame) % 2 == 1
+			return (child as Sprite2D).flip_h
 	return false
 
 

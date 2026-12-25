@@ -1,0 +1,19 @@
+{
+  "$schema": "schemas/aquarius_kingdoms.schema.json",
+  "id": "zodiac_kingdoms",
+  "default_kingdom": "aquarius",
+  "kingdoms": [
+    {"id": "aquarius", "name": "Aquarius", "capital": "Sadalsuud", "village": "Situla", "playable": true, "status": "Playable"},
+    {"id": "aries", "name": "Aries", "capital": "Hamal", "village": "Bharani", "playable": false, "status": "Coming Soon"},
+    {"id": "taurus", "name": "Taurus", "capital": "Aldebaran", "village": "Celaeno", "playable": false, "status": "Coming Soon"},
+    {"id": "gemini", "name": "Gemini", "capital": "Pollux", "village": "Propus", "playable": false, "status": "Coming Soon"},
+    {"id": "cancer", "name": "Cancer", "capital": "Tarf", "village": "Acubens", "playable": false, "status": "Coming Soon"},
+    {"id": "leo", "name": "Leo", "capital": "Regulus", "village": "Alterf", "playable": false, "status": "Coming Soon"},
+    {"id": "virgo", "name": "Virgo", "capital": "Spica", "village": "Syrma", "playable": false, "status": "Coming Soon"},
+    {"id": "libra", "name": "Libra", "capital": "Zubeneschamali", "village": "Brachium", "playable": false, "status": "Coming Soon"},
+    {"id": "scorpio", "name": "Scorpio", "capital": "Antares", "village": "Alniyat", "playable": false, "status": "Coming Soon"},
+    {"id": "sagittarius", "name": "Sagittarius", "capital": "Kaus Australis", "village": "Arkab", "playable": false, "status": "Coming Soon"},
+    {"id": "capricorn", "name": "Capricorn", "capital": "Deneb Algedi", "village": "Algedi", "playable": false, "status": "Coming Soon"},
+    {"id": "pisces", "name": "Pisces", "capital": "Alpherg", "village": "Revati", "playable": false, "status": "Coming Soon"}
+  ]
+}

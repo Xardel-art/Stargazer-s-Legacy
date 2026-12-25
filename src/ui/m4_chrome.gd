@@ -10,9 +10,12 @@ var odds_line := ""
 var lines: Array = []
 var custom := false
 var hover_id := ""
+var hover_point := Vector2(-1, -1)
 var result_shown := false
 var cursor := 0
 var sheet: Array = []
+var kingdom_id := "aquarius"
+var kingdom_note := ""
 const HINT := "CLICK OR ENTER. ESC CLOSE"
 const SHEET_PITCH := 18
 
@@ -35,6 +38,7 @@ func _draw() -> void:
 	_panel(panel)
 	for row in targets():
 		_paint_target(row)
+	_status_tooltip()
 	if panel.size.x > 0:
 		if mode == "inventory" or mode == "combat_bag":
 			PixelChrome.divider(self, panel.position.x + 12, panel.position.y + 34, panel.size.x - 24, DataIndex.art["palette"])
@@ -56,7 +60,7 @@ func targets() -> Array:
 		_ritual_targets(out, panel)
 	elif mode == "notes":
 		_note_targets(out, panel)
-	elif mode == "travel" or mode == "shop" or mode == "talk":
+	elif mode == "travel" or mode == "shop" or mode == "talk" or mode == "choice":
 		_list_targets(out, panel)
 	return out
 
@@ -98,31 +102,49 @@ func _panel_rect() -> Rect2i:
 		return Rect2i(48, 40, 672, 352)
 	if mode == "ritual":
 		return Rect2i(96, 56, 576, 312)
-	if mode == "travel" or mode == "shop" or mode == "talk":
+	if mode == "travel" or mode == "shop" or mode == "talk" or mode == "choice":
 		return Rect2i(96, 56, 576, 320)
 	return Rect2i()
 
 
 func _creation_targets(out: Array) -> void:
-	var y := 72
+	out.append({"id": "kingdom_title", "rect": Rect2(48, 36, 300, 20), "label": "STARTING KINGDOM", "hot": false})
+	var kingdoms: Array = AquariusRules.kingdoms()
+	for i in kingdoms.size():
+		var row: Dictionary = kingdoms[i]
+		var playable := bool(row.get("playable", false))
+		var label := str(row.get("name", "")).to_upper()
+		if playable:
+			label += " %s" % str(row.get("village", "")).to_upper()
+		else:
+			label += " SOON"
+		out.append({
+			"id": "kingdom_%s" % str(row.get("id", "")),
+			"rect": Rect2(48, 56 + i * 22, 300, 20),
+			"label": label,
+			"hot": str(row.get("id", "")) == kingdom_id,
+		})
+	if kingdom_note != "":
+		out.append({"id": "kingdom_note", "rect": Rect2(360, 320, 340, 18), "label": kingdom_note, "hot": false})
+	var y := 56
 	var presets: Array = CreationCatalog.presets()
 	for i in presets.size():
-		out.append({"id": "preset_%d" % i, "rect": Rect2(48, y, 600, 24), "label": "%d %s" % [i + 1, str(presets[i]["display_name"])], "hot": i == tab and not custom})
+		out.append({"id": "preset_%d" % i, "rect": Rect2(360, y, 340, 24), "label": "%d %s" % [i + 1, str(presets[i]["display_name"])], "hot": i == tab and not custom})
 		y += 24
-	out.append({"id": "customize", "rect": Rect2(48, y + 8, 360, 24), "label": "5 %s" % _ui("customize"), "hot": custom})
+	out.append({"id": "customize", "rect": Rect2(360, y + 8, 300, 24), "label": "5 %s" % _ui("customize"), "hot": custom})
 	if not custom:
 		return
 	var species_name := ""
 	if lines.size() > 0:
 		species_name = str(lines[0])
-	out.append({"id": "species", "rect": Rect2(48, y + 40, 400, 24), "label": species_name, "hot": hover_id == "species"})
+	out.append({"id": "species", "rect": Rect2(360, y + 40, 300, 24), "label": species_name, "hot": hover_id == "species"})
 	var stat_y := y + 72
 	for i in range(1, mini(lines.size(), 6)):
-		out.append({"id": "stat_%d" % (i - 1), "rect": Rect2(48, stat_y, 300, 24), "label": str(lines[i]), "hot": (i - 1) == cursor})
-		out.append({"id": "minus_%d" % (i - 1), "rect": Rect2(380, stat_y, 32, 24), "label": "-", "hot": false})
-		out.append({"id": "plus_%d" % (i - 1), "rect": Rect2(420, stat_y, 32, 24), "label": "+", "hot": false})
+		out.append({"id": "stat_%d" % (i - 1), "rect": Rect2(360, stat_y, 180, 24), "label": str(lines[i]), "hot": (i - 1) == cursor})
+		out.append({"id": "minus_%d" % (i - 1), "rect": Rect2(548, stat_y, 32, 24), "label": "-", "hot": false})
+		out.append({"id": "plus_%d" % (i - 1), "rect": Rect2(584, stat_y, 32, 24), "label": "+", "hot": false})
 		stat_y += 24
-	out.append({"id": "confirm", "rect": Rect2(48, stat_y + 4, 180, 24), "label": "[CONFIRM]", "hot": false})
+	out.append({"id": "confirm", "rect": Rect2(360, stat_y + 4, 180, 24), "label": "[CONFIRM]", "hot": false})
 
 
 func _inventory_targets(out: Array, combat: bool) -> void:
@@ -157,9 +179,9 @@ func _sheet_targets(out: Array, panel: Rect2i) -> void:
 		var y := top + int(field.get("row", 0)) * SHEET_PITCH
 		out.append({
 			"id": str(field.get("id", "")),
-			"rect": Rect2(x, y, PixelFont.width(label) + 2, SHEET_PITCH),
+			"rect": Rect2(x, y, 280, SHEET_PITCH),
 			"label": label,
-			"hot": bool(field.get("hot", false)),
+			"hot": bool(field.get("hot", false)) or hover_id == str(field.get("id", "")),
 		})
 
 
@@ -201,7 +223,7 @@ func _paint_target(row: Dictionary) -> void:
 		PixelChrome.panel(self, Rect2i(int(rect.position.x), int(rect.position.y), int(rect.size.x), int(rect.size.y)), DataIndex.art["palette"], hot)
 		_text(int(rect.position.x) + 4, int(rect.position.y) + 4, str(row["label"]), _col("brass_hi") if hot else _col("brass"))
 		return
-	if id == "title" or id == "odds" or id == "note" or id == "badge" or id == "empty":
+	if id == "title" or id == "odds" or id == "note" or id == "badge" or id == "empty" or id == "kingdom_title" or id == "kingdom_note":
 		var quiet: Rect2 = row["rect"]
 		_text(int(quiet.position.x), int(quiet.position.y), str(row["label"]), _col("brass_hi"))
 		return
@@ -209,9 +231,42 @@ func _paint_target(row: Dictionary) -> void:
 	var active: bool = bool(row.get("hot", false)) or hover_id == id
 	if active:
 		draw_rect(rect, _col("slate_mid"), true)
-	var marked := id.begins_with("preset_") or id.begins_with("row_") or id.begins_with("item_") or id.begins_with("stat_") or id == "customize" or id == "species"
+	var marked := id.begins_with("preset_") or id.begins_with("row_") or id.begins_with("item_") or id.begins_with("stat_") or id.begins_with("kingdom_") or id == "customize" or id == "species"
 	var prefix := ("> " if active else "  ") if marked else ""
 	_text(int(rect.position.x) + 2, int(rect.position.y) + 4, prefix + str(row["label"]), _col("brass_hi") if active else _col("brass"))
+
+
+func _status_tooltip() -> void:
+	if tab != StatusSheet.TAB:
+		return
+	if mode != "inventory" and mode != "combat_bag":
+		return
+	var tip := StatusSheet.tooltip(Game.session, hover_id)
+	if tip.is_empty() or hover_point.x < 0.0:
+		return
+	var lines: PackedStringArray = [str(tip.get("title", ""))]
+	for wrapped in PixelFont.wrap(str(tip.get("body", "")), 220):
+		lines.append(wrapped)
+	lines.append(str(tip.get("detail", "")))
+	var width := 0
+	for line in lines:
+		width = maxi(width, PixelFont.width(line, 1))
+	width += 12
+	var height := 8 + lines.size() * 10
+	var x := int(hover_point.x) + 14
+	var y := int(hover_point.y) + 16
+	if x + width > 764:
+		x = 764 - width
+	if y + height > 428:
+		y = 428 - height
+	x = maxi(4, x)
+	y = maxi(4, y)
+	draw_rect(Rect2(x, y, width, height), Color(0.08, 0.07, 0.09, 0.94), true)
+	draw_rect(Rect2(x, y, width, height), Color(0.72, 0.58, 0.28, 1), false)
+	var text_y := y + 4
+	for i in lines.size():
+		PixelFont.draw(self, Vector2i(x + 6, text_y), lines[i], Color(0.9, 0.84, 0.68, 1) if i > 0 else Color(0.86, 0.72, 0.38, 1), 1)
+		text_y += 10
 
 
 func _panel(rect: Rect2i) -> void:

@@ -18,20 +18,30 @@ static func apply_player(pc: Dictionary) -> Dictionary:
 	pc["combinations"] = kit.get("combinations", []).duplicate()
 	pc["talismans"] = kit.get("talismans", []).duplicate(true)
 	pc["m7_arts"] = kit.get("weapon_arts", []).duplicate()
+	if typeof(pc.get("methods")) != TYPE_DICTIONARY:
+		pc["methods"] = {"equipped_id": "method_basic_sword", "learned": []}
 	pc["methods"]["equipped_id"] = "method_basic_sword"
 	pc["methods"]["learned"] = []
 	for method_id in kit.get("methods", []):
 		pc["methods"]["learned"].append({"method_id": str(method_id), "uses": 0, "pips": 0})
-	pc["mana_reserve"] = M7Formulas.mana_max(pc["stats"], pc["cores"], rules)
+	pc["known_methods"] = kit.get("methods", ["method_basic_sword", "method_twin_fang"]).duplicate()
+	pc["main_method_id"] = "method_basic_sword"
+	M7Methods.ensure(pc)
+	M7Mastery.ensure(pc)
+	M7Mastery.seed_known(pc)
+	var mastery := float(pc.get("mastery", 0.0))
+	pc["mana_reserve"] = M7Formulas.mana_max(pc["stats"], pc["cores"], rules, mastery)
 	pc["mana_reserve_max"] = int(pc["mana_reserve"])
 	var passives := M7Cores.passives(pc["cores"])
-	pc["hp"] = M7Formulas.hp_max(pc["stats"], pc["cores"], rules, passives)
+	pc["hp"] = M7Formulas.hp_max(pc["stats"], pc["cores"], rules, passives, mastery)
 	pc["m7_ready"] = true
 	return pc
 
 
 static func ensure(pc: Dictionary) -> Dictionary:
 	if bool(pc.get("m7_ready", false)) and typeof(pc.get("cores")) == TYPE_DICTIONARY:
+		M7Mastery.ensure(pc)
+		M7Methods.ensure(pc)
 		return pc
 	return apply_player(pc)
 

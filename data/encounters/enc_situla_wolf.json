@@ -1,0 +1,21 @@
+{
+  "$schema": "schemas/encounter.schema.json",
+  "id": "enc_situla_wolf",
+  "display_name": "Timber Wolf",
+  "phase": 1,
+  "zone_id": "situla",
+  "teach": ["rps"],
+  "grid": {"engagement": {"x": 5, "y": 19, "w": 6, "h": 5}},
+  "units": [
+    {"unit_id": "mob_timber_wolf", "x": 8, "y": 22, "facing": "ne"}
+  ],
+  "victory": "wipe_or_rout",
+  "retreat": true,
+  "rewards": {
+    "xp": 25,
+    "gold": 6,
+    "loot_table_id": "loot_ford_martialist",
+    "drops": []
+  },
+  "on_clear_set_flag": "situla_wolf_cleared"
+}

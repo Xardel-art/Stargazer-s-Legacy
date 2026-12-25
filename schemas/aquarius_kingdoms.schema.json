@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aquarius_kingdoms.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "default_kingdom", "kingdoms"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string" },
+    "default_kingdom": { "type": "string" },
+    "kingdoms": { "type": "array", "minItems": 12, "maxItems": 12 }
+  }
+}

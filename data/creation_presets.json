@@ -3,7 +3,7 @@
   "presets": [
     {
       "id": "preset_blade",
-      "display_name": "Blade Student",
+      "display_name": "Canal Blade",
       "path": "martialist",
       "species": "human",
       "stats": {
@@ -19,7 +19,7 @@
     },
     {
       "id": "preset_fist",
-      "display_name": "Fist Student",
+      "display_name": "Reed Fist",
       "path": "martialist",
       "species": "human",
       "stats": {
@@ -35,7 +35,7 @@
     },
     {
       "id": "preset_mage",
-      "display_name": "Circle Student",
+      "display_name": "Cistern Circle",
       "path": "mage",
       "species": "human",
       "stats": {

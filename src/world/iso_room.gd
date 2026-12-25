@@ -15,6 +15,7 @@ var _width := 0
 var _height := 0
 var _origin := Vector2.ZERO
 var _blocked := {}
+var _solid_cells := {}
 var _tiles := {}
 var _elevation := {}
 var _tile := Vector2i.ZERO
@@ -39,8 +40,10 @@ func setup(zone: Dictionary) -> void:
 	_rows = PackedStringArray(zone["rows"])
 	for entry in zone["blocked"]:
 		_blocked[str(entry)] = true
+	_solid_cells.clear()
 	_tiles = zone["tiles"]
 	_elevation = zone.get("elevation", {})
+	_stamp_building_footprints()
 	var spawn: Dictionary = zone["spawn"]
 	_tile = Vector2i(int(spawn["x"]), int(spawn["y"]))
 	_origin = Vector2(32 + (_height - 1) * 32, 48)
@@ -138,15 +141,22 @@ func place_markers(cells: Array) -> void:
 		var host := _marker_host(Vector2i(int(entry["x"]), int(entry["y"])), "person", str(entry.get("role", "")))
 		if host == null:
 			continue
-		var path := WorldLook.person_path(str(entry.get("role", "")))
-		if not FileAccess.file_exists(path):
-			path = "res://assets/art/characters/pc_hood.png"
-		var sprite := _sprite_tex(path, false)
-		if path.ends_with("pc_hood.png"):
-			sprite.hframes = 4
-			sprite.vframes = 2
-			sprite.frame = 0
-		sprite.position = Vector2(-32, -80)
+		var role := str(entry.get("role", ""))
+		var stem := L3Look.npc_stem(role)
+		var sprite: Sprite2D
+		if stem != "":
+			sprite = Sprite2D.new()
+			L3Look.apply(sprite, stem, "s")
+		else:
+			var path := WorldLook.person_path(role)
+			if not FileAccess.file_exists(path):
+				path = L3Look.path("player", "s")
+			sprite = _sprite_tex(path, false)
+			if sprite.texture != null:
+				sprite.position = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
+		var shade := _contact_shadow_sprite(14.0)
+		shade.z_index = -3
+		host.add_child(shade)
 		host.add_child(sprite)
 
 
@@ -368,9 +378,7 @@ func _place(t: float, a: Vector2i, b: Vector2i, elevation: int) -> void:
 	var my := lerpf(float(a.y), float(b.y), t)
 	var foot := IsoMath.project(mx, my, elevation, _origin, Balance.data)
 	_host.position = Vector2(roundf(foot.x), roundf(foot.y))
-	var column: int = int({"se": 0, "sw": 1, "nw": 2, "ne": 3}.get(_facing, 0))
-	var row := 1 if _stepping and _step_t > 0.5 else 0
-	_sprite.frame = row * 4 + column
+	L3Look.apply(_sprite, "player", _facing)
 
 
 func _build() -> void:
@@ -397,14 +405,22 @@ func _build() -> void:
 			var zone_id := str(_zone.get("id", ""))
 			var floor := _sprite_tex(WorldLook.floor_path(zone_id, kind, x, y, _width, _height, _paved_edge(zone_id, kind, x, y)), true)
 			floor.position = Vector2(roundf(foot.x), roundf(foot.y))
+			if kind == "water" and AquariusRules.is_aquarius_zone(zone_id) and not Game.session.is_empty():
+				floor.modulate = AquariusRules.water_tint(Game.session)
 			floors.add_child(floor)
-			if kind == "wall" or kind == "timber" or kind == "boiler" or kind == "lamp" or kind == "crate":
+			if kind in ["timber", "willow", "lamp", "well", "crate"] or kind == "building":
+				_place_contact_shadow(floors, foot, 18.0)
+			if AquariusRules.is_interior(zone_id) and kind == "interior_wall":
+				_place_interior_walls(actors, x, y, foot)
+			elif kind == "wall" or kind == "timber" or kind == "willow" or kind == "boiler" or kind == "lamp" or kind == "crate" or kind == "hearth" or kind == "table" or kind == "bed" or kind == "workbench" or kind == "shelf" or kind == "barrels":
 				var host := Node2D.new()
 				host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 32.0))
-				var prop := _sprite_tex(WorldLook.prop_path(zone_id, kind, ch, x, y), false)
-				_anchor_on_tile(prop)
-				host.add_child(prop)
-				actors.add_child(host)
+				var prop_path := WorldLook.prop_path(zone_id, kind, ch, x, y)
+				if prop_path != "":
+					var prop := _sprite_tex(prop_path, false)
+					_anchor_on_tile(prop)
+					host.add_child(prop)
+					actors.add_child(host)
 			var landmark := WorldLook.landmark_path(zone_id, kind, x)
 			if landmark != "":
 				var mark_host := Node2D.new()
@@ -415,18 +431,19 @@ func _build() -> void:
 				actors.add_child(mark_host)
 	_place_streetlamps(actors)
 	_bounds = Rect2(min_p, max_p - min_p)
+	_place_buildings(actors)
 	_host = Node2D.new()
 	_host.name = "Walker"
 	actors.add_child(_host)
 	_marker = _sprite_tex("res://assets/art/tilesets/tile_select.png", true)
 	_marker.z_index = -1
 	_host.add_child(_marker)
-	_sprite = _sprite_tex("res://assets/art/characters/pc_hood.png", false)
-	_sprite.hframes = 4
-	_sprite.vframes = 2
-	_sprite.frame = 0
-	_sprite.position = Vector2(-32, -80)
+	_sprite = Sprite2D.new()
+	L3Look.apply(_sprite, "player", _facing)
 	_host.add_child(_sprite)
+	var contact := _contact_shadow_sprite(16.0)
+	contact.z_index = -3
+	_host.add_child(contact)
 	var dress := FigureDress.new()
 	dress.name = "FigureDress"
 	_host.add_child(dress)
@@ -460,9 +477,109 @@ func _sprite_tex(path: String, centered: bool) -> Sprite2D:
 	return sprite
 
 
+func _stamp_building_footprints() -> void:
+	var zone_id := str(_zone.get("id", ""))
+	for row in AquariusRules.buildings_on(zone_id):
+		for cell in row.get("footprint", []):
+			if typeof(cell) != TYPE_ARRAY or cell.size() < 2:
+				continue
+			var at := Vector2i(int(cell[0]), int(cell[1]))
+			if at.x == int(row.get("door_x", -1)) and at.y == int(row.get("door_y", -1)):
+				continue
+			_solid_cells["%d,%d" % [at.x, at.y]] = true
+
+
+func _building_sort_cell(row: Dictionary) -> Vector2i:
+	var best := Vector2i(int(row.get("x", 0)), int(row.get("y", 0)))
+	for cell in row.get("footprint", []):
+		if typeof(cell) != TYPE_ARRAY or cell.size() < 2:
+			continue
+		var at := Vector2i(int(cell[0]), int(cell[1]))
+		if at.y > best.y or (at.y == best.y and at.x > best.x):
+			best = at
+	return best
+
+
+func _place_interior_walls(actors: Node2D, x: int, y: int, foot: Vector2) -> void:
+	# NW back edge runs down the left side; NE back edge runs along the top.
+	if x == 0:
+		_add_wall_sprite(actors, "res://assets/art/aquarius/interiors/interior_wall_nw.png", Vector2(foot.x - 32.0, foot.y - 75.0))
+	if y == 0:
+		_add_wall_sprite(actors, "res://assets/art/aquarius/interiors/interior_wall_ne.png", Vector2(foot.x - 1.0, foot.y - 16.0 - 59.0))
+
+
+func _add_wall_sprite(actors: Node2D, path: String, at: Vector2) -> void:
+	if not FileAccess.file_exists(path):
+		return
+	var host := Node2D.new()
+	host.position = Vector2(roundf(at.x), roundf(at.y))
+	host.z_index = -1
+	var sprite := _sprite_tex(path, false)
+	sprite.position = Vector2.ZERO
+	host.add_child(sprite)
+	actors.add_child(host)
+
+
+func _place_contact_shadow(floors: Node2D, foot: Vector2, radius: float) -> void:
+	var shadow := _contact_shadow_sprite(radius)
+	shadow.position = Vector2(roundf(foot.x), roundf(foot.y + 2.0))
+	shadow.z_index = 2
+	floors.add_child(shadow)
+
+
+func _contact_shadow_sprite(radius: float) -> Sprite2D:
+	var image := Image.create(int(radius * 2.0), int(radius), false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var cx := radius
+	var cy := radius * 0.5
+	for py in image.get_height():
+		for px in image.get_width():
+			var dx := (float(px) - cx) / radius
+			var dy := (float(py) - cy) / (radius * 0.45)
+			var d := dx * dx + dy * dy
+			if d <= 1.0:
+				image.set_pixel(px, py, Color(0.12, 0.09, 0.06, 0.28 * (1.0 - d)))
+	var sprite := Sprite2D.new()
+	sprite.texture = ImageTexture.create_from_image(image)
+	sprite.centered = true
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.position = Vector2(0, 2)
+	return sprite
+
+
+func _place_buildings(actors: Node2D) -> void:
+	var zone_id := str(_zone.get("id", ""))
+	for row in AquariusRules.buildings_on(zone_id):
+		var path := str(row.get("sprite", ""))
+		if path == "" or not FileAccess.file_exists(path):
+			continue
+		var host := Node2D.new()
+		var sort_cell := _building_sort_cell(row)
+		var foot := IsoMath.project(sort_cell.x, sort_cell.y, 0, _origin, Balance.data)
+		host.position = Vector2(roundf(foot.x), roundf(foot.y))
+		host.set_meta("kind", "building")
+		host.set_meta("role", str(row.get("id", "")))
+		var sprite := _sprite_tex(path, false)
+		_anchor_on_tile(sprite)
+		host.add_child(sprite)
+		actors.add_child(host)
+		var floor_layer := get_node_or_null("Floors") as Node2D
+		if floor_layer != null:
+			_place_contact_shadow(floor_layer, foot, 28.0)
+		if sprite.texture != null:
+			var top := host.position.y - float(sprite.texture.get_height())
+			var half := float(sprite.texture.get_width()) * 0.5
+			_bounds = _bounds.expand(Vector2(host.position.x - half, top))
+			_bounds = _bounds.expand(Vector2(host.position.x + half, host.position.y + 8.0))
+
+
 func _place_streetlamps(actors: Node2D) -> void:
 	var zone_id := str(_zone.get("id", ""))
-	for cell in WorldLook.lamp_cells(zone_id):
+	var lamps: Array = WorldLook.lamp_cells(zone_id)
+	if AquariusRules.is_aquarius_zone(zone_id) and not Game.session.is_empty():
+		for extra in AquariusRules.extra_lamps(zone_id, Game.session):
+			lamps.append(extra)
+	for cell in lamps:
 		if not _walkable(cell):
 			continue
 		var host := Node2D.new()
@@ -471,6 +588,9 @@ func _place_streetlamps(actors: Node2D) -> void:
 		host.set_meta("kind", "lamp")
 		var lamp := _sprite_tex(WorldLook.prop_path(zone_id, "lamp", "L", cell.x, cell.y), false)
 		_anchor_on_tile(lamp)
+		var shade := _contact_shadow_sprite(12.0)
+		shade.z_index = -3
+		host.add_child(shade)
 		host.add_child(lamp)
 		actors.add_child(host)
 
@@ -520,6 +640,8 @@ func _elev_at(x: int, y: int) -> int:
 
 func _walkable(cell: Vector2i) -> bool:
 	if cell.x < 0 or cell.y < 0 or cell.x >= _width or cell.y >= _height:
+		return false
+	if _solid_cells.has("%d,%d" % [cell.x, cell.y]):
 		return false
 	return not _blocked.has(_rows[cell.y].substr(cell.x, 1))
 

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aquarius_dialogue.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "npcs", "resolutions"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string" },
+    "npcs": { "type": "object" },
+    "resolutions": { "type": "object" }
+  }
+}

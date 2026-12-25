@@ -1,0 +1,64 @@
+{
+  "$schema": "schemas/zone.schema.json",
+  "id": "sadalsuud_guild_interior",
+  "display_name": "Sadalsuud Guild Hall",
+  "phase": 1,
+  "kind": "hub",
+  "year_sc": 1017,
+  "size": {
+    "w": 7,
+    "h": 7
+  },
+  "tile_size": {
+    "w": 64,
+    "h": 32
+  },
+  "tileset_id": "tilesets/aquarius",
+  "density": "D0",
+  "day_night": true,
+  "stealth_enabled": false,
+  "exits": [
+    {
+      "id": "interior_exit",
+      "x": 3,
+      "y": 6,
+      "to": "interior:exit"
+    }
+  ],
+  "rows": [
+    "#######",
+    "#F...S#",
+    "#B...Y#",
+    "#..Q..#",
+    "#P..E.#",
+    "#.....#",
+    "#..X..#"
+  ],
+  "spawn": {
+    "x": 3,
+    "y": 5
+  },
+  "blocked": [
+    "#",
+    "F",
+    "Q",
+    "J",
+    "Y",
+    "S",
+    "B"
+  ],
+  "elevation": {},
+  "tiles": {
+    "#": "interior_wall",
+    ".": "stone",
+    "F": "hearth",
+    "Q": "table",
+    "J": "bed",
+    "Y": "workbench",
+    "X": "exit_rug",
+    "S": "shelf",
+    "B": "barrels",
+    "E": "stone",
+    "P": "stone"
+  }
+}

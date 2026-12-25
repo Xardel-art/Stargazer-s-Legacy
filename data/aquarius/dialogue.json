@@ -1,0 +1,65 @@
+{
+  "$schema": "schemas/aquarius_dialogue.schema.json",
+  "id": "aquarius_dialogue",
+  "npcs": {
+    "sluicewright": {
+      "name": "Master Bren",
+      "guild": "Sluicewright Guild",
+      "idle": ["The lower locks are losing pressure.", "Come see the mill wheel with me."],
+      "quest": ["Raiders siphon the Reed-Flats bypass.", "Clear them, then take the Canal Road north."],
+      "free_sluices": ["The canal runs free again.", "Open water beats a locked valve."],
+      "brass_steam_locks": ["The brass locks hold a steady head.", "Metered flow keeps the mill turning."],
+      "seal_high_cisterns": ["The high cisterns stay shut.", "Situla still draws a thin ration."]
+    },
+    "cupbearer": {
+      "name": "Sister Mera",
+      "guild": "Cupbearer Guild",
+      "idle": ["The well draws brackish and low.", "Sit. Let me tend that scrape."],
+      "quest": ["Children wait on a clean cup.", "The drying locks hurt the whole hamlet."],
+      "free_sluices": ["The well overflows clean again.", "Every house can draw without a toll."],
+      "brass_steam_locks": ["The cups fill on a schedule.", "Better than dust, still not plenty."],
+      "seal_high_cisterns": ["We opened water tents by the well.", "The high city drinks. The delta waits."]
+    },
+    "reedborn": {
+      "name": "Oren of the Reeds",
+      "guild": "Reedborn Tribe",
+      "idle": ["The ferry knows every reed path.", "I marked Reed-Flats and Sadalsuud for you."],
+      "quest": ["Bandits nest on the flats.", "Watch the bypass sluice on the east bank."],
+      "free_sluices": ["The ferry runs free on a full canal.", "Reedborn remember who opened the water."],
+      "brass_steam_locks": ["Metered locks tax every crossing.", "The reeds do not love a brass gate."],
+      "seal_high_cisterns": ["Low water grounds the ferry.", "We pole the shallows and wait."]
+    },
+    "cisternkin": {
+      "name": "Elder Thal",
+      "guild": "Cistern-Kin Tribe",
+      "idle": ["Water-rights are older than these docks.", "Do not tamper with the High Cisterns."],
+      "quest": ["Sadalsuud keeps the master sluice.", "The warden will hear your case there."],
+      "free_sluices": ["The toll posts stand empty.", "Kin law bends when the delta drinks."],
+      "brass_steam_locks": ["Brass is not a birthright.", "We watch the new locks closely."],
+      "seal_high_cisterns": ["The high water stays under guard.", "Noble passage is a Kin privilege."]
+    },
+    "customs": {
+      "name": "Passage Clerk",
+      "guild": "Treaty of Passage",
+      "idle": ["Welcome to Sadalsuud Lower Basin.", "Twelve kingdoms keep the treaty here."],
+      "quest": ["The capital feels the dry locks too.", "Walk the aqueduct to the High Gate."],
+      "free_sluices": ["Free water, free docking.", "The basin is loud with trade again."],
+      "brass_steam_locks": ["Brass pumps tick along the quay.", "Customs stamps the metered barges."],
+      "seal_high_cisterns": ["Lower Basin still rations each cask.", "Wardens check every gangplank."]
+    },
+    "warden": {
+      "name": "Cistern-Kin Warden",
+      "guild": "Cistern-Kin Tribe",
+      "idle": ["The Master Sluice stays behind me.", "State your business at the High Gate."],
+      "quest": ["The lower locks failed.", "Choose how Aquarius will keep its water."],
+      "free_sluices": ["The free sluices stand open.", "I keep the arch, not a toll."],
+      "brass_steam_locks": ["Brass locks tick above the walk.", "The Sluicewrights earned this gate."],
+      "seal_high_cisterns": ["The high cisterns gleam full.", "No hand touches them without Kin leave."]
+    }
+  },
+  "resolutions": {
+    "free_sluices": "Open the Free Sluices",
+    "brass_steam_locks": "Install Brass Locks",
+    "seal_high_cisterns": "Seal the High Cisterns"
+  }
+}

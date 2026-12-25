@@ -18,48 +18,88 @@ static func build(session: Dictionary, balance: Dictionary) -> Array:
 		return []
 	_ensure()
 	var pc: Dictionary = party[0]
+	M7Mastery.ensure(pc)
 	var stats: Dictionary = pc["stats"]
-	var mana: Dictionary = pc["mana"]
-	var level := int(mana["level"])
-	var circle := int(mana["circle"])
 	var out: Array = []
 	var rows := [0, 0]
 	var called := str(pc.get("display_name", "")).strip_edges()
 	if called == "":
 		called = _name_of("pc_starter")
-	out.append({
-		"id": "era",
-		"label": str(DataIndex.ui.get("era", "")),
-		"col": 0,
-		"row": 0,
-		"dx": 0,
-		"hot": false,
-	})
-	rows[0] = 1
-	rows[1] = 1
 	_add(out, rows, 0, "name", "%s %s" % [_ui("status_name"), called])
-	_add(out, rows, 0, "species", "%s %s" % [_ui("status_species"), str(pc["species"]).to_upper()])
-	_add(out, rows, 0, "heritage", _heritage_line(pc))
+	_add(out, rows, 1, "species", "%s %s" % [_ui("status_species"), str(pc["species"]).to_upper()])
 	for key in ["str", "con", "dex", "int", "luk"]:
-		_add(out, rows, 0, key, "%s %d" % [_ui("status_%s" % key), int(stats[key])])
+		_add(out, rows, 0, key, "%s %d" % [key.to_upper(), int(stats[key])])
 	var cores: Dictionary = pc.get("cores", {})
 	var rules := M7Data.rules()
-	var max_hp := M7Formulas.hp_max(stats, cores, rules, M7Cores.passives(cores)) + int(pc.get("bonus_max_hp", 0))
-	_add(out, rows, 0, "hp", "%s %d/%d" % [_ui("status_hp"), int(pc["hp"]), max_hp])
-	_add(out, rows, 0, "atb", "%s %s" % [_ui("status_atb"), _whole(M7Formulas.spd_base(stats, rules))])
-	_add(out, rows, 0, "defence", "%s %s" % [_ui("status_def"), _whole(M7Formulas.def_base(stats, rules, M7Cores.passives(cores)))])
-	_add(out, rows, 0, "resist", "%s %d" % [_ui("status_resist"), _resistance(session, pc, balance)])
+	var mastery := float(pc.get("mastery", 0.0))
+	var passives := M7Cores.passives(cores)
 	_add(out, rows, 0, "knowledge", "KNOWLEDGE %d" % int(pc.get("knowledge", 0)))
-	_add(out, rows, 1, "mana", "%s %d/%d" % [_ui("status_mana"), int(pc.get("mana_reserve", 0)), int(pc.get("mana_reserve_max", 0))])
-	_add(out, rows, 1, "core", "LOWER %d" % int(cores.get("lower", 0)))
-	_add(out, rows, 1, "core_mid", "MIDDLE %d" % int(cores.get("middle", 0)))
-	_add(out, rows, 1, "core_up", "UPPER %d" % int(cores.get("upper", 0)))
-	_add(out, rows, 1, "aura", "AURA %d" % M7Formulas.aura_rank(cores))
-	_add(out, rows, 1, "method", "%s %s" % [_ui("status_method"), _method_name(pc)])
-	_add(out, rows, 1, "runes", "RUNES %s" % _rune_line(pc))
-	_add(out, rows, 1, "art", "%s %s" % [_ui("status_art"), _m7_art_name(pc)])
-	_add(out, rows, 1, "weapon", "WEAPON %s" % str(pc.get("equipped_weapon", "sword")).to_upper())
+	_add(out, rows, 0, "mastery", "MASTERY %s  R%d" % [_whole(mastery), M7Mastery.rank(mastery, rules)])
+	_add(out, rows, 0, "core", "CORES L%d M%d U%d" % [int(cores.get("lower", 0)), int(cores.get("middle", 0)), int(cores.get("upper", 0))])
+	_add(out, rows, 0, "aura", "AURA %d" % M7Formulas.aura_rank(cores))
+	var max_hp := M7Formulas.hp_max(stats, cores, rules, passives, mastery) + int(pc.get("bonus_max_hp", 0))
+	var max_mana := M7Formulas.mana_max(stats, cores, rules, mastery)
+	var regen := M7Formulas.mana_regen_pct(int(stats["int"]), M7Cores.regen_bonus(cores, rules), rules)
+	var weapon_id := str(pc.get("equipped_weapon", "sword"))
+	var method_id := M7Methods.main_id(pc)
+	var method_bonus := M7Methods.bonuses(pc)
+	_add(out, rows, 1, "hp", "HP %d/%d" % [int(pc["hp"]), max_hp])
+	_add(out, rows, 1, "mana", "MANA %d/%d  +%d%%" % [int(pc.get("mana_reserve", 0)), max_mana, int(round(regen * 100.0))])
+	_add(out, rows, 1, "atk", "ATK %s" % _whole(M7Formulas.atk_base(stats, rules, mastery, weapon_id, method_id) + float(method_bonus["atk"])))
+	_add(out, rows, 1, "defence", "DEF %s" % _whole(M7Formulas.def_base(stats, rules, passives, mastery) + float(method_bonus["def"])))
+	_add(out, rows, 1, "rune", "RUNE %s" % _whole(M7Formulas.rune_base(stats, rules, mastery) + float(method_bonus["rune"])))
+	_add(out, rows, 1, "mdef", "MDEF %s" % _whole(M7Formulas.mdef_base(stats, rules, mastery) + float(method_bonus["mdef"])))
+	_add(out, rows, 1, "atb", "ATB %s" % _whole(M7Formulas.atb_rate(stats, mastery, 0.0, rules) * (1.0 + float(method_bonus["atb"]))))
+	_add(out, rows, 1, "hit", "HIT %d%%" % int(round((M7Formulas.hit_chance(int(stats["dex"]), int(stats["dex"]), rules) + float(method_bonus["hit"])) * 100.0)))
+	_add(out, rows, 1, "crit", "CRIT %d%%" % int(round((M7Formulas.crit_chance(int(stats["luk"]), rules, "front", int(stats["luk"])) + float(method_bonus["crit"])) * 100.0)))
+	_add(out, rows, 1, "pen", "ARMOUR PEN %d%%" % int(round((M7Formulas.armour_pen(int(stats["str"]), rules) + float(method_bonus["pen"])) * 100.0)))
+	_add(out, rows, 1, "status_res", "STATUS RES %d%%" % int(round((M7Formulas.status_res(int(stats["con"]), rules) + float(method_bonus["status_res"])) * 100.0)))
+	_add(out, rows, 1, "guard_break", "GUARD BREAK %d%%" % int(round((M7Formulas.guard_break(int(stats["str"]), rules) + float(method_bonus["guard_break"])) * 100.0)))
 	return out
+
+
+static func tooltip(session: Dictionary, field_id: String) -> Dictionary:
+	if session.is_empty() or field_id == "":
+		return {}
+	var party = session.get("party")
+	if typeof(party) != TYPE_ARRAY or party.is_empty():
+		return {}
+	var pc: Dictionary = party[0]
+	var stats: Dictionary = pc["stats"]
+	var cores: Dictionary = pc.get("cores", {})
+	var rules := M7Data.rules()
+	var mastery := float(pc.get("mastery", 0.0))
+	var factor := M7Mastery.factor(mastery, rules)
+	var stat_pct := int(round(15.0 * factor))
+	var gear_pct := int(round(20.0 * factor))
+	var atb_pct := int(round(8.0 * factor))
+	var tips := {
+		"str": ["STR", "Raises physical attack, armour penetration, and guard break.", "Offence uses STR unless the weapon is finesse."],
+		"con": ["CON", "Raises HP, Defence, a little Mana, and status resistance.", "CON %d" % int(stats["con"])],
+		"dex": ["DEX", "Raises ATB fill, hit chance, and finesse weapon attack.", "DEX %d" % int(stats["dex"])],
+		"int": ["INT", "Raises rune power, Mana, magic defence, and Mana regen.", "INT %d" % int(stats["int"])],
+		"luk": ["LUK", "Raises crit chance, loot quality, and Void State odds.", "LUK %d" % int(stats["luk"])],
+		"knowledge": ["KNOWLEDGE", "Opens larger rune combinations.", "Knowledge %d" % int(pc.get("knowledge", 0))],
+		"mastery": ["MASTERY", "Grows from fair fights and newly learned skills.", "Mastery %s  Rank %d  +%d%% stats  +%d%% gear  +%d%% ATB" % [_whole(mastery), M7Mastery.rank(mastery, rules), stat_pct, gear_pct, atb_pct]],
+		"core": ["CORES", "Lower, Middle, and Upper cores set Power Rating and Aura.", "L%d M%d U%d" % [int(cores.get("lower", 0)), int(cores.get("middle", 0)), int(cores.get("upper", 0))]],
+		"aura": ["AURA RANK", "Aura and Resonance add into one passive damage bonus.", "Aura rank %d" % M7Formulas.aura_rank(cores)],
+		"hp": ["HP", "Health from CON and cores, then Mastery.", "Max %d" % M7Formulas.hp_max(stats, cores, rules, M7Cores.passives(cores), mastery)],
+		"mana": ["MANA", "Mana pool and regen from INT, CON, and cores.", "Regen %d%%" % int(round(M7Formulas.mana_regen_pct(int(stats["int"]), M7Cores.regen_bonus(cores, rules), rules) * 100.0))],
+		"atk": ["ATK", "Base attack from STR or finesse, then Mastery and Methods.", "ATK %s  +%s from Methods" % [_whole(M7Formulas.atk_base(stats, rules, mastery, str(pc.get("equipped_weapon", "sword")), M7Methods.main_id(pc))), _whole(float(M7Methods.bonuses(pc)["atk"]))]],
+		"defence": ["DEF", "Defence from CON, cores, Mastery, and Methods.", "DEF %s  +%s from Methods" % [_whole(M7Formulas.def_base(stats, rules, M7Cores.passives(cores), mastery)), _whole(float(M7Methods.bonuses(pc)["def"]))]],
+		"rune": ["RUNE", "Rune attack from INT, Mastery, and Methods.", "RUNE %s  +%s from Methods" % [_whole(M7Formulas.rune_base(stats, rules, mastery)), _whole(float(M7Methods.bonuses(pc)["rune"]))]],
+		"mdef": ["MDEF", "Magic defence from INT, CON, and Methods.", "MDEF %s  +%s from Methods" % [_whole(M7Formulas.mdef_base(stats, rules, mastery)), _whole(float(M7Methods.bonuses(pc)["mdef"]))]],
+		"atb": ["ATB", "Turn fill from DEX, Mastery, gear, and Methods.", "ATB %s  +%d%% from Methods" % [_whole(M7Formulas.atb_rate(stats, mastery, 0.0, rules)), int(round(float(M7Methods.bonuses(pc)["atb"]) * 100.0))]],
+		"hit": ["HIT", "Hit chance from the DEX gap, plus Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["hit"]) * 100.0))],
+		"crit": ["CRIT", "Crit chance from both sides' LUK, facing, and Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["crit"]) * 100.0))],
+		"pen": ["ARMOUR PEN", "STR above 5 ignores part of Defence, plus Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["pen"]) * 100.0))],
+		"status_res": ["STATUS RES", "CON resists wounds and status effects, plus Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["status_res"]) * 100.0))],
+		"guard_break": ["GUARD BREAK", "STR above 6 lowers enemy shield block, plus Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["guard_break"]) * 100.0))],
+	}
+	if not tips.has(field_id):
+		return {}
+	var row: Array = tips[field_id]
+	return {"title": str(row[0]), "body": str(row[1]), "detail": str(row[2])}
 
 
 static func _add_spells(out: Array, rows: Array, pc: Dictionary) -> void:

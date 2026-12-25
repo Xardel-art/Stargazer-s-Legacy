@@ -107,7 +107,11 @@
         "last_hub": {
           "enum": [
             "node_academy",
-            "node_crossroads"
+            "node_crossroads",
+            "node_situla",
+            "node_sadalsuud",
+            "node_reed_flats",
+            "node_canal_road"
           ]
         }
       },
@@ -205,6 +209,12 @@
         "ford_cleared": {
           "type": "boolean"
         },
+        "reed_flats_cleared": {
+          "type": "boolean"
+        },
+        "situla_wolf_cleared": {
+          "type": "boolean"
+        },
         "stream_shrine_attuned": {
           "type": "boolean"
         },
@@ -274,6 +284,26 @@
         "combat_wins_in_5a": {
           "type": "integer",
           "minimum": 0
+        },
+        "starting_kingdom": {
+          "type": "string"
+        },
+        "aquarius_resolution": {
+          "type": "string"
+        },
+        "drying_locks": {
+          "type": "string"
+        },
+        "discovered_areas": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "marked_areas": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "interior_return": {
+          "type": "object"
         },
         "plants": {
           "type": "object",
@@ -795,7 +825,12 @@
         "combinations": { "type": "array" },
         "talismans": { "type": "array" },
         "m7_arts": { "type": "array" },
-        "m7_ready": { "type": "boolean" }
+        "m7_ready": { "type": "boolean" },
+        "mastery": { "type": "number", "minimum": 0 },
+        "mastery_combat": { "type": "number", "minimum": 0 },
+        "learned_skill_ids": { "type": "array", "items": { "type": "string" } },
+        "known_methods": { "type": "array", "items": { "type": "string" } },
+        "main_method_id": { "type": "string" }
       }
     }
   }

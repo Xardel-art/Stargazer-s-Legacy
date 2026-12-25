@@ -28,6 +28,12 @@ var active_pill := 0
 var void_active := false
 var toast_line := ""
 var toast_until := 0
+var dev_auto_mark_all_areas := true
+var dev_reveal_all_map_locations := true
+var event_log: Array = []
+var log_expanded := false
+var log_scroll := 0
+var _last_fight_line := ""
 
 
 func _ready() -> void:
@@ -56,6 +62,38 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if toast_line != "" and Time.get_ticks_msec() >= toast_until:
 		toast_line = ""
+
+
+func push_log(text: String) -> void:
+	var line := text.strip_edges()
+	if line == "":
+		return
+	if not event_log.is_empty() and str(event_log[event_log.size() - 1]) == line:
+		return
+	event_log.append(line)
+	if event_log.size() > 80:
+		event_log.pop_front()
+	if not log_expanded:
+		log_scroll = 0
+
+
+func note_fight_line(text: String) -> void:
+	if text == "" or text == _last_fight_line:
+		return
+	_last_fight_line = text
+	push_log(text)
+
+
+func toggle_log() -> void:
+	log_expanded = not log_expanded
+	log_scroll = 0
+
+
+func scroll_log(step: int) -> void:
+	if not log_expanded:
+		return
+	var max_scroll := maxi(0, event_log.size() - 12)
+	log_scroll = clampi(log_scroll + step, 0, max_scroll)
 
 
 func show_toast(text: String) -> void:

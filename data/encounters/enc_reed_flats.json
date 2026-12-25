@@ -1,0 +1,26 @@
+{
+  "$schema": "schemas/encounter.schema.json",
+  "id": "enc_reed_flats",
+  "display_name": "Reed-Flats Raiders",
+  "phase": 1,
+  "zone_id": "reed_flats",
+  "teach": ["rps"],
+  "grid": {
+    "engagement": {"x": 6, "y": 7, "w": 8, "h": 6}
+  },
+  "units": [
+    {"unit_id": "mob_ford_bandit_strength", "x": 9, "y": 9, "facing": "sw"},
+    {"unit_id": "mob_ford_bandit_defence", "x": 10, "y": 10, "facing": "sw"},
+    {"unit_id": "mob_ford_bandit_speed", "x": 8, "y": 10, "facing": "se"},
+    {"unit_id": "mob_ford_bandit_strength", "x": 11, "y": 9, "facing": "sw"}
+  ],
+  "victory": "wipe_or_rout",
+  "retreat": true,
+  "rewards": {
+    "xp": 36,
+    "gold": 18,
+    "loot_table_id": "loot_ford_martialist",
+    "drops": ["item_ford_bandit_blade"]
+  },
+  "on_clear_set_flag": "reed_flats_cleared"
+}

@@ -2,23 +2,299 @@
   "$schema": "schemas/m7_catalog.schema.json",
   "id": "m7_methods",
   "methods": [
-    { "id": "method_basic_sword", "name": "Straight Sword Method", "weapon": "sword", "rarity": "common", "damage_mult": 1.00, "range": 1, "hits": 1 },
-    { "id": "method_swift_sword", "name": "Swift Blade Method", "weapon": "sword", "rarity": "uncommon", "damage_mult": 0.90, "range": 1, "hits": 1, "atb_after": 0.10 },
-    { "id": "method_strong_sword", "name": "Cleaving Sword Method", "weapon": "sword", "rarity": "uncommon", "damage_mult": 1.15, "range": 1, "hits": 1, "atb_after": -0.10 },
-    { "id": "method_heavy_sword", "name": "Bulwark Sword Method", "weapon": "sword", "rarity": "rare", "damage_mult": 1.00, "range": 1, "hits": 1, "counter_if_hit": 0.20 },
-    { "id": "method_gentle_sword", "name": "Flowing Sword Method", "weapon": "sword", "rarity": "rare", "damage_mult": 1.00, "range": 1, "hits": 1, "deflect": 0.15 },
-    { "id": "method_twin_fang", "name": "Twin Fang Method", "weapon": "dagger", "rarity": "common", "damage_mult": 0.60, "range": 1, "hits": 2 },
-    { "id": "method_flick_knife", "name": "Flick Knife Method", "weapon": "dagger", "rarity": "uncommon", "damage_mult": 0.70, "range": 3, "hits": 1 },
-    { "id": "method_woodsman_axe", "name": "Woodsman's Axe Method", "weapon": "axe", "rarity": "common", "damage_mult": 1.00, "range": 1, "hits": 1, "vs_armour": 0.10 },
-    { "id": "method_broad_axe", "name": "Broad Axe Method", "weapon": "axe", "rarity": "uncommon", "damage_mult": 1.00, "range": 1, "hits": 1, "cleave": 0.60 },
-    { "id": "method_long_spear", "name": "Long Spear Method", "weapon": "spear", "rarity": "common", "damage_mult": 1.00, "range": 2, "hits": 1 },
-    { "id": "method_braced_spear", "name": "Braced Spear Method", "weapon": "spear", "rarity": "uncommon", "damage_mult": 1.00, "range": 2, "hits": 1, "vs_closing": 0.25 },
-    { "id": "method_crushing_mace", "name": "Crushing Mace Method", "weapon": "mace", "rarity": "uncommon", "damage_mult": 1.00, "range": 1, "hits": 1, "vs_shield": 0.20 },
-    { "id": "method_sundering_hammer", "name": "Sundering Hammer Method", "weapon": "warhammer", "rarity": "rare", "damage_mult": 1.00, "range": 1, "hits": 1, "ignore_armour": 0.30, "atb_after": -0.10 },
-    { "id": "method_shield_wall", "name": "Shield Wall Method", "weapon": "sword_shield", "rarity": "common", "damage_mult": 0.90, "range": 1, "hits": 1, "block_bonus": 0.10 },
-    { "id": "method_shield_bash", "name": "Shield Bash Method", "weapon": "sword_shield", "rarity": "uncommon", "damage_mult": 1.00, "range": 1, "hits": 1, "stagger": 0.20 },
-    { "id": "method_marksman", "name": "Marksman Method", "weapon": "bow", "rarity": "uncommon", "damage_mult": 1.00, "range": 5, "hits": 1, "adjacent_mult": 0.90 },
-    { "id": "method_quarterstaff", "name": "Quarterstaff Method", "weapon": "staff", "rarity": "common", "damage_mult": 1.00, "range": 2, "hits": 1, "evasion": 0.05 },
-    { "id": "method_pugnum", "name": "Pugnum", "weapon": "unarmed", "rarity": "common", "damage_mult": 1.00, "range": 1, "hits": 1 }
+    {
+      "id": "method_basic_sword",
+      "name": "Straight Sword Method",
+      "weapon": "sword",
+      "rarity": "common",
+      "damage_mult": 1.0,
+      "range": 1,
+      "hits": 1,
+      "passive_stats": {
+        "atk": 1
+      },
+      "main_stats": {
+        "atk": 3
+      }
+    },
+    {
+      "id": "method_swift_sword",
+      "name": "Swift Blade Method",
+      "weapon": "sword",
+      "rarity": "uncommon",
+      "damage_mult": 0.9,
+      "range": 1,
+      "hits": 1,
+      "atb_after": 0.1,
+      "passive_stats": {
+        "atb": 0.02,
+        "hit": 0.01
+      },
+      "main_stats": {
+        "atb": 0.05,
+        "hit": 0.02
+      }
+    },
+    {
+      "id": "method_strong_sword",
+      "name": "Cleaving Sword Method",
+      "weapon": "sword",
+      "rarity": "uncommon",
+      "damage_mult": 1.15,
+      "range": 1,
+      "hits": 1,
+      "atb_after": -0.1,
+      "passive_stats": {
+        "atk": 2
+      },
+      "main_stats": {
+        "atk": 5
+      }
+    },
+    {
+      "id": "method_heavy_sword",
+      "name": "Bulwark Sword Method",
+      "weapon": "sword",
+      "rarity": "rare",
+      "damage_mult": 1.0,
+      "range": 1,
+      "hits": 1,
+      "counter_if_hit": 0.2,
+      "passive_stats": {
+        "def": 1
+      },
+      "main_stats": {
+        "def": 3
+      }
+    },
+    {
+      "id": "method_gentle_sword",
+      "name": "Flowing Sword Method",
+      "weapon": "sword",
+      "rarity": "rare",
+      "damage_mult": 1.0,
+      "range": 1,
+      "hits": 1,
+      "deflect": 0.15,
+      "passive_stats": {
+        "status_res": 0.01
+      },
+      "main_stats": {
+        "status_res": 0.03
+      }
+    },
+    {
+      "id": "method_twin_fang",
+      "name": "Twin Fang Method",
+      "weapon": "dagger",
+      "rarity": "common",
+      "damage_mult": 0.6,
+      "range": 1,
+      "hits": 2,
+      "passive_stats": {
+        "crit": 0.01
+      },
+      "main_stats": {
+        "crit": 0.03
+      }
+    },
+    {
+      "id": "method_flick_knife",
+      "name": "Flick Knife Method",
+      "weapon": "dagger",
+      "rarity": "uncommon",
+      "damage_mult": 0.7,
+      "range": 3,
+      "hits": 1,
+      "passive_stats": {
+        "hit": 0.01
+      },
+      "main_stats": {
+        "hit": 0.03
+      }
+    },
+    {
+      "id": "method_woodsman_axe",
+      "name": "Woodsman's Axe Method",
+      "weapon": "axe",
+      "rarity": "common",
+      "damage_mult": 1.0,
+      "range": 1,
+      "hits": 1,
+      "vs_armour": 0.1,
+      "passive_stats": {
+        "atk": 1,
+        "pen": 0.01
+      },
+      "main_stats": {
+        "atk": 3,
+        "pen": 0.02
+      }
+    },
+    {
+      "id": "method_broad_axe",
+      "name": "Broad Axe Method",
+      "weapon": "axe",
+      "rarity": "uncommon",
+      "damage_mult": 1.0,
+      "range": 1,
+      "hits": 1,
+      "cleave": 0.6,
+      "passive_stats": {
+        "atk": 1
+      },
+      "main_stats": {
+        "atk": 3
+      }
+    },
+    {
+      "id": "method_long_spear",
+      "name": "Long Spear Method",
+      "weapon": "spear",
+      "rarity": "common",
+      "damage_mult": 1.0,
+      "range": 2,
+      "hits": 1,
+      "passive_stats": {
+        "def": 1
+      },
+      "main_stats": {
+        "def": 2
+      }
+    },
+    {
+      "id": "method_braced_spear",
+      "name": "Braced Spear Method",
+      "weapon": "spear",
+      "rarity": "uncommon",
+      "damage_mult": 1.0,
+      "range": 2,
+      "hits": 1,
+      "vs_closing": 0.25,
+      "passive_stats": {
+        "def": 1,
+        "status_res": 0.01
+      },
+      "main_stats": {
+        "def": 3,
+        "status_res": 0.02
+      }
+    },
+    {
+      "id": "method_crushing_mace",
+      "name": "Crushing Mace Method",
+      "weapon": "mace",
+      "rarity": "uncommon",
+      "damage_mult": 1.0,
+      "range": 1,
+      "hits": 1,
+      "vs_shield": 0.2,
+      "passive_stats": {
+        "guard_break": 0.01
+      },
+      "main_stats": {
+        "guard_break": 0.03
+      }
+    },
+    {
+      "id": "method_sundering_hammer",
+      "name": "Sundering Hammer Method",
+      "weapon": "warhammer",
+      "rarity": "rare",
+      "damage_mult": 1.0,
+      "range": 1,
+      "hits": 1,
+      "ignore_armour": 0.3,
+      "atb_after": -0.1,
+      "passive_stats": {
+        "pen": 0.01
+      },
+      "main_stats": {
+        "pen": 0.03
+      }
+    },
+    {
+      "id": "method_shield_wall",
+      "name": "Shield Wall Method",
+      "weapon": "sword_shield",
+      "rarity": "common",
+      "damage_mult": 0.9,
+      "range": 1,
+      "hits": 1,
+      "block_bonus": 0.1,
+      "passive_stats": {
+        "def": 1
+      },
+      "main_stats": {
+        "def": 3
+      }
+    },
+    {
+      "id": "method_shield_bash",
+      "name": "Shield Bash Method",
+      "weapon": "sword_shield",
+      "rarity": "uncommon",
+      "damage_mult": 1.0,
+      "range": 1,
+      "hits": 1,
+      "stagger": 0.2,
+      "passive_stats": {
+        "guard_break": 0.01
+      },
+      "main_stats": {
+        "guard_break": 0.02
+      }
+    },
+    {
+      "id": "method_marksman",
+      "name": "Marksman Method",
+      "weapon": "bow",
+      "rarity": "uncommon",
+      "damage_mult": 1.0,
+      "range": 5,
+      "hits": 1,
+      "adjacent_mult": 0.9,
+      "passive_stats": {
+        "hit": 0.01,
+        "crit": 0.01
+      },
+      "main_stats": {
+        "hit": 0.02,
+        "crit": 0.02
+      }
+    },
+    {
+      "id": "method_quarterstaff",
+      "name": "Quarterstaff Method",
+      "weapon": "staff",
+      "rarity": "common",
+      "damage_mult": 1.0,
+      "range": 2,
+      "hits": 1,
+      "evasion": 0.05,
+      "passive_stats": {
+        "rune": 1,
+        "mdef": 1
+      },
+      "main_stats": {
+        "rune": 3,
+        "mdef": 2
+      }
+    },
+    {
+      "id": "method_pugnum",
+      "name": "Pugnum",
+      "weapon": "unarmed",
+      "rarity": "common",
+      "damage_mult": 1.0,
+      "range": 1,
+      "hits": 1,
+      "passive_stats": {
+        "atk": 1
+      },
+      "main_stats": {
+        "atk": 2
+      }
+    }
   ]
 }
