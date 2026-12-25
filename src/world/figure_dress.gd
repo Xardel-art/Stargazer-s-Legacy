@@ -144,8 +144,10 @@ func _mirrored() -> bool:
 	if host == null:
 		return false
 	for child in host.get_children():
-		if child is Sprite2D and (child as Sprite2D).hframes == 4:
-			return int((child as Sprite2D).frame) % 2 == 1
+		if child is Sprite2D and (child as Sprite2D).texture != null and (child as Sprite2D).name != "Wound":
+			if (child as Sprite2D).hframes == 4:
+				return int((child as Sprite2D).frame) % 2 == 1
+			return (child as Sprite2D).flip_h
 	return false
 
 

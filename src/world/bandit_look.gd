@@ -1,9 +1,9 @@
 class_name BanditLook
 extends RefCounted
 
-## Deterministic slight-chibi bandit mixes. Same key always rebuilds the same face.
+## L3 round-eyed bandit figures. Same key always rebuilds the same face.
 
-const ROOT := "res://assets/art/mobs/bandit_modular_chibi"
+const ROOT := "res://assets/art/aquarius/characters"
 const BODIES := ["bulky", "scrawny"]
 const HAIRS := ["crop", "ponytail", "shaggy"]
 const EYES := ["neutral", "squint", "fierce"]
@@ -22,9 +22,11 @@ static func key_for_role(role: String) -> String:
 
 
 static func key_for_combat(zone_id: String, index: int) -> String:
-	if zone_id != "whispering_ford":
+	if zone_id != "whispering_ford" and zone_id != "reed_flats":
 		return ""
 	var path := "res://data/encounters/enc_ford_bandit_bridge.json"
+	if zone_id == "reed_flats":
+		path = "res://data/encounters/enc_reed_flats.json"
 	if not FileAccess.file_exists(path):
 		return "mob_ford_bandit_strength"
 	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
@@ -48,25 +50,40 @@ static func mix_for(key: String) -> Dictionary:
 	}
 
 
-static func view_for(facing: String) -> String:
-	match facing:
-		"ne", "nw":
-			return "back"
-		"se":
-			return "side"
+static func stem_for(key: String) -> String:
+	match key:
+		"mob_ford_bandit_strength":
+			return "bandit_bulky_fierce"
+		"mob_ford_bandit_defence":
+			return "bandit_bulky_neutral"
+		"mob_ford_bandit_speed":
+			return "bandit_scrawny_squint"
 		_:
-			return "front"
+			var mix := mix_for(key)
+			if str(mix["body"]) == "bulky" and str(mix["eyes"]) == "fierce":
+				return "bandit_bulky_fierce"
+			if str(mix["body"]) == "bulky":
+				return "bandit_bulky_neutral"
+			if str(mix["eyes"]) == "squint":
+				return "bandit_scrawny_squint"
+			return "bandit_scrawny_smirk"
+
+
+static func view_for(facing: String) -> String:
+	return L3Look.view_for(facing)
 
 
 static func flip_for(facing: String) -> bool:
-	return facing == "sw" or facing == "nw"
+	return L3Look.flip_for(facing)
 
 
 static func texture(key: String, view: String, wound: int = 0) -> Texture2D:
 	var cache_key := "%s|%s|%d" % [key, view, wound]
 	if _cache.has(cache_key):
 		return _cache[cache_key]
-	var image := _compose(mix_for(key), view, wound)
+	var image := _load_image("%s/%s_%s.png" % [ROOT, stem_for(key), view])
+	if wound > 0 and view != "back":
+		_wound(image, wound)
 	var tex := ImageTexture.create_from_image(image)
 	_cache[cache_key] = tex
 	return tex
@@ -85,21 +102,6 @@ static func foot_lift(texture: Texture2D) -> int:
 	return 0
 
 
-static func _compose(mix: Dictionary, view: String, wound: int) -> Image:
-	var body := str(mix["body"])
-	var hair := str(mix["hair"])
-	var image := _load_image("%s/bodies/%s/%s_%s_%s.png" % [ROOT, body, body, hair, view])
-	if view != "back":
-		_stamp(image, "%s/parts/scar/%s_%s_%s.png" % [ROOT, mix["scar"], view, hair])
-		_stamp(image, "%s/parts/eyes/%s_%s_%s.png" % [ROOT, mix["eyes"], view, hair])
-		_stamp(image, "%s/parts/mouth/%s_%s_%s.png" % [ROOT, mix["mouth"], view, hair])
-	_outline(image)
-	if wound > 0 and view != "back":
-		_wound(image, wound)
-		_outline(image)
-	return image
-
-
 static func _load_image(path: String) -> Image:
 	var texture := load(path) as Texture2D
 	if texture == null:
@@ -109,57 +111,6 @@ static func _load_image(path: String) -> Image:
 		return Image.create(67, 90, false, Image.FORMAT_RGBA8)
 	image.convert(Image.FORMAT_RGBA8)
 	return image
-
-
-static func _stamp(base: Image, path: String) -> void:
-	if not FileAccess.file_exists(path):
-		return
-	var part := _load_image(path)
-	base.blend_rect(part, Rect2i(0, 0, part.get_width(), part.get_height()), Vector2i.ZERO)
-
-
-static func _outline(image: Image) -> void:
-	var w := image.get_width()
-	var h := image.get_height()
-	var pending: Array[Vector2i] = []
-	for y in h:
-		for x in w:
-			if image.get_pixel(x, y).a > 0.05:
-				continue
-			if _opaque_neighbor(image, x, y):
-				pending.append(Vector2i(x, y))
-	for cell in pending:
-		var source := _darkest_neighbor(image, cell.x, cell.y)
-		image.set_pixel(cell.x, cell.y, Color(source.r * 0.35, source.g * 0.35, source.b * 0.35, 1.0))
-
-
-static func _opaque_neighbor(image: Image, x: int, y: int) -> bool:
-	for delta in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		var nx: int = x + delta.x
-		var ny: int = y + delta.y
-		if nx < 0 or ny < 0 or nx >= image.get_width() or ny >= image.get_height():
-			continue
-		if image.get_pixel(nx, ny).a > 0.05:
-			return true
-	return false
-
-
-static func _darkest_neighbor(image: Image, x: int, y: int) -> Color:
-	var best := Color(1, 1, 1, 1)
-	var best_sum := 99.0
-	for delta in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
-		var nx: int = x + delta.x
-		var ny: int = y + delta.y
-		if nx < 0 or ny < 0 or nx >= image.get_width() or ny >= image.get_height():
-			continue
-		var pixel := image.get_pixel(nx, ny)
-		if pixel.a <= 0.05:
-			continue
-		var total := pixel.r + pixel.g + pixel.b
-		if total < best_sum:
-			best_sum = total
-			best = pixel
-	return best
 
 
 static func _wound(image: Image, level: int) -> void:

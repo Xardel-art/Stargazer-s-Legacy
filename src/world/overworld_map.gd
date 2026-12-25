@@ -190,10 +190,7 @@ func _ensure_sprites() -> void:
 		_walker = Sprite2D.new()
 		_walker.centered = false
 		_walker.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-		_walker.texture = load("res://assets/art/characters/pc_hood.png")
-		_walker.hframes = 4
-		_walker.vframes = 2
-		_walker.frame = 0
+		L3Look.apply(_walker, "player", "s")
 		_walker.z_index = 2
 		add_child(_walker)
 	for entry in _graph.get("nodes", []):

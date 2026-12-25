@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aquarius_map.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "dev_auto_mark_all_areas", "areas", "kingdom_pins", "continent_pins"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string" },
+    "dev_auto_mark_all_areas": { "type": "boolean" },
+    "areas": { "type": "array" },
+    "kingdom_pins": { "type": "array" },
+    "continent_pins": { "type": "array" }
+  }
+}

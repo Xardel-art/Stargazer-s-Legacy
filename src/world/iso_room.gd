@@ -138,15 +138,19 @@ func place_markers(cells: Array) -> void:
 		var host := _marker_host(Vector2i(int(entry["x"]), int(entry["y"])), "person", str(entry.get("role", "")))
 		if host == null:
 			continue
-		var path := WorldLook.person_path(str(entry.get("role", "")))
-		if not FileAccess.file_exists(path):
-			path = "res://assets/art/characters/pc_hood.png"
-		var sprite := _sprite_tex(path, false)
-		if path.ends_with("pc_hood.png"):
-			sprite.hframes = 4
-			sprite.vframes = 2
-			sprite.frame = 0
-		sprite.position = Vector2(-32, -80)
+		var role := str(entry.get("role", ""))
+		var stem := L3Look.npc_stem(role)
+		var sprite: Sprite2D
+		if stem != "":
+			sprite = Sprite2D.new()
+			L3Look.apply(sprite, stem, "s")
+		else:
+			var path := WorldLook.person_path(role)
+			if not FileAccess.file_exists(path):
+				path = L3Look.path("player", "s")
+			sprite = _sprite_tex(path, false)
+			if sprite.texture != null:
+				sprite.position = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
 		host.add_child(sprite)
 
 
@@ -368,9 +372,7 @@ func _place(t: float, a: Vector2i, b: Vector2i, elevation: int) -> void:
 	var my := lerpf(float(a.y), float(b.y), t)
 	var foot := IsoMath.project(mx, my, elevation, _origin, Balance.data)
 	_host.position = Vector2(roundf(foot.x), roundf(foot.y))
-	var column: int = int({"se": 0, "sw": 1, "nw": 2, "ne": 3}.get(_facing, 0))
-	var row := 1 if _stepping and _step_t > 0.5 else 0
-	_sprite.frame = row * 4 + column
+	L3Look.apply(_sprite, "player", _facing)
 
 
 func _build() -> void:
@@ -397,8 +399,10 @@ func _build() -> void:
 			var zone_id := str(_zone.get("id", ""))
 			var floor := _sprite_tex(WorldLook.floor_path(zone_id, kind, x, y, _width, _height, _paved_edge(zone_id, kind, x, y)), true)
 			floor.position = Vector2(roundf(foot.x), roundf(foot.y))
+			if kind == "water" and AquariusRules.is_aquarius_zone(zone_id) and not Game.session.is_empty():
+				floor.modulate = AquariusRules.water_tint(Game.session)
 			floors.add_child(floor)
-			if kind == "wall" or kind == "timber" or kind == "boiler" or kind == "lamp" or kind == "crate":
+			if kind == "wall" or kind == "timber" or kind == "boiler" or kind == "lamp" or kind == "crate" or kind == "well" or kind == "mill" or kind == "aqueduct":
 				var host := Node2D.new()
 				host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 32.0))
 				var prop := _sprite_tex(WorldLook.prop_path(zone_id, kind, ch, x, y), false)
@@ -421,11 +425,8 @@ func _build() -> void:
 	_marker = _sprite_tex("res://assets/art/tilesets/tile_select.png", true)
 	_marker.z_index = -1
 	_host.add_child(_marker)
-	_sprite = _sprite_tex("res://assets/art/characters/pc_hood.png", false)
-	_sprite.hframes = 4
-	_sprite.vframes = 2
-	_sprite.frame = 0
-	_sprite.position = Vector2(-32, -80)
+	_sprite = Sprite2D.new()
+	L3Look.apply(_sprite, "player", _facing)
 	_host.add_child(_sprite)
 	var dress := FigureDress.new()
 	dress.name = "FigureDress"
@@ -462,7 +463,11 @@ func _sprite_tex(path: String, centered: bool) -> Sprite2D:
 
 func _place_streetlamps(actors: Node2D) -> void:
 	var zone_id := str(_zone.get("id", ""))
-	for cell in WorldLook.lamp_cells(zone_id):
+	var lamps: Array = WorldLook.lamp_cells(zone_id)
+	if AquariusRules.is_aquarius_zone(zone_id) and not Game.session.is_empty():
+		for extra in AquariusRules.extra_lamps(zone_id, Game.session):
+			lamps.append(extra)
+	for cell in lamps:
 		if not _walkable(cell):
 			continue
 		var host := Node2D.new()

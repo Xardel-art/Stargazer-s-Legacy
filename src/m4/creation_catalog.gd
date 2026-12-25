@@ -86,8 +86,13 @@ static func start_state(preset: Dictionary, balance: Dictionary) -> Dictionary:
 	if str(preset["heritage_trait"]) == "trait_forged_body":
 		pc["bonus_max_hp"] = int(balance["heritage_traits"]["forged_body"]["max_hp_add"])
 		pc["hp"] = int(pc["hp"]) + int(pc["bonus_max_hp"])
-	save["location"]["zone_id"] = "academy_courtyard"
-	save["location"]["overworld_node"] = "node_academy"
+	save["location"]["zone_id"] = "situla"
+	save["location"]["overworld_node"] = "node_situla"
+	save["location"]["last_hub"] = "node_situla"
+	save["location"]["cell"] = [12, 9]
+	AquariusRules.ensure(save)
+	save["world"]["starting_kingdom"] = AquariusRules.default_kingdom()
+	AquariusRules.visit(save, "situla")
 	WorldRules.restock(save, balance)
 	return save
 

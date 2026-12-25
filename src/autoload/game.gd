@@ -28,6 +28,8 @@ var active_pill := 0
 var void_active := false
 var toast_line := ""
 var toast_until := 0
+var dev_auto_mark_all_areas := true
+var dev_reveal_all_map_locations := true
 
 
 func _ready() -> void:

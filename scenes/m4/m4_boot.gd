@@ -6,6 +6,7 @@ extends Node
 const _Chrome := preload("res://src/ui/m4_chrome.gd")
 const _Fight := preload("res://src/m4/atb_fight.gd")
 const _Roads := preload("res://src/world/overworld_map.gd")
+const _Map := preload("res://src/world/tier_map.gd")
 
 var _viewport: VirtualViewport
 var _room: IsoRoom
@@ -36,6 +37,9 @@ var _gather_id := ""
 var _gather_left := 0.0
 var _gather_total := 1.0
 var _gather_cell := Vector2i.ZERO
+var _map
+var _kingdom := "aquarius"
+var _choice_kind := ""
 
 
 func _ready() -> void:
@@ -74,6 +78,11 @@ func boot_now() -> void:
 	_chrome.name = "M4Chrome"
 	_chrome.mode = "creation"
 	_viewport.hud_layer.add_child(_chrome)
+	_map = _Map.new()
+	_map.name = "TierMap"
+	_map.visible = false
+	_map.travel_requested.connect(_fast_travel)
+	_viewport.hud_layer.add_child(_map)
 	_viewport.pointer_moved.connect(hud.set_pointer)
 	_viewport.pointer_moved.connect(_menu.set_pointer)
 	_viewport.pointer_left.connect(hud.clear_pointer)
@@ -82,6 +91,7 @@ func boot_now() -> void:
 	_viewport.clicked.connect(_on_click)
 	_viewport.pointer_moved.connect(_on_pointer)
 	_viewport.pointer_released.connect(_on_release)
+	_viewport.wheel.connect(_on_wheel)
 	Game.gold = int(Balance.data["economy"]["starting_gold"])
 	Game.paused = true
 	_refresh_creation()
@@ -147,6 +157,9 @@ func _on_release(_virtual_position: Vector2) -> void:
 
 func _on_click(virtual_position: Vector2) -> void:
 	if _menu != null and _menu.page() != "":
+		return
+	if _map != null and _map.visible:
+		_map.click_at(virtual_position)
 		return
 	if _chrome != null and str(_chrome.mode) != "":
 		var panel := Rect2(_chrome._panel_rect())
@@ -257,6 +270,10 @@ func handle_esc() -> bool:
 			return true
 		_close_ritual()
 		return true
+	if _map != null and _map.visible:
+		_map.close_map()
+		Game.inventory_open = false
+		return true
 	if _chrome.mode == "creation":
 		return true
 	if _chrome.mode != "":
@@ -336,8 +353,10 @@ func _begin(state: Dictionary) -> void:
 	_chrome.custom = false
 	_chrome.result_shown = false
 	_chrome.mode = ""
-	_node = "node_academy"
-	_enter_zone("academy_courtyard", true)
+	AquariusRules.ensure(Game.session)
+	Game.session["world"]["starting_kingdom"] = _kingdom
+	_node = "node_situla"
+	_enter_zone("situla", true)
 	_mark("beat_walk")
 
 
@@ -357,7 +376,22 @@ func _enter_zone(zone_id: String, autosave: bool) -> void:
 	Game.zone_id = zone_id
 	if not Game.session.is_empty():
 		Game.session = PlantRules.refresh_map(Game.session, zone_id)
-	if zone_id == "academy_courtyard":
+	AquariusRules.visit(Game.session, zone_id)
+	if zone_id == "situla":
+		Game.session["location"]["last_hub"] = "node_situla"
+		Game.session["location"]["overworld_node"] = "node_situla"
+		_node = "node_situla"
+	elif zone_id == "sadalsuud":
+		Game.session["location"]["last_hub"] = "node_sadalsuud"
+		Game.session["location"]["overworld_node"] = "node_sadalsuud"
+		_node = "node_sadalsuud"
+	elif zone_id == "reed_flats":
+		Game.session["location"]["overworld_node"] = "node_reed_flats"
+		_node = "node_reed_flats"
+	elif zone_id == "canal_road":
+		Game.session["location"]["overworld_node"] = "node_canal_road"
+		_node = "node_canal_road"
+	elif zone_id == "academy_courtyard":
 		Game.session["location"]["last_hub"] = "node_academy"
 		Game.session["location"]["overworld_node"] = "node_academy"
 		_node = "node_academy"
@@ -406,6 +440,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_holding = false
 		return
 	var key: Key = event.keycode
+	if _map != null and _map.visible:
+		_map.handle_key(key)
+		return
 	if _chrome.mode == "creation":
 		_creation_key(key)
 		return
@@ -423,6 +460,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _chrome.mode == "talk":
 		if key == KEY_ENTER or key == KEY_SPACE or key == KEY_E:
 			_close_modal()
+		return
+	if _chrome.mode == "choice":
+		if key == KEY_1 or key == KEY_2 or key == KEY_3:
+			_resolve_choice(key - KEY_1)
+		elif key == KEY_UP or key == KEY_DOWN:
+			_nudge_list(_chrome.lines.size(), 1 if key == KEY_DOWN else -1)
+		elif key == KEY_ENTER:
+			_resolve_choice(int(_chrome.tab))
 		return
 	if _chrome.mode == "notes":
 		if key == KEY_ENTER or key == KEY_SPACE or key == KEY_C:
@@ -452,7 +497,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			_holding = true
 		return
 	if key == KEY_M:
-		_open_travel()
+		_open_map()
 		return
 	if key == KEY_I:
 		_toggle_inventory()
@@ -721,11 +766,13 @@ func _apply_char(ch: String, _cell: Vector2i) -> bool:
 	if ch == "C" and zone == "ley_ruins":
 		_learn_primer()
 		return true
-	if ch == "N":
+	if ch == "N" and not AquariusRules.is_aquarius_zone(zone):
 		_mark("beat_cluster")
 		var note := str(DataIndex.zone(zone).get("scout_note", ""))
 		_talk(note.split("\n"))
 		return true
+	if AquariusRules.is_aquarius_zone(zone):
+		return _apply_aquarius(ch, zone)
 	if zone == "academy_courtyard" and _cell == Vector2i(12, 10):
 		_talk(CreationCatalog.lore_lines(["ouranos_1", "ouranos_2"]))
 		return true
@@ -830,6 +877,9 @@ func _on_victory() -> void:
 	Game.mode = "explore"
 	if zone == "whispering_ford":
 		Game.session = WorldRules.clear_ford(Game.session, Balance.data)
+	elif zone == "reed_flats":
+		AquariusRules.mark_flats_cleared(Game.session)
+		Game.session["flags"]["reed_flats_cleared"] = true
 	elif zone == "verdant_5b_heart":
 		Game.session["flags"]["alpha_cleared"] = true
 		Game.session["world"]["combat_wins_in_5a"] = int(Game.session["world"].get("combat_wins_in_5a", 0))
@@ -949,6 +999,8 @@ func _activate(id: String) -> void:
 		_activate_creation(id)
 	elif _chrome.mode == "travel" and id.begins_with("row_"):
 		travel_to(int(id.trim_prefix("row_")))
+	elif _chrome.mode == "choice" and id.begins_with("row_"):
+		_resolve_choice(int(id.trim_prefix("row_")))
 	elif _chrome.mode == "shop" and id.begins_with("row_"):
 		_chrome.tab = int(id.trim_prefix("row_"))
 		_buy_selected()
@@ -963,6 +1015,9 @@ func _activate(id: String) -> void:
 
 
 func _activate_creation(id: String) -> void:
+	if id.begins_with("kingdom_"):
+		_pick_kingdom(id.trim_prefix("kingdom_"))
+		return
 	if id.begins_with("preset_"):
 		confirm_preset(int(id.trim_prefix("preset_")))
 	elif id == "customize":
@@ -1051,6 +1106,101 @@ func _cycle_power() -> void:
 	_set_power(order[(index + 1) % order.size()])
 
 
+func _open_map() -> void:
+	if _map == null or Game.session.is_empty():
+		return
+	_close_modal()
+	Game.inventory_open = true
+	_map.open_for(Game.session, str(Game.session["location"]["zone_id"]))
+
+
+func _on_wheel(up: bool) -> void:
+	if _map != null and _map.visible:
+		_map.on_wheel(up)
+
+
+func _fast_travel(area_id: String) -> void:
+	var row := AquariusRules.area(area_id)
+	if row.is_empty() or not AquariusRules.can_fast_travel(Game.session, area_id):
+		return
+	if _map != null:
+		_map.close_map()
+	Game.inventory_open = false
+	_enter_zone(str(row["zone_id"]), true)
+	if _room != null:
+		_room.warp_to(Vector2i(int(row.get("spawn_x", 1)), int(row.get("spawn_y", 1))))
+
+
+func _pick_kingdom(kingdom_id: String) -> void:
+	var row := AquariusRules.kingdom(kingdom_id)
+	if row.is_empty():
+		return
+	if not bool(row.get("playable", false)):
+		_chrome.kingdom_note = "%s COMING SOON" % str(row.get("name", kingdom_id)).to_upper()
+		return
+	_kingdom = kingdom_id
+	_chrome.kingdom_id = kingdom_id
+	_chrome.kingdom_note = "%s  %s" % [str(row.get("capital", "")), str(row.get("village", ""))]
+
+
+func _apply_aquarius(ch: String, zone: String) -> bool:
+	var role := ""
+	match ch:
+		"S":
+			role = "sluicewright"
+		"U":
+			role = "cupbearer"
+		"D":
+			role = "reedborn"
+		"E":
+			role = "warden" if zone == "sadalsuud" else "cisternkin"
+		"K":
+			role = "customs"
+		"W", "M":
+			role = "cupbearer" if ch == "W" else "sluicewright"
+		_:
+			return false
+	if role == "reedborn":
+		AquariusRules.mark(Game.session, "reed_flats")
+		AquariusRules.mark(Game.session, "sadalsuud")
+	if role in ["sluicewright", "cupbearer"]:
+		AquariusRules.start_quest(Game.session)
+	if role == "cupbearer":
+		var pc: Dictionary = Game.session["party"][0]
+		pc["hp"] = mini(int(pc["hp"]) + 8, int(pc.get("bonus_max_hp", 0)) + 80)
+	if role == "warden" and AquariusRules.flats_cleared(Game.session) and AquariusRules.resolution(Game.session) == "":
+		_open_resolution()
+		return true
+	_talk(AquariusRules.npc_lines(role, Game.session))
+	return true
+
+
+func _open_resolution() -> void:
+	_choice_kind = "aquarius_resolution"
+	_chrome.lines = [
+		AquariusRules.resolution_label("free_sluices"),
+		AquariusRules.resolution_label("brass_steam_locks"),
+		AquariusRules.resolution_label("seal_high_cisterns"),
+	]
+	_chrome.tab = 0
+	_chrome.mode = "choice"
+	Game.inventory_open = true
+
+
+func _resolve_choice(index: int) -> void:
+	if _choice_kind != "aquarius_resolution":
+		_close_modal()
+		return
+	var flags := ["free_sluices", "brass_steam_locks", "seal_high_cisterns"]
+	if index < 0 or index >= flags.size():
+		return
+	AquariusRules.set_resolution(Game.session, flags[index])
+	_choice_kind = ""
+	_close_modal()
+	_enter_zone(str(Game.session["location"]["zone_id"]), true)
+	_talk(["The locks answer.", AquariusRules.resolution_label(flags[index])])
+
+
 func _open_travel() -> void:
 	var choices := travel_choices()
 	var lines: Array = []
@@ -1090,6 +1240,7 @@ func _close_modal() -> void:
 func _refresh_creation() -> void:
 	_chrome.custom = _custom
 	_chrome.cursor = _stat_i
+	_chrome.kingdom_id = _kingdom
 	var lines: Array = []
 	if not _custom:
 		_chrome.lines = lines
@@ -1234,6 +1385,8 @@ func _forfeit_fight() -> void:
 	Game.mode = "explore"
 	Game.paused = false
 	Game.inventory_open = false
+	if _map != null:
+		_map.visible = false
 	if _chrome != null and str(_chrome.mode) != "creation":
 		_chrome.mode = ""
 		_chrome.result_shown = false
@@ -1258,6 +1411,8 @@ func _place_fights(zone_id: String) -> void:
 		_lay_encounter("enc_ley_watch", "", Vector2i(12, 8))
 	elif zone_id == "academy_yard":
 		_lay_encounter("enc_yard_spar", "", Vector2i(20, 16))
+	elif zone_id == "reed_flats" and not AquariusRules.flats_cleared(Game.session):
+		_lay_encounter("enc_reed_flats", "reed_flats_cleared", Vector2i(6, 10))
 	elif zone_id == "verdant_5b_heart" and not bool(flags.get("alpha_cleared", false)):
 		_lay_encounter("enc_verdant_alpha", "alpha_cleared", Vector2i(8, 13))
 		for extra in [Vector2i(9, 11), Vector2i(8, 12), Vector2i(9, 12)]:
@@ -1365,6 +1520,9 @@ func _place_people(zone_id: String) -> void:
 		markers.append({"x": 12, "y": 10, "role": "greeter", "color": Color(0.85, 0.75, 0.45)})
 	if zone_id == "academy_yard" and not CreationCatalog.yard_npc(zone_id).is_empty():
 		markers.append({"x": 17, "y": 16, "role": "yard", "color": Color(0.45, 0.62, 0.9)})
+	if AquariusRules.is_aquarius_zone(zone_id) and not Game.session.is_empty():
+		for extra in AquariusRules.extra_wardens(zone_id, Game.session):
+			markers.append(extra)
 	_room.place_markers(markers)
 	_room.place_gates(_gate_cells(zone))
 	_place_fights(zone_id)
@@ -1374,6 +1532,20 @@ func _place_people(zone_id: String) -> void:
 func _person_glyph(ch: String, zone_id: String) -> Dictionary:
 	if ch == "Y" and CreationCatalog.yard_npc(zone_id).is_empty():
 		return {}
+	if AquariusRules.is_aquarius_zone(zone_id):
+		match ch:
+			"S":
+				return {"role": "sluicewright", "color": Color(0.55, 0.42, 0.28)}
+			"U":
+				return {"role": "cupbearer", "color": Color(0.78, 0.72, 0.55)}
+			"D":
+				return {"role": "reedborn", "color": Color(0.42, 0.58, 0.32)}
+			"E":
+				return {"role": "warden" if zone_id == "sadalsuud" else "cisternkin", "color": Color(0.62, 0.68, 0.78)}
+			"K":
+				return {"role": "customs", "color": Color(0.7, 0.58, 0.32)}
+			_:
+				return {}
 	match ch:
 		"K":
 			return {"role": "vendor", "color": Color(0.78, 0.62, 0.28)}
@@ -1636,6 +1808,7 @@ func _watchers() -> Array:
 		{"zone": "ley_ruins", "id": "enc_ley_watch", "flag": "", "guardian_id": ""},
 		{"zone": "academy_yard", "id": "enc_yard_spar", "flag": "", "guardian_id": ""},
 		{"zone": "verdant_5b_heart", "id": "enc_verdant_alpha", "flag": "alpha_cleared", "guardian_id": "verdant_thorn_stag"},
+		{"zone": "reed_flats", "id": "enc_reed_flats", "flag": "reed_flats_cleared", "guardian_id": ""},
 	]
 	for row in fights:
 		if zone != str(row["zone"]):

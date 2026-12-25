@@ -107,7 +107,11 @@
         "last_hub": {
           "enum": [
             "node_academy",
-            "node_crossroads"
+            "node_crossroads",
+            "node_situla",
+            "node_sadalsuud",
+            "node_reed_flats",
+            "node_canal_road"
           ]
         }
       },
@@ -205,6 +209,9 @@
         "ford_cleared": {
           "type": "boolean"
         },
+        "reed_flats_cleared": {
+          "type": "boolean"
+        },
         "stream_shrine_attuned": {
           "type": "boolean"
         },
@@ -274,6 +281,23 @@
         "combat_wins_in_5a": {
           "type": "integer",
           "minimum": 0
+        },
+        "starting_kingdom": {
+          "type": "string"
+        },
+        "aquarius_resolution": {
+          "type": "string"
+        },
+        "drying_locks": {
+          "type": "string"
+        },
+        "discovered_areas": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "marked_areas": {
+          "type": "array",
+          "items": { "type": "string" }
         },
         "plants": {
           "type": "object",

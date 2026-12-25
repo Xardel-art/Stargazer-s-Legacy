@@ -13,6 +13,8 @@ static func floor_path(zone_id: String, kind: String, x: int, y: int, width: int
 		return "res://assets/art/tilesets/tile_vent.png"
 	if kind == "dais":
 		return "res://assets/art/tilesets/tile_dais.png"
+	if _aquarius(zone_id):
+		return _aquarius_floor(kind)
 	if zone_id == "whispering_ford":
 		if kind == "stone":
 			return _variant("tile_ford", x, y)
@@ -69,6 +71,8 @@ static func _variant(stem: String, x: int, y: int) -> String:
 
 
 static func prop_path(zone_id: String, kind: String, glyph: String, x: int = 0, y: int = 0) -> String:
+	if _aquarius(zone_id):
+		return _aquarius_prop(kind, glyph)
 	if kind == "wall":
 		var facade := building_path(zone_id, x, y)
 		if facade != "":
@@ -126,6 +130,12 @@ static func lamp_cells(zone_id: String) -> Array[Vector2i]:
 			return [Vector2i(6, 4), Vector2i(3, 6)]
 		"crossroads":
 			return [Vector2i(6, 12), Vector2i(10, 12), Vector2i(8, 15)]
+		"situla":
+			return [Vector2i(9, 7), Vector2i(14, 7), Vector2i(21, 16)]
+		"sadalsuud":
+			return [Vector2i(6, 15), Vector2i(16, 15), Vector2i(26, 15), Vector2i(11, 21), Vector2i(21, 21)]
+		"canal_road":
+			return [Vector2i(8, 3), Vector2i(12, 7), Vector2i(8, 11), Vector2i(12, 15)]
 		_:
 			return []
 
@@ -133,6 +143,14 @@ static func lamp_cells(zone_id: String) -> Array[Vector2i]:
 static func landmark_path(zone_id: String, kind: String, x: int) -> String:
 	if zone_id == "verdant_5b_heart" and kind == "dais" and x % 2 == 0:
 		return "res://assets/art/tilesets/prop_monolith.png"
+	if _aquarius(zone_id):
+		match kind:
+			"well":
+				return "res://assets/art/aquarius/props/situla_wellhead.png"
+			"mill":
+				return "res://assets/art/aquarius/props/situla_mill.png"
+			"aqueduct":
+				return "res://assets/art/aquarius/props/sadalsuud_aqueduct_arch.png"
 	return ""
 
 
@@ -150,6 +168,8 @@ static func person_path(role: String) -> String:
 			return "res://assets/art/characters/npc_innkeeper.png"
 		"shrine":
 			return "res://assets/art/characters/npc_shrine.png"
+		"sluicewright", "cupbearer", "reedborn", "cisternkin", "warden", "customs":
+			return L3Look.path(L3Look.npc_stem(role), "s")
 		_:
 			return "res://assets/art/characters/npc_greeter.png"
 
@@ -210,6 +230,42 @@ static func node_icon(node_id: String) -> String:
 			return "res://assets/art/overworld/node_verdant.png"
 		_:
 			return "res://assets/art/overworld/node_academy.png"
+
+
+static func _aquarius(zone_id: String) -> bool:
+	return zone_id in ["situla", "sadalsuud", "reed_flats", "canal_road"]
+
+
+static func _aquarius_floor(kind: String) -> String:
+	match kind:
+		"cobble", "stone":
+			return "res://assets/art/aquarius/tiles/tile_cobble.png"
+		"planks":
+			return "res://assets/art/aquarius/tiles/tile_planks.png"
+		"water":
+			return "res://assets/art/aquarius/tiles/tile_water.png"
+		_:
+			return "res://assets/art/aquarius/tiles/tile_grass.png"
+
+
+static func _aquarius_prop(kind: String, _glyph: String) -> String:
+	match kind:
+		"wall":
+			return "res://assets/art/aquarius/props/stone_timber_wall.png"
+		"timber":
+			return "res://assets/art/aquarius/props/broadleaf_tree.png"
+		"lamp":
+			return "res://assets/art/aquarius/props/streetlamp.png"
+		"crate":
+			return "res://assets/art/aquarius/props/village_props_cluster.png"
+		"well":
+			return "res://assets/art/aquarius/props/situla_wellhead.png"
+		"mill":
+			return "res://assets/art/aquarius/props/situla_mill.png"
+		"aqueduct":
+			return "res://assets/art/aquarius/props/sadalsuud_aqueduct_arch.png"
+		_:
+			return "res://assets/art/aquarius/props/village_props_cluster.png"
 
 
 static func _ford_water(x: int, y: int) -> bool:

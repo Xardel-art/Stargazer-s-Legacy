@@ -1,0 +1,31 @@
+{
+  "$schema": "schemas/aquarius_map.schema.json",
+  "id": "aquarius_tier_map",
+  "dev_auto_mark_all_areas": true,
+  "areas": [
+    {"id": "situla", "name": "Situla", "zone_id": "situla", "node_id": "node_situla", "kingdom_x": 168, "kingdom_y": 292, "spawn_x": 12, "spawn_y": 9},
+    {"id": "reed_flats", "name": "Reed-Flats", "zone_id": "reed_flats", "node_id": "node_reed_flats", "kingdom_x": 312, "kingdom_y": 268, "spawn_x": 2, "spawn_y": 10},
+    {"id": "canal_road", "name": "Canal Road", "zone_id": "canal_road", "node_id": "node_canal_road", "kingdom_x": 228, "kingdom_y": 196, "spawn_x": 10, "spawn_y": 17},
+    {"id": "sadalsuud", "name": "Sadalsuud", "zone_id": "sadalsuud", "node_id": "node_sadalsuud", "kingdom_x": 248, "kingdom_y": 96, "spawn_x": 16, "spawn_y": 25}
+  ],
+  "kingdom_pins": [
+    {"id": "situla", "label": "SITULA"},
+    {"id": "reed_flats", "label": "REED-FLATS"},
+    {"id": "canal_road", "label": "CANAL ROAD"},
+    {"id": "sadalsuud", "label": "SADALSUUD"}
+  ],
+  "continent_pins": [
+    {"id": "capricorn", "x": 392, "y": 52},
+    {"id": "gemini", "x": 292, "y": 78},
+    {"id": "cancer", "x": 508, "y": 86},
+    {"id": "taurus", "x": 176, "y": 118},
+    {"id": "aries", "x": 132, "y": 188},
+    {"id": "leo", "x": 368, "y": 176},
+    {"id": "virgo", "x": 548, "y": 168},
+    {"id": "libra", "x": 572, "y": 248},
+    {"id": "aquarius", "x": 196, "y": 286},
+    {"id": "sagittarius", "x": 148, "y": 328},
+    {"id": "scorpio", "x": 400, "y": 312},
+    {"id": "pisces", "x": 348, "y": 338}
+  ]
+}

@@ -149,6 +149,7 @@ static func _scene(balance: Dictionary, failed: Array) -> void:
 	tree.root.add_child(boot)
 	boot.boot_now()
 	boot.confirm_preset(0)
+	boot._enter_zone("academy_courtyard", false)
 	_ok(boot._room.count_kind("plant") >= 7, "academy plants", failed)
 	_ok(boot._room.count_kind("gate") >= 1 and boot._room.has_role("greeter"), "academy gate and greeter", failed)
 	boot._room.warp_to(Vector2i(3, 2))

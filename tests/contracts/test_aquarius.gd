@@ -1,0 +1,87 @@
+extends RefCounted
+
+## Situla, Sadalsuud, kingdom creation, and the 3-tier M map.
+
+
+static func run(_balance: Dictionary) -> Array:
+	var failed: Array = []
+	var kingdoms: Array = AquariusRules.kingdoms()
+	_ok(kingdoms.size() == 12, "twelve kingdoms", failed)
+	_ok(str(AquariusRules.default_kingdom()) == "aquarius", "aquarius default", failed)
+	_ok(bool(AquariusRules.kingdom("aquarius").get("playable", false)), "aquarius playable", failed)
+	_ok(not bool(AquariusRules.kingdom("leo").get("playable", true)), "leo coming soon", failed)
+	_ok(str(AquariusRules.kingdom("aquarius").get("capital", "")) == "Sadalsuud", "capital", failed)
+	_ok(str(AquariusRules.kingdom("aquarius").get("village", "")) == "Situla", "village", failed)
+	_ok(DataIndex.zones.has("situla") and DataIndex.zones.has("sadalsuud"), "zones loaded", failed)
+	_ok(DataIndex.zones.has("reed_flats") and DataIndex.zones.has("canal_road"), "road and flats", failed)
+	_ok(str(DataIndex.zone("situla")["display_name"]) == "Situla", "situla name", failed)
+	_ok(str(DataIndex.zone("sadalsuud")["display_name"]) == "Sadalsuud", "sadalsuud name", failed)
+	_forbid_zone("situla", failed)
+	_forbid_zone("sadalsuud", failed)
+	_forbid_zone("reed_flats", failed)
+	_forbid_zone("canal_road", failed)
+	var tree := Engine.get_main_loop() as SceneTree
+	var boot: Node = load("res://scenes/m4/m4_boot.tscn").instantiate()
+	tree.root.add_child(boot)
+	boot.boot_now()
+	_ok(boot._chrome != null, "boot", failed)
+	if boot._chrome == null:
+		boot.free()
+		return failed
+	var ids: Array = []
+	for row in boot._chrome.targets():
+		ids.append(str(row["id"]))
+	_ok("kingdom_aquarius" in ids and "kingdom_pisces" in ids, "kingdom roster", failed)
+	boot._activate_creation("kingdom_leo")
+	_ok(str(boot._chrome.kingdom_note).contains("COMING SOON"), "leo locked", failed)
+	boot.confirm_preset(0)
+	_ok(str(Game.zone_id) == "situla", "spawn situla", failed)
+	_ok(str(Game.session["world"]["starting_kingdom"]) == "aquarius", "kingdom saved", failed)
+	_ok(boot._room.has_role("sluicewright") and boot._room.has_role("cupbearer"), "starter guilds", failed)
+	_ok(boot._room.has_role("reedborn") and boot._room.has_role("cisternkin"), "starter tribes", failed)
+	boot.press_key(KEY_M)
+	_ok(boot._map != null and boot._map.visible and int(boot._map.tier) == 1, "m opens local", failed)
+	boot._map.zoom(1)
+	_ok(int(boot._map.tier) == 2, "zoom kingdom", failed)
+	boot._map.zoom(1)
+	_ok(int(boot._map.tier) == 3, "zoom continent", failed)
+	_ok(AquariusRules.map_doc()["continent_pins"].size() == 12, "continent pins", failed)
+	_ok(AquariusRules.can_fast_travel(Game.session, "sadalsuud"), "dev marks travel", failed)
+	boot._fast_travel("sadalsuud")
+	_ok(str(Game.zone_id) == "sadalsuud", "fast travel capital", failed)
+	_ok(boot._room.has_role("warden") and boot._room.has_role("customs"), "capital npcs", failed)
+	AquariusRules.set_resolution(Game.session, "free_sluices")
+	boot._enter_zone("situla", false)
+	_ok(AquariusRules.resolution(Game.session) == "free_sluices", "free sluices", failed)
+	AquariusRules.set_resolution(Game.session, "brass_steam_locks")
+	_ok(AquariusRules.extra_lamps("situla", Game.session).size() >= 1, "brass lamps", failed)
+	AquariusRules.set_resolution(Game.session, "seal_high_cisterns")
+	boot._enter_zone("sadalsuud", false)
+	_ok(AquariusRules.extra_wardens("sadalsuud", Game.session).size() >= 1, "sealed wardens", failed)
+	Game.dev_auto_mark_all_areas = false
+	Game.dev_reveal_all_map_locations = false
+	Game.session["world"]["discovered_areas"] = ["situla"]
+	Game.session["world"]["marked_areas"] = []
+	_ok(not AquariusRules.can_fast_travel(Game.session, "reed_flats"), "undiscovered locked", failed)
+	AquariusRules.mark(Game.session, "reed_flats")
+	_ok(AquariusRules.can_fast_travel(Game.session, "reed_flats"), "npc mark unlocks", failed)
+	Game.dev_auto_mark_all_areas = true
+	Game.dev_reveal_all_map_locations = true
+	boot.free()
+	Game.session = {}
+	Game.paused = false
+	Game.mode = "explore"
+	Game.inventory_open = false
+	return failed
+
+
+static func _forbid_zone(zone_id: String, failed: Array) -> void:
+	var blob := JSON.stringify(DataIndex.zone(zone_id))
+	for term in ["Stargazer Academy", "Six Great Families", "Church of the Creator", "Mana Stream"]:
+		if term in blob:
+			failed.append("%s mentions %s" % [zone_id, term])
+
+
+static func _ok(cond: bool, message: String, failed: Array) -> void:
+	if not cond:
+		failed.append(message)
