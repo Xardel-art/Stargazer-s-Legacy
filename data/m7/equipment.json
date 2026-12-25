@@ -16,12 +16,12 @@
   },
   "weapons": {
     "sword": { "mult": 1.00, "range": 1 },
-    "dagger": { "mult": 0.85, "range": 1 },
+    "dagger": { "mult": 0.85, "range": 1, "finesse": true },
     "spear": { "mult": 1.00, "range": 2 },
     "axe": { "mult": 1.10, "range": 1 },
     "mace": { "mult": 1.05, "range": 1 },
     "warhammer": { "mult": 1.15, "range": 1 },
-    "bow": { "mult": 0.95, "range": 5 },
+    "bow": { "mult": 0.95, "range": 5, "finesse": true },
     "staff": { "mult": 0.90, "range": 2 },
     "unarmed": { "mult": 0.80, "range": 1 }
   }

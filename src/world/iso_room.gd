@@ -523,7 +523,7 @@ func _add_wall_sprite(actors: Node2D, path: String, at: Vector2) -> void:
 func _place_contact_shadow(floors: Node2D, foot: Vector2, radius: float) -> void:
 	var shadow := _contact_shadow_sprite(radius)
 	shadow.position = Vector2(roundf(foot.x), roundf(foot.y + 2.0))
-	shadow.z_index = -2
+	shadow.z_index = 2
 	floors.add_child(shadow)
 
 

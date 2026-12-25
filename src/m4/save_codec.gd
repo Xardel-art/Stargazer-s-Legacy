@@ -337,4 +337,7 @@ static func _blank_pc() -> Dictionary:
 		"talismans": [],
 		"m7_arts": [],
 		"m7_ready": false,
+		"mastery": 0.0,
+		"mastery_combat": 0.0,
+		"learned_skill_ids": [],
 	}

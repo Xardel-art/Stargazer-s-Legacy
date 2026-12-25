@@ -7,16 +7,32 @@ var fight
 var room: IsoRoom
 var hover := Vector2i(-1, -1)
 var _foe_sprites := {}
+var _grid: CombatGroundGrid
 
 
 func setup(active_fight, iso_room: IsoRoom) -> void:
 	fight = active_fight
 	room = iso_room
-	z_index = 8
+	z_index = 4
+	var floors := room.get_node_or_null("Floors") as Node2D
+	var actors := room.get_node_or_null("Actors") as Node2D
+	if floors != null:
+		floors.z_index = 0
+		for child in floors.get_children():
+			if child is Sprite2D and int(child.z_index) < 0:
+				child.z_index = 2
+	if actors != null:
+		actors.z_index = 3
+	_grid = CombatGroundGrid.new()
+	_grid.name = "CombatGroundGrid"
+	room.add_child(_grid)
+	_grid.setup(fight, room)
 	set_process(true)
 
 
 func _process(_delta: float) -> void:
+	if _grid != null:
+		_grid.hover = hover
 	_sync_foe_sprites()
 	queue_redraw()
 
@@ -25,29 +41,7 @@ func _draw() -> void:
 	if fight == null or room == null or str(Game.mode) != "combat":
 		return
 	var pal: Dictionary = DataIndex.art["palette"]
-	var brass := Color(str(pal["brass_hi"]))
-	var hi := Color(1, 0.98, 0.82, 1)
-	var move_fill := Color(str(pal["brass_hi"]))
-	move_fill.a = 0.34
-	var attack := Color(str(pal["hp"]))
-	attack.a = 0.30
 	var origin: Vector2 = room.board_origin()
-	for y in fight.height:
-		for x in fight.width:
-			var cell := Vector2i(x, y)
-			if not room.can_walk(cell):
-				continue
-			_outline_open_edges(cell, origin, brass)
-	var player_ready: bool = fight.player_ready() and not fight.acted
-	if player_ready and not fight.moved and fight.pending_skill.is_empty():
-		for cell in fight.reachable(fight.units[0]):
-			_fill(cell, origin, move_fill)
-			_outline_open_edges(cell, origin, hi)
-	elif player_ready:
-		for cell in fight.attack_tiles(fight.units[0]):
-			_fill(cell, origin, attack)
-	if hover.x >= 0 and room.can_walk(hover):
-		_outline_open_edges(hover, origin, hi)
 	for unit in fight.units:
 		if not bool(unit["alive"]):
 			continue

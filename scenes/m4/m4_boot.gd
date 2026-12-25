@@ -148,6 +148,7 @@ func _on_pointer(virtual_position: Vector2) -> void:
 	if _chrome == null or str(_chrome.mode) == "":
 		return
 	_chrome.hover_id = _chrome.hit_id(virtual_position)
+	_chrome.hover_point = virtual_position
 
 
 func _on_release(_virtual_position: Vector2) -> void:
@@ -914,13 +915,17 @@ func _clear_board() -> void:
 	if _board != null and is_instance_valid(_board):
 		_board.queue_free()
 	_board = null
+	if _room != null:
+		var grid := _room.get_node_or_null("CombatGroundGrid")
+		if grid != null:
+			grid.queue_free()
 	if _combat_menu != null:
 		_combat_menu.bind(null)
 
 
 func _refill_mana(pc: Dictionary) -> void:
 	M7Loadout.ensure(pc)
-	pc["mana_reserve_max"] = M7Formulas.mana_max(pc["stats"], pc["cores"], M7Data.rules())
+	pc["mana_reserve_max"] = M7Formulas.mana_max(pc["stats"], pc["cores"], M7Data.rules(), float(pc.get("mastery", 0.0)))
 	pc["mana_reserve"] = int(pc["mana_reserve_max"])
 
 
@@ -938,6 +943,12 @@ func _on_victory() -> void:
 		var gained := int(M7Data.rules().get("victory_core_xp", 40))
 		pc["cores"] = M7Cores.grant_xp(pc.get("cores", M7Cores.fresh(4)), gained, M7Data.rules())
 		Game.push_log("+%d XP" % gained)
+		var enemy_pr := 0
+		if _fight.units.size() > 1:
+			enemy_pr = M7Formulas.power_rating(_fight.units[1].get("cores", {}))
+		var mastery_gain := M7Mastery.grant_combat(pc, enemy_pr, M7Data.rules(), zone == "academy_yard")
+		if mastery_gain > 0.0:
+			Game.push_log("+%s MASTERY" % str(snapped(mastery_gain, 0.1)))
 		Game.push_log("VICTORY")
 		_refill_mana(pc)
 	_clear_board()
@@ -1464,7 +1475,7 @@ func _forfeit_fight() -> void:
 		return
 	var pc: Dictionary = Game.session["party"][0]
 	M7Loadout.ensure(pc)
-	var max_hp := M7Formulas.hp_max(pc["stats"], pc["cores"], M7Data.rules(), M7Cores.passives(pc["cores"])) + int(pc.get("bonus_max_hp", 0))
+	var max_hp := M7Formulas.hp_max(pc["stats"], pc["cores"], M7Data.rules(), M7Cores.passives(pc["cores"]), float(pc.get("mastery", 0.0))) + int(pc.get("bonus_max_hp", 0))
 	pc["hp"] = maxi(1, max_hp)
 	_refill_mana(pc)
 	_clear_board()

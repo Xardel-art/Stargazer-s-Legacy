@@ -10,6 +10,7 @@ var odds_line := ""
 var lines: Array = []
 var custom := false
 var hover_id := ""
+var hover_point := Vector2(-1, -1)
 var result_shown := false
 var cursor := 0
 var sheet: Array = []
@@ -37,6 +38,7 @@ func _draw() -> void:
 	_panel(panel)
 	for row in targets():
 		_paint_target(row)
+	_status_tooltip()
 	if panel.size.x > 0:
 		if mode == "inventory" or mode == "combat_bag":
 			PixelChrome.divider(self, panel.position.x + 12, panel.position.y + 34, panel.size.x - 24, DataIndex.art["palette"])
@@ -177,9 +179,9 @@ func _sheet_targets(out: Array, panel: Rect2i) -> void:
 		var y := top + int(field.get("row", 0)) * SHEET_PITCH
 		out.append({
 			"id": str(field.get("id", "")),
-			"rect": Rect2(x, y, PixelFont.width(label) + 2, SHEET_PITCH),
+			"rect": Rect2(x, y, 280, SHEET_PITCH),
 			"label": label,
-			"hot": bool(field.get("hot", false)),
+			"hot": bool(field.get("hot", false)) or hover_id == str(field.get("id", "")),
 		})
 
 
@@ -232,6 +234,39 @@ func _paint_target(row: Dictionary) -> void:
 	var marked := id.begins_with("preset_") or id.begins_with("row_") or id.begins_with("item_") or id.begins_with("stat_") or id.begins_with("kingdom_") or id == "customize" or id == "species"
 	var prefix := ("> " if active else "  ") if marked else ""
 	_text(int(rect.position.x) + 2, int(rect.position.y) + 4, prefix + str(row["label"]), _col("brass_hi") if active else _col("brass"))
+
+
+func _status_tooltip() -> void:
+	if tab != StatusSheet.TAB:
+		return
+	if mode != "inventory" and mode != "combat_bag":
+		return
+	var tip := StatusSheet.tooltip(Game.session, hover_id)
+	if tip.is_empty() or hover_point.x < 0.0:
+		return
+	var lines: PackedStringArray = [str(tip.get("title", ""))]
+	for wrapped in PixelFont.wrap(str(tip.get("body", "")), 220):
+		lines.append(wrapped)
+	lines.append(str(tip.get("detail", "")))
+	var width := 0
+	for line in lines:
+		width = maxi(width, PixelFont.width(line, 1))
+	width += 12
+	var height := 8 + lines.size() * 10
+	var x := int(hover_point.x) + 14
+	var y := int(hover_point.y) + 16
+	if x + width > 764:
+		x = 764 - width
+	if y + height > 428:
+		y = 428 - height
+	x = maxi(4, x)
+	y = maxi(4, y)
+	draw_rect(Rect2(x, y, width, height), Color(0.08, 0.07, 0.09, 0.94), true)
+	draw_rect(Rect2(x, y, width, height), Color(0.72, 0.58, 0.28, 1), false)
+	var text_y := y + 4
+	for i in lines.size():
+		PixelFont.draw(self, Vector2i(x + 6, text_y), lines[i], Color(0.9, 0.84, 0.68, 1) if i > 0 else Color(0.86, 0.72, 0.38, 1), 1)
+		text_y += 10
 
 
 func _panel(rect: Rect2i) -> void:

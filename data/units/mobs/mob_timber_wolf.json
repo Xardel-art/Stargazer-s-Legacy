@@ -24,6 +24,7 @@
     "ai": "martialist",
     "can_rps": false
   },
+  "mastery": 0,
   "loot_table_id": "loot_ford_martialist",
   "tags": ["beast", "situla", "timber_wolf"]
 }

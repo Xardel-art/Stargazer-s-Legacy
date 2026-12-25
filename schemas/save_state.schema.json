@@ -825,7 +825,10 @@
         "combinations": { "type": "array" },
         "talismans": { "type": "array" },
         "m7_arts": { "type": "array" },
-        "m7_ready": { "type": "boolean" }
+        "m7_ready": { "type": "boolean" },
+        "mastery": { "type": "number", "minimum": 0 },
+        "mastery_combat": { "type": "number", "minimum": 0 },
+        "learned_skill_ids": { "type": "array", "items": { "type": "string" } }
       }
     }
   }

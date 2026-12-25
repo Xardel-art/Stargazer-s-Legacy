@@ -14,7 +14,20 @@
     "max_hp": {
       "add": 50,
       "con": 10,
-      "mana_level": 8
+      "mana_level": 8,
+      "core_sum": 6
+    },
+    "mdef": {
+      "add": 6.0,
+      "int": 1.5,
+      "con": 0.5
+    },
+    "mastery": {
+      "k": 100.0,
+      "stat_scale": 0.15,
+      "gear_scale": 0.20,
+      "rank_step": 25,
+      "combat_cap_per_core": 15
     },
     "base_spd": {
       "add": 100,

@@ -76,6 +76,10 @@
     "loot_table_id": {
       "type": "string"
     },
+    "mastery": {
+      "type": "number",
+      "minimum": 0
+    },
     "biases": {
       "type": "object"
     }
