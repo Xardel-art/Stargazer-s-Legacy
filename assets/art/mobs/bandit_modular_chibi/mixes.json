@@ -1,0 +1,58 @@
+[
+ {
+  "body": "scrawny",
+  "hair": "shaggy",
+  "eyes": "squint",
+  "mouth": "neutral",
+  "scar": "jaw"
+ },
+ {
+  "body": "scrawny",
+  "hair": "shaggy",
+  "eyes": "fierce",
+  "mouth": "neutral",
+  "scar": "cheek"
+ },
+ {
+  "body": "bulky",
+  "hair": "shaggy",
+  "eyes": "fierce",
+  "mouth": "scowl",
+  "scar": "eye"
+ },
+ {
+  "body": "bulky",
+  "hair": "crop",
+  "eyes": "fierce",
+  "mouth": "scowl",
+  "scar": "cheek"
+ },
+ {
+  "body": "bulky",
+  "hair": "ponytail",
+  "eyes": "squint",
+  "mouth": "neutral",
+  "scar": "cheek"
+ },
+ {
+  "body": "scrawny",
+  "hair": "ponytail",
+  "eyes": "neutral",
+  "mouth": "scowl",
+  "scar": "jaw"
+ },
+ {
+  "body": "scrawny",
+  "hair": "crop",
+  "eyes": "neutral",
+  "mouth": "smirk",
+  "scar": "eye"
+ },
+ {
+  "body": "bulky",
+  "hair": "crop",
+  "eyes": "squint",
+  "mouth": "smirk",
+  "scar": "jaw"
+ }
+]

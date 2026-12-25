@@ -39,8 +39,17 @@ func _process(_delta: float) -> void:
 	_show(_wound, _wound_path(_hp_frac(pc)))
 
 
+static func wound_frac(unit: Dictionary) -> float:
+	return _hp_frac_static(unit)
+
+
 static func dress_foe(sprite: Sprite2D, unit: Dictionary) -> void:
 	if sprite == null:
+		return
+	if bool(sprite.get_meta("modular_bandit", false)):
+		var wound := sprite.get_node_or_null("Wound") as Sprite2D
+		if wound != null:
+			wound.visible = false
 		return
 	var wound := sprite.get_node_or_null("Wound") as Sprite2D
 	if wound == null:

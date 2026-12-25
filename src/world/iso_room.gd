@@ -156,7 +156,7 @@ func place_foe(at: Vector2i, fill: Color, role: String, wide: bool = false) -> v
 		return
 	host.z_index = 2
 	var mark := FoeMarker.new()
-	mark.setup(role, fill, wide)
+	mark.setup(role, fill, wide, BanditLook.key_for_role(role))
 	host.add_child(mark)
 
 
@@ -413,6 +413,7 @@ func _build() -> void:
 				_anchor_on_tile(mark)
 				mark_host.add_child(mark)
 				actors.add_child(mark_host)
+	_place_streetlamps(actors)
 	_bounds = Rect2(min_p, max_p - min_p)
 	_host = Node2D.new()
 	_host.name = "Walker"
@@ -457,6 +458,21 @@ func _sprite_tex(path: String, centered: bool) -> Sprite2D:
 	sprite.centered = centered
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	return sprite
+
+
+func _place_streetlamps(actors: Node2D) -> void:
+	var zone_id := str(_zone.get("id", ""))
+	for cell in WorldLook.lamp_cells(zone_id):
+		if not _walkable(cell):
+			continue
+		var host := Node2D.new()
+		var foot := IsoMath.project(cell.x, cell.y, 0, _origin, Balance.data)
+		host.position = Vector2(roundf(foot.x), roundf(foot.y))
+		host.set_meta("kind", "lamp")
+		var lamp := _sprite_tex(WorldLook.prop_path(zone_id, "lamp", "L", cell.x, cell.y), false)
+		_anchor_on_tile(lamp)
+		host.add_child(lamp)
+		actors.add_child(host)
 
 
 func _anchor_on_tile(sprite: Sprite2D) -> void:

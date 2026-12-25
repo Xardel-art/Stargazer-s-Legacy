@@ -91,7 +91,7 @@ static func prop_path(zone_id: String, kind: String, glyph: String, x: int = 0, 
 	if kind == "boiler":
 		return "res://assets/art/tilesets/prop_boiler.png"
 	if kind == "lamp":
-		return "res://assets/art/tilesets/prop_lamp.png"
+		return "res://assets/art/props/streetlamp_steam_70_30.png"
 	if kind == "crate":
 		return "res://assets/art/tilesets/prop_crate.png"
 	return "res://assets/art/tilesets/prop_timber.png"
@@ -115,6 +115,19 @@ static func building_path(zone_id: String, x: int, y: int) -> String:
 	if zone_id == "dummy_room" and y == 0 and x >= 8 and x <= 11:
 		return "res://assets/art/tilesets/building_forge.png"
 	return ""
+
+
+static func lamp_cells(zone_id: String) -> Array[Vector2i]:
+	# Presentation lamps. These tiles stay walkable; collision stays on the zone glyphs.
+	match zone_id:
+		"academy_courtyard":
+			return [Vector2i(6, 4), Vector2i(4, 7), Vector2i(9, 5)]
+		"academy_yard":
+			return [Vector2i(6, 4), Vector2i(3, 6)]
+		"crossroads":
+			return [Vector2i(6, 12), Vector2i(10, 12), Vector2i(8, 15)]
+		_:
+			return []
 
 
 static func landmark_path(zone_id: String, kind: String, x: int) -> String:

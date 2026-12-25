@@ -6,13 +6,15 @@ extends Node2D
 var fill := Color.WHITE
 var wide := false
 var role := ""
+var look_key := ""
 var _sprite: Sprite2D
 
 
-func setup(next_role: String, next_fill: Color, next_wide: bool) -> void:
+func setup(next_role: String, next_fill: Color, next_wide: bool, next_key: String = "") -> void:
 	role = next_role
 	fill = next_fill
 	wide = next_wide
+	look_key = next_key
 	_bind_sprite()
 
 
@@ -22,14 +24,22 @@ func _ready() -> void:
 
 
 func _bind_sprite() -> void:
-	var path := WorldLook.foe_path(role, wide)
-	if not FileAccess.file_exists(path):
-		return
 	if _sprite == null:
 		_sprite = Sprite2D.new()
 		_sprite.centered = false
 		_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(_sprite)
+	if BanditLook.is_bandit(role):
+		var key := look_key if look_key != "" else role
+		_sprite.texture = BanditLook.texture(key, "front")
+		_sprite.set_meta("modular_bandit", true)
+		var lift := BanditLook.foot_lift(_sprite.texture)
+		_sprite.position = Vector2(-_sprite.texture.get_width() / 2.0, -_sprite.texture.get_height() + lift)
+		queue_redraw()
+		return
+	var path := WorldLook.foe_path(role, wide)
+	if not FileAccess.file_exists(path):
+		return
 	_sprite.texture = load(path)
 	_sprite.position = Vector2(-_sprite.texture.get_width() / 2.0, -_sprite.texture.get_height())
 	queue_redraw()

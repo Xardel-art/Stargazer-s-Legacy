@@ -146,9 +146,6 @@ func _sync_foe_sprites() -> void:
 			continue
 		var key := str(i)
 		seen[key] = true
-		var path := WorldLook.combat_foe_path(str(Game.zone_id), unit)
-		if not FileAccess.file_exists(path):
-			continue
 		var sprite: Sprite2D = _foe_sprites.get(key)
 		if sprite == null:
 			sprite = Sprite2D.new()
@@ -157,10 +154,29 @@ func _sync_foe_sprites() -> void:
 			sprite.z_index = 1
 			add_child(sprite)
 			_foe_sprites[key] = sprite
-		sprite.texture = load(path)
+		var bandit_key := BanditLook.key_for_combat(str(Game.zone_id), i)
+		var lift := 0
+		if bandit_key != "":
+			var wound := 0
+			var frac := FigureDress.wound_frac(unit)
+			if frac < 0.4:
+				wound = 2
+			elif frac < 0.75:
+				wound = 1
+			var facing := str(unit.get("facing", "sw"))
+			sprite.texture = BanditLook.texture(bandit_key, BanditLook.view_for(facing), wound)
+			sprite.flip_h = BanditLook.flip_for(facing)
+			sprite.set_meta("modular_bandit", true)
+			lift = BanditLook.foot_lift(sprite.texture)
+		else:
+			var path := WorldLook.combat_foe_path(str(Game.zone_id), unit)
+			if not FileAccess.file_exists(path):
+				continue
+			sprite.texture = load(path)
+			sprite.flip_h = false
 		sprite.visible = true
 		var foot := IsoMath.project(int(unit["x"]), int(unit["y"]), 0, origin, Balance.data)
-		sprite.position = Vector2(roundf(foot.x - sprite.texture.get_width() / 2.0), roundf(foot.y - sprite.texture.get_height()))
+		sprite.position = Vector2(roundf(foot.x - sprite.texture.get_width() / 2.0), roundf(foot.y - sprite.texture.get_height() + lift))
 		FigureDress.dress_foe(sprite, unit)
 	_dress_player()
 	var doomed: Array = []
