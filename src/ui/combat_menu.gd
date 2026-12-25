@@ -108,7 +108,30 @@ func _atb(pal: Dictionary) -> void:
 		PixelChrome.panel(self, rect, pal, fight.player_ready() and str(unit["side"]) == "player")
 		var name := "YOU" if str(unit["side"]) == "player" else "FOE"
 		PixelFont.draw(self, Vector2i(x + 4, 82), name, Color(str(pal["brass_hi"])))
+		if str(unit["side"]) == "player":
+			_retaliation(unit, pal)
 		x += 80
+
+
+func _retaliation(unit: Dictionary, pal: Dictionary) -> void:
+	var points := int(unit.get("retaliation", 0))
+	var locked := bool(unit.get("retaliation_5_locked", false))
+	var label := "RETAL %d/5" % points
+	if locked:
+		label += " LOCK"
+	var color := Color(str(pal["brass"]))
+	if points >= 5:
+		color = Color(1.0, 0.82, 0.32, 1)
+	elif points >= 4:
+		color = Color(str(pal["brass_hi"]))
+	PixelFont.draw(self, Vector2i(16, 58), label, color, 1)
+	for i in 5:
+		var fill := Color(0.28, 0.24, 0.18, 1)
+		if i < points:
+			fill = Color(0.92, 0.62, 0.22, 1) if points >= 5 else Color(0.78, 0.58, 0.28, 1)
+		if locked and i == 4:
+			fill = Color(0.42, 0.28, 0.22, 1)
+		draw_rect(Rect2(92 + i * 10, 60, 8, 8), fill, true)
 
 
 func _bars(pal: Dictionary) -> void:

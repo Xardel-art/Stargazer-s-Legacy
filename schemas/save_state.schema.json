@@ -828,7 +828,9 @@
         "m7_ready": { "type": "boolean" },
         "mastery": { "type": "number", "minimum": 0 },
         "mastery_combat": { "type": "number", "minimum": 0 },
-        "learned_skill_ids": { "type": "array", "items": { "type": "string" } }
+        "learned_skill_ids": { "type": "array", "items": { "type": "string" } },
+        "known_methods": { "type": "array", "items": { "type": "string" } },
+        "main_method_id": { "type": "string" }
       }
     }
   }

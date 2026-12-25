@@ -159,6 +159,18 @@ static func move_tiles(cores: Dictionary, rules: Dictionary) -> int:
 	return total
 
 
+static func retaliation_mult(points: int) -> float:
+	if points >= 5:
+		return 3.0
+	if points >= 4:
+		return 1.5
+	return 1.0
+
+
+static func retaliation_cap(locked: bool) -> int:
+	return 4 if locked else 5
+
+
 static func hit_chance(dex_att: int, dex_def: int, rules: Dictionary, arc_name: String = "front", rune: bool = false) -> float:
 	if rune:
 		return 1.0
@@ -206,13 +218,20 @@ static func resolve_hit(raw: float, aura: float, skill_mult: float, delta: float
 static func preview_basic(attacker: Dictionary, defender: Dictionary, rules: Dictionary, arc_name: String) -> Dictionary:
 	var method: Dictionary = M7Data.method(str(attacker.get("method", "method_basic_sword")))
 	var weapon: Dictionary = M7Data.equipment()["weapons"].get(str(attacker.get("weapon", "sword")), {"mult": 1.0})
-	var raw := raw_phys(atk_base(attacker["stats"], rules), def_base(defender["stats"], rules, defender.get("passives", {})), float(weapon.get("mult", 1.0)), float(method.get("damage_mult", 1.0)), rules)
+	var atk_mastery := float(attacker.get("mastery", 0.0))
+	var def_mastery := float(defender.get("mastery", 0.0))
+	var atk := atk_base(attacker["stats"], rules, atk_mastery, str(attacker.get("weapon", "sword")), str(attacker.get("method", ""))) + float(attacker.get("method_bonus", {}).get("atk", 0.0))
+	var defence := def_base(defender["stats"], rules, defender.get("passives", {}), def_mastery) + float(defender.get("method_bonus", {}).get("def", 0.0))
+	var pen := armour_pen(int(attacker["stats"]["str"]), rules) + float(attacker.get("method_bonus", {}).get("pen", 0.0))
+	defence = effective_def(defence, pen, float(method.get("ignore_armour", 0.0)), rules)
+	var raw := raw_phys(atk, defence, weapon_mult(weapon, atk_mastery, rules), float(method.get("damage_mult", 1.0)), rules)
 	var skill_pr := float(power_rating(attacker["cores"]))
 	var def_pr := float(power_rating(defender["cores"])) + float(defender.get("guard_bonus", 0))
 	var delta := skill_pr - def_pr
 	var aura := passive_mult(attacker["cores"], rules)
-	var low := apply_armour(resolve_hit(raw, aura, 1.0, delta, arc_name, false, 1.0, 1.0, rules), defender)
-	var high := apply_armour(resolve_hit(raw, aura, 1.0, delta, arc_name, true, 1.0, 1.0, rules), defender)
+	var retal := retaliation_mult(int(attacker.get("retaliation", 0)))
+	var low := apply_armour(resolve_hit(raw, aura, retal, delta, arc_name, false, 1.0, 1.0, rules), defender)
+	var high := apply_armour(resolve_hit(raw, aura, retal, delta, arc_name, true, 1.0, 1.0, rules), defender)
 	return {
 		"low": low,
 		"high": high,

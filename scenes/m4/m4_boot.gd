@@ -105,6 +105,9 @@ func _process(delta: float) -> void:
 		return
 	if _fight != null and Game.mode == "combat":
 		_fight.tick(delta, Balance.data)
+		for event_line in _fight.events:
+			Game.push_log(str(event_line))
+		_fight.events.clear()
 		Game.note_fight_line(str(_fight.log_line))
 		_sync_fight_hp()
 		_sync_fight_pose()
@@ -1132,6 +1135,14 @@ func _activate_bag(id: String) -> void:
 	if not id.begins_with("item_"):
 		return
 	var index := int(id.trim_prefix("item_"))
+	if _chrome.tab == 2:
+		var pc: Dictionary = Game.session["party"][0]
+		var known := M7Methods.known(pc)
+		var method_index := int(index / 3)
+		if method_index >= 0 and method_index < known.size():
+			M7Methods.set_main(pc, str(known[method_index]))
+			_refresh_bag()
+		return
 	if index == _bag_i and _chrome.tab == 0:
 		_use_selected_item()
 		return
@@ -1391,10 +1402,13 @@ func _refresh_bag() -> void:
 			lines.append("%d %s" % [i + 1, name])
 	else:
 		var pc: Dictionary = Game.session["party"][0]
-		lines.append(str(pc["methods"].get("equipped_id", "-")))
-		if not pc["traits"].is_empty():
-			lines.append(str(pc["traits"][0]))
-		lines.append("C%d" % int(pc["mana"]["circle"]))
+		M7Methods.ensure(pc)
+		for method_id in M7Methods.known(pc):
+			var doc := M7Data.method(str(method_id))
+			var tag := "MAIN" if str(method_id) == M7Methods.main_id(pc) else "KNOWN"
+			lines.append("%s %s" % [tag, str(doc.get("name", method_id)).to_upper()])
+			lines.append("PASS %s" % M7Methods.bonus_line(doc.get("passive_stats", {})))
+			lines.append("MAIN %s  %s" % [M7Methods.bonus_line(doc.get("main_stats", {})), M7Methods.effect_line(str(method_id))])
 	_chrome.lines = lines
 
 

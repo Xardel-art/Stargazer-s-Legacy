@@ -340,4 +340,6 @@ static func _blank_pc() -> Dictionary:
 		"mastery": 0.0,
 		"mastery_combat": 0.0,
 		"learned_skill_ids": [],
+		"known_methods": ["method_basic_sword"],
+		"main_method_id": "method_basic_sword",
 	}

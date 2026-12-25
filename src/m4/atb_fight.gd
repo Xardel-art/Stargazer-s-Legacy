@@ -28,6 +28,7 @@ var last_arc := ""
 var last_damage := 0
 var last_blocked := false
 var toast := ""
+var events: Array = []
 
 
 func setup_encounter(encounter_id: String, player: Dictionary, balance: Dictionary) -> void:
@@ -94,7 +95,7 @@ func tick(delta: float, _balance: Dictionary) -> void:
 			continue
 		if float(unit["atb"]) >= 100.0:
 			continue
-		var rate := M7Formulas.atb_rate(unit["stats"], float(unit.get("mastery", 0.0)), float(unit.get("atb_mod", 0.0)), rules, bool(unit.get("wait_boost", false))) * delta * 0.35
+		var rate := M7Formulas.atb_rate(unit["stats"], float(unit.get("mastery", 0.0)), float(unit.get("atb_mod", 0.0)), rules, bool(unit.get("wait_boost", false))) * (1.0 + float(unit.get("method_bonus", {}).get("atb", 0.0))) * delta * 0.35
 		unit["atb"] = float(unit["atb"]) + rate
 		if float(unit["atb"]) >= 100.0:
 			if str(unit["side"]) == "player":
@@ -315,6 +316,7 @@ func _boot(player: Dictionary, _balance: Dictionary) -> void:
 	pending_skill = {}
 	channel = {}
 	toast = ""
+	events = []
 	force_hit = false
 	force_crit = false
 
@@ -343,7 +345,13 @@ func _make_player(pc: Dictionary) -> Dictionary:
 		"facing": "se",
 		"weapon": str(pc.get("equipped_weapon", "sword")),
 		"weapons": pc.get("weapons", ["sword"]).duplicate(),
-		"method": M7Loadout.method_for_weapon(pc, str(pc.get("equipped_weapon", "sword"))),
+		"method": M7Methods.main_id(pc),
+		"known_methods": M7Methods.known(pc).duplicate(),
+		"main_method_id": M7Methods.main_id(pc),
+		"method_bonus": M7Methods.bonuses(pc),
+		"retaliation": 0,
+		"retaliation_5_locked": false,
+		"attacked_turn": false,
 		"arts": pc.get("m7_arts", []).duplicate(),
 		"runes": pc.get("runes", []).duplicate(),
 		"combinations": pc.get("combinations", []).duplicate(),
@@ -431,6 +439,10 @@ func _spawn_guard(at: Vector2i) -> void:
 		"next_skill": 1.0,
 		"turn_open": false,
 		"ai": "guard",
+		"retaliation": 0,
+		"retaliation_5_locked": false,
+		"attacked_turn": false,
+		"method_bonus": {},
 	})
 
 
@@ -508,6 +520,7 @@ func _begin_turn(unit: Dictionary) -> void:
 	unit["turn_open"] = true
 	unit["wait_boost"] = false
 	unit["guard"] = {}
+	unit["attacked_turn"] = false
 	_tick_cooldowns(unit)
 	var bonus := M7Cores.regen_bonus(unit["cores"], rules)
 	var regen := M7Formulas.mana_regen(int(unit["mana_max"]), rules, bonus, bool(unit.get("waited", false)), int(unit["stats"].get("int", 5)))
@@ -533,6 +546,7 @@ func _end_turn(unit: Dictionary) -> void:
 	unit["atb"] = maxf(0.0, 100.0 * after) if after > 0.0 else 0.0
 	unit["turn_open"] = false
 	unit["hit_since"] = false
+	_decay_retaliation(unit)
 
 
 func _tick_cooldowns(unit: Dictionary) -> void:
@@ -670,28 +684,32 @@ func _strike(attacker: Dictionary, defender: Dictionary, skill: Dictionary) -> v
 	var atk_mastery := float(attacker.get("mastery", 0.0))
 	var def_mastery := float(defender.get("mastery", 0.0))
 	if rune:
-		var mdef := M7Formulas.mdef_base(defender["stats"], rules, def_mastery)
-		raw = M7Formulas.raw_rune(M7Formulas.rune_base(attacker["stats"], rules, atk_mastery), mdef, float(skill.get("combo_mult", 1.0)), rules)
+		var mdef := M7Formulas.mdef_base(defender["stats"], rules, def_mastery) + float(defender.get("method_bonus", {}).get("mdef", 0.0))
+		raw = M7Formulas.raw_rune(M7Formulas.rune_base(attacker["stats"], rules, atk_mastery) + float(attacker.get("method_bonus", {}).get("rune", 0.0)), mdef, float(skill.get("combo_mult", 1.0)), rules)
 	else:
 		var method_mult := float(method.get("damage_mult", 1.0))
 		if str(skill.get("kind", "")) != "basic":
 			method_mult = 1.0
-		var defence := M7Formulas.def_base(defender["stats"], rules, defender.get("passives", {}), def_mastery)
-		defence = M7Formulas.effective_def(defence, M7Formulas.armour_pen(int(attacker["stats"]["str"]), rules), float(method.get("ignore_armour", 0.0)), rules)
-		var atk := M7Formulas.atk_base(attacker["stats"], rules, atk_mastery, str(attacker.get("weapon", "sword")), str(attacker.get("method", "")))
+		var defence := M7Formulas.def_base(defender["stats"], rules, defender.get("passives", {}), def_mastery) + float(defender.get("method_bonus", {}).get("def", 0.0))
+		var pen := M7Formulas.armour_pen(int(attacker["stats"]["str"]), rules) + float(attacker.get("method_bonus", {}).get("pen", 0.0))
+		defence = M7Formulas.effective_def(defence, pen, float(method.get("ignore_armour", 0.0)), rules)
+		var atk := M7Formulas.atk_base(attacker["stats"], rules, atk_mastery, str(attacker.get("weapon", "sword")), str(attacker.get("method", ""))) + float(attacker.get("method_bonus", {}).get("atk", 0.0))
 		raw = M7Formulas.raw_phys(atk, defence, M7Formulas.weapon_mult(weapon, atk_mastery, rules), method_mult, rules)
 	var skill_pr := float(M7Formulas.power_rating(attacker["cores"])) + float(skill.get("skill_bonus", 0))
 	if bool(attacker["void"]["active"]):
 		skill_pr += float(rules["void"]["pr_bonus"])
 	var def_pr := float(M7Formulas.power_rating(defender["cores"])) + float(defender.get("guard_bonus", 0))
-	var hit_need := M7Formulas.hit_chance(int(attacker["stats"]["dex"]), int(defender["stats"]["dex"]), rules, arc, rune)
+	var hit_need := M7Formulas.hit_chance(int(attacker["stats"]["dex"]), int(defender["stats"]["dex"]), rules, arc, rune) + float(attacker.get("method_bonus", {}).get("hit", 0.0))
+	hit_need = clampf(hit_need, 0.0, 1.0)
+	attacker["attacked_turn"] = true
+	var retal_mult := _spend_retaliation(attacker)
 	var hit := force_hit or rng.randf() <= hit_need
 	if not hit:
 		log_line = "%s MISS" % str(attacker["name"])
 		last_damage = 0
 		attacker["facing"] = M7Facing.toward(from, to)
 		return
-	var crit_need := M7Formulas.crit_chance(int(attacker["stats"]["luk"]), rules, arc, int(defender["stats"].get("luk", 0)))
+	var crit_need := M7Formulas.crit_chance(int(attacker["stats"]["luk"]), rules, arc, int(defender["stats"].get("luk", 0))) + float(attacker.get("method_bonus", {}).get("crit", 0.0))
 	if str(attacker.get("side", "")) != "player" and float(attacker.get("mastery", 0.0)) <= 0.0:
 		crit_need = minf(crit_need, float(rules.get("crit", {}).get("mob_cap", 0.05)))
 	var crit := force_crit or rng.randf() <= crit_need
@@ -704,11 +722,11 @@ func _strike(attacker: Dictionary, defender: Dictionary, skill: Dictionary) -> v
 		var shield: Dictionary = M7Data.equipment()["shields"].get(str(defender.get("shield", "none")), {})
 		var def_method: Dictionary = M7Data.method(str(defender.get("method", "")))
 		var chance := M7Formulas.shield_block(shield, float(defender.get("mastery", 0.0)), rules) + float(def_method.get("block_bonus", 0.0))
-		chance = maxf(0.0, chance - M7Formulas.guard_break(int(attacker["stats"]["str"]), rules))
+		chance = maxf(0.0, chance - M7Formulas.guard_break(int(attacker["stats"]["str"]), rules) - float(attacker.get("method_bonus", {}).get("guard_break", 0.0)))
 		if chance > 0.0 and rng.randf() <= chance:
 			block = 0.5
 			last_blocked = true
-	var damage := M7Formulas.resolve_hit(raw, M7Formulas.passive_mult(attacker["cores"], rules), skill_mult, skill_pr - def_pr, arc, crit, rarity, block, rules)
+	var damage := M7Formulas.resolve_hit(raw, M7Formulas.passive_mult(attacker["cores"], rules), skill_mult * retal_mult, skill_pr - def_pr, arc, crit, rarity, block, rules)
 	damage = M7Formulas.apply_armour(damage, defender)
 	if not defender.get("guard", {}).is_empty():
 		var g: Dictionary = defender["guard"]
@@ -722,6 +740,7 @@ func _strike(attacker: Dictionary, defender: Dictionary, skill: Dictionary) -> v
 		damage -= absorbed
 	if damage > 0:
 		defender["hp"] = int(defender["hp"]) - damage
+		_gain_retaliation(defender)
 	defender["hit_since"] = true
 	last_damage = damage
 	attacker["facing"] = M7Facing.toward(from, to)
@@ -1142,6 +1161,46 @@ func _preview_arc_after_move(cell: Vector2i) -> String:
 		return ""
 	var arc := M7Facing.arc(cell, Vector2i(int(enemy["x"]), int(enemy["y"])), str(enemy["facing"]))
 	return "MOVE %s" % arc.to_upper()
+
+
+func _gain_retaliation(unit: Dictionary) -> void:
+	var cap := M7Formulas.retaliation_cap(bool(unit.get("retaliation_5_locked", false)))
+	var before := int(unit.get("retaliation", 0))
+	unit["retaliation"] = mini(cap, before + 1)
+	var now := int(unit["retaliation"])
+	if now == before:
+		return
+	if now == 4:
+		_note_retal("%s RETAL 4/5 (+50%% READY)" % str(unit["name"]))
+	elif now == 5:
+		_note_retal("%s RETAL 5/5 (+200%% READY)" % str(unit["name"]))
+
+
+func _spend_retaliation(unit: Dictionary) -> float:
+	var points := int(unit.get("retaliation", 0))
+	var mult := M7Formulas.retaliation_mult(points)
+	if points < 4:
+		return 1.0
+	unit["retaliation"] = 0
+	unit["retaliation_5_locked"] = false
+	if points >= 5:
+		_note_retal("%s RETAL +200%%" % str(unit["name"]))
+	else:
+		_note_retal("%s RETAL +50%%" % str(unit["name"]))
+	return mult
+
+
+func _decay_retaliation(unit: Dictionary) -> void:
+	if int(unit.get("retaliation", 0)) != 5 or bool(unit.get("attacked_turn", false)):
+		return
+	unit["retaliation"] = 4
+	unit["retaliation_5_locked"] = true
+	_note_retal("%s RETAL DECAY 5->4 (MAX LOCKED)" % str(unit["name"]))
+
+
+func _note_retal(text: String) -> void:
+	events.append(text)
+	log_line = text
 
 
 func sync_player(pc: Dictionary) -> void:

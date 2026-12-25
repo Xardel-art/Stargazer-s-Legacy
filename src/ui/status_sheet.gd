@@ -41,19 +41,20 @@ static func build(session: Dictionary, balance: Dictionary) -> Array:
 	var max_mana := M7Formulas.mana_max(stats, cores, rules, mastery)
 	var regen := M7Formulas.mana_regen_pct(int(stats["int"]), M7Cores.regen_bonus(cores, rules), rules)
 	var weapon_id := str(pc.get("equipped_weapon", "sword"))
-	var method_id := M7Loadout.method_for_weapon(pc, weapon_id)
+	var method_id := M7Methods.main_id(pc)
+	var method_bonus := M7Methods.bonuses(pc)
 	_add(out, rows, 1, "hp", "HP %d/%d" % [int(pc["hp"]), max_hp])
 	_add(out, rows, 1, "mana", "MANA %d/%d  +%d%%" % [int(pc.get("mana_reserve", 0)), max_mana, int(round(regen * 100.0))])
-	_add(out, rows, 1, "atk", "ATK %s" % _whole(M7Formulas.atk_base(stats, rules, mastery, weapon_id, method_id)))
-	_add(out, rows, 1, "defence", "DEF %s" % _whole(M7Formulas.def_base(stats, rules, passives, mastery)))
-	_add(out, rows, 1, "rune", "RUNE %s" % _whole(M7Formulas.rune_base(stats, rules, mastery)))
-	_add(out, rows, 1, "mdef", "MDEF %s" % _whole(M7Formulas.mdef_base(stats, rules, mastery)))
-	_add(out, rows, 1, "atb", "ATB %s" % _whole(M7Formulas.atb_rate(stats, mastery, 0.0, rules)))
-	_add(out, rows, 1, "hit", "HIT %d%%" % int(round(M7Formulas.hit_chance(int(stats["dex"]), int(stats["dex"]), rules) * 100.0)))
-	_add(out, rows, 1, "crit", "CRIT %d%%" % int(round(M7Formulas.crit_chance(int(stats["luk"]), rules, "front", int(stats["luk"])) * 100.0)))
-	_add(out, rows, 1, "pen", "ARMOUR PEN %d%%" % int(round(M7Formulas.armour_pen(int(stats["str"]), rules) * 100.0)))
-	_add(out, rows, 1, "status_res", "STATUS RES %d%%" % int(round(M7Formulas.status_res(int(stats["con"]), rules) * 100.0)))
-	_add(out, rows, 1, "guard_break", "GUARD BREAK %d%%" % int(round(M7Formulas.guard_break(int(stats["str"]), rules) * 100.0)))
+	_add(out, rows, 1, "atk", "ATK %s" % _whole(M7Formulas.atk_base(stats, rules, mastery, weapon_id, method_id) + float(method_bonus["atk"])))
+	_add(out, rows, 1, "defence", "DEF %s" % _whole(M7Formulas.def_base(stats, rules, passives, mastery) + float(method_bonus["def"])))
+	_add(out, rows, 1, "rune", "RUNE %s" % _whole(M7Formulas.rune_base(stats, rules, mastery) + float(method_bonus["rune"])))
+	_add(out, rows, 1, "mdef", "MDEF %s" % _whole(M7Formulas.mdef_base(stats, rules, mastery) + float(method_bonus["mdef"])))
+	_add(out, rows, 1, "atb", "ATB %s" % _whole(M7Formulas.atb_rate(stats, mastery, 0.0, rules) * (1.0 + float(method_bonus["atb"]))))
+	_add(out, rows, 1, "hit", "HIT %d%%" % int(round((M7Formulas.hit_chance(int(stats["dex"]), int(stats["dex"]), rules) + float(method_bonus["hit"])) * 100.0)))
+	_add(out, rows, 1, "crit", "CRIT %d%%" % int(round((M7Formulas.crit_chance(int(stats["luk"]), rules, "front", int(stats["luk"])) + float(method_bonus["crit"])) * 100.0)))
+	_add(out, rows, 1, "pen", "ARMOUR PEN %d%%" % int(round((M7Formulas.armour_pen(int(stats["str"]), rules) + float(method_bonus["pen"])) * 100.0)))
+	_add(out, rows, 1, "status_res", "STATUS RES %d%%" % int(round((M7Formulas.status_res(int(stats["con"]), rules) + float(method_bonus["status_res"])) * 100.0)))
+	_add(out, rows, 1, "guard_break", "GUARD BREAK %d%%" % int(round((M7Formulas.guard_break(int(stats["str"]), rules) + float(method_bonus["guard_break"])) * 100.0)))
 	return out
 
 
@@ -84,16 +85,16 @@ static func tooltip(session: Dictionary, field_id: String) -> Dictionary:
 		"aura": ["AURA RANK", "Aura and Resonance add into one passive damage bonus.", "Aura rank %d" % M7Formulas.aura_rank(cores)],
 		"hp": ["HP", "Health from CON and cores, then Mastery.", "Max %d" % M7Formulas.hp_max(stats, cores, rules, M7Cores.passives(cores), mastery)],
 		"mana": ["MANA", "Mana pool and regen from INT, CON, and cores.", "Regen %d%%" % int(round(M7Formulas.mana_regen_pct(int(stats["int"]), M7Cores.regen_bonus(cores, rules), rules) * 100.0))],
-		"atk": ["ATK", "Base attack from STR or finesse, then Mastery.", "ATK %s" % _whole(M7Formulas.atk_base(stats, rules, mastery, str(pc.get("equipped_weapon", "sword")), M7Loadout.method_for_weapon(pc, str(pc.get("equipped_weapon", "sword")))))],
-		"defence": ["DEF", "Defence from CON, cores, and Mastery.", "DEF %s" % _whole(M7Formulas.def_base(stats, rules, M7Cores.passives(cores), mastery))],
-		"rune": ["RUNE", "Rune attack from INT and Mastery.", "RUNE %s" % _whole(M7Formulas.rune_base(stats, rules, mastery))],
-		"mdef": ["MDEF", "Magic defence from INT and CON.", "MDEF %s" % _whole(M7Formulas.mdef_base(stats, rules, mastery))],
-		"atb": ["ATB", "Turn fill from DEX, Mastery, and heavy gear.", "ATB %s" % _whole(M7Formulas.atb_rate(stats, mastery, 0.0, rules))],
-		"hit": ["HIT", "Hit chance from the DEX gap. Flanks can reach 100%.", "Even DEX hit 90%"],
-		"crit": ["CRIT", "Crit chance from both sides' LUK and facing.", "CRIT %d%%" % int(round(M7Formulas.crit_chance(int(stats["luk"]), rules, "front", int(stats["luk"])) * 100.0))],
-		"pen": ["ARMOUR PEN", "STR above 5 ignores part of Defence.", "Pen %d%%" % int(round(M7Formulas.armour_pen(int(stats["str"]), rules) * 100.0))],
-		"status_res": ["STATUS RES", "CON resists wounds and status effects.", "Resist %d%%" % int(round(M7Formulas.status_res(int(stats["con"]), rules) * 100.0))],
-		"guard_break": ["GUARD BREAK", "STR above 6 lowers enemy shield block.", "Break %d%%" % int(round(M7Formulas.guard_break(int(stats["str"]), rules) * 100.0))],
+		"atk": ["ATK", "Base attack from STR or finesse, then Mastery and Methods.", "ATK %s  +%s from Methods" % [_whole(M7Formulas.atk_base(stats, rules, mastery, str(pc.get("equipped_weapon", "sword")), M7Methods.main_id(pc))), _whole(float(M7Methods.bonuses(pc)["atk"]))]],
+		"defence": ["DEF", "Defence from CON, cores, Mastery, and Methods.", "DEF %s  +%s from Methods" % [_whole(M7Formulas.def_base(stats, rules, M7Cores.passives(cores), mastery)), _whole(float(M7Methods.bonuses(pc)["def"]))]],
+		"rune": ["RUNE", "Rune attack from INT, Mastery, and Methods.", "RUNE %s  +%s from Methods" % [_whole(M7Formulas.rune_base(stats, rules, mastery)), _whole(float(M7Methods.bonuses(pc)["rune"]))]],
+		"mdef": ["MDEF", "Magic defence from INT, CON, and Methods.", "MDEF %s  +%s from Methods" % [_whole(M7Formulas.mdef_base(stats, rules, mastery)), _whole(float(M7Methods.bonuses(pc)["mdef"]))]],
+		"atb": ["ATB", "Turn fill from DEX, Mastery, gear, and Methods.", "ATB %s  +%d%% from Methods" % [_whole(M7Formulas.atb_rate(stats, mastery, 0.0, rules)), int(round(float(M7Methods.bonuses(pc)["atb"]) * 100.0))]],
+		"hit": ["HIT", "Hit chance from the DEX gap, plus Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["hit"]) * 100.0))],
+		"crit": ["CRIT", "Crit chance from both sides' LUK, facing, and Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["crit"]) * 100.0))],
+		"pen": ["ARMOUR PEN", "STR above 5 ignores part of Defence, plus Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["pen"]) * 100.0))],
+		"status_res": ["STATUS RES", "CON resists wounds and status effects, plus Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["status_res"]) * 100.0))],
+		"guard_break": ["GUARD BREAK", "STR above 6 lowers enemy shield block, plus Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["guard_break"]) * 100.0))],
 	}
 	if not tips.has(field_id):
 		return {}
