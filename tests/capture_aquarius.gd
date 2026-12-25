@@ -35,7 +35,7 @@ func _process(_delta: float) -> bool:
 		0:
 			_boot.confirm_preset(0)
 			if _boot._room != null:
-				_boot._room.warp_to(Vector2i(8, 16))
+				_boot._room.warp_to(Vector2i(10, 20))
 		1:
 			_save(image, folder, "aquarius_situla.png")
 			_boot.arrive(Vector2i(16, 10))
@@ -46,8 +46,8 @@ func _process(_delta: float) -> bool:
 			_boot.arrive(Vector2i(3, 6))
 			_boot._enter_zone("situla", false)
 			if _boot._room != null:
-				_boot._room.warp_to(Vector2i(4, 20))
-			_boot.arrive(Vector2i(3, 20))
+				_boot._room.warp_to(Vector2i(10, 22))
+			_boot.arrive(Vector2i(8, 22))
 			var section := InputEventKey.new()
 			section.pressed = true
 			section.unicode = 0x00A7

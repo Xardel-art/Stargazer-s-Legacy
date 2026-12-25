@@ -5,9 +5,9 @@
   "phase": 1,
   "zone_id": "situla",
   "teach": ["rps"],
-  "grid": {"engagement": {"x": 2, "y": 18, "w": 5, "h": 4}},
+  "grid": {"engagement": {"x": 5, "y": 19, "w": 6, "h": 5}},
   "units": [
-    {"unit_id": "mob_timber_wolf", "x": 3, "y": 20, "facing": "ne"}
+    {"unit_id": "mob_timber_wolf", "x": 8, "y": 22, "facing": "ne"}
   ],
   "victory": "wipe_or_rout",
   "retreat": true,

@@ -1501,7 +1501,7 @@ func _place_fights(zone_id: String) -> void:
 	elif zone_id == "academy_yard":
 		_lay_encounter("enc_yard_spar", "", Vector2i(20, 16))
 	elif zone_id == "situla" and not bool(flags.get("situla_wolf_cleared", false)):
-		_lay_encounter("enc_situla_wolf", "situla_wolf_cleared", Vector2i(3, 20))
+		_lay_encounter("enc_situla_wolf", "situla_wolf_cleared", Vector2i(8, 22))
 	elif zone_id == "reed_flats" and not AquariusRules.flats_cleared(Game.session):
 		_lay_encounter("enc_reed_flats", "reed_flats_cleared", Vector2i(6, 10))
 	elif zone_id == "verdant_5b_heart" and not bool(flags.get("alpha_cleared", false)):
@@ -1625,6 +1625,9 @@ func _person_glyph(ch: String, zone_id: String) -> Dictionary:
 	if ch == "Y" and CreationCatalog.yard_npc(zone_id).is_empty():
 		return {}
 	if AquariusRules.is_aquarius_zone(zone_id):
+		# Interior shelves use S; that glyph is a Sluicewright only outdoors.
+		if AquariusRules.is_interior(zone_id) and ch == "S":
+			return {}
 		match ch:
 			"S":
 				return {"role": "sluicewright", "color": Color(0.55, 0.42, 0.28)}
