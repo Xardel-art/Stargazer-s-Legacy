@@ -16,7 +16,7 @@ static func floor_path(zone_id: String, kind: String, x: int, y: int, width: int
 	if AquariusRules.is_interior(zone_id):
 		return _interior_floor(zone_id, kind)
 	if _aquarius(zone_id):
-		return _aquarius_floor(kind)
+		return _aquarius_floor(kind, zone_id, x, y)
 	if zone_id == "whispering_ford":
 		if kind == "stone":
 			return _variant("tile_ford", x, y)
@@ -246,24 +246,35 @@ static func _interior_floor(zone_id: String, kind: String) -> String:
 	return "res://assets/art/aquarius/interiors/interior_stone_floor_64x32.png"
 
 
-static func _aquarius_floor(kind: String) -> String:
-	match kind:
+static func _aquarius_floor(kind: String, zone_id: String = "", x: int = 0, y: int = 0) -> String:
+	var ground := kind
+	if kind in ["well", "aqueduct"]:
+		ground = "grass"
+	elif kind in ["lamp", "crate"]:
+		ground = _prop_ground(zone_id, kind, x, y)
+	elif kind in ["timber", "willow"]:
+		ground = "dirt" if kind == "willow" else "grass"
+	match ground:
 		"cobble", "stone":
 			return "res://assets/art/aquarius/tiles/tile_cobble.png"
 		"planks":
 			return "res://assets/art/aquarius/tiles/tile_planks.png"
 		"water":
 			return "res://assets/art/aquarius/tiles/tile_water.png"
-		"wood":
-			return "res://assets/art/aquarius/interiors/interior_wood_floor_64x32.png"
-		"interior_wall":
-			return "res://assets/art/aquarius/interiors/interior_stone_floor_64x32.png"
-		"exit_rug":
-			return "res://assets/art/aquarius/interiors/interior_exit_rug_64x32.png"
+		"dirt":
+			return "res://assets/art/aquarius/tiles/tile_dirt.png"
 		_:
-			if kind == "stone_interior":
-				return "res://assets/art/aquarius/interiors/interior_stone_floor_64x32.png"
 			return "res://assets/art/aquarius/tiles/tile_grass.png"
+
+
+static func _prop_ground(zone_id: String, kind: String, x: int, y: int) -> String:
+	if kind == "crate" and ((zone_id == "situla" and y >= 18) or (zone_id == "sadalsuud" and y >= 24)):
+		return "planks"
+	if kind == "lamp" and zone_id == "situla" and y >= 18:
+		return "planks"
+	if kind == "lamp" and zone_id == "canal_road":
+		return "cobble"
+	return "cobble"
 
 
 static func _aquarius_prop(kind: String, _glyph: String) -> String:
@@ -271,7 +282,9 @@ static func _aquarius_prop(kind: String, _glyph: String) -> String:
 		"wall":
 			return "res://assets/art/aquarius/props/stone_timber_wall.png"
 		"timber":
-			return "res://assets/art/aquarius/props/broadleaf_tree.png"
+			return "res://assets/art/aquarius/props/tree_broadleaf_large.png"
+		"willow":
+			return "res://assets/art/aquarius/props/tree_willow_canal_large.png"
 		"lamp":
 			return "res://assets/art/aquarius/props/streetlamp.png"
 		"crate":
@@ -291,7 +304,7 @@ static func _aquarius_prop(kind: String, _glyph: String) -> String:
 		"workbench":
 			return "res://assets/art/aquarius/interiors/interior_workbench_prop.png"
 		"interior_wall":
-			return ""
+			return "res://assets/art/aquarius/interiors/interior_wall_wood_stone.png"
 		_:
 			return "res://assets/art/aquarius/props/village_props_cluster.png"
 

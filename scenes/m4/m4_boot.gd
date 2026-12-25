@@ -1571,7 +1571,8 @@ func _place_people(zone_id: String) -> void:
 		for extra in AquariusRules.extra_wardens(zone_id, Game.session):
 			markers.append(extra)
 	_room.place_markers(markers)
-	_room.place_gates(_gate_cells(zone))
+	if not AquariusRules.is_interior(zone_id):
+		_room.place_gates(_gate_cells(zone))
 	_place_fights(zone_id)
 	_place_plants(zone_id)
 

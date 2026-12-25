@@ -15,6 +15,7 @@ var _width := 0
 var _height := 0
 var _origin := Vector2.ZERO
 var _blocked := {}
+var _solid_cells := {}
 var _tiles := {}
 var _elevation := {}
 var _tile := Vector2i.ZERO
@@ -39,8 +40,10 @@ func setup(zone: Dictionary) -> void:
 	_rows = PackedStringArray(zone["rows"])
 	for entry in zone["blocked"]:
 		_blocked[str(entry)] = true
+	_solid_cells.clear()
 	_tiles = zone["tiles"]
 	_elevation = zone.get("elevation", {})
+	_stamp_building_footprints()
 	var spawn: Dictionary = zone["spawn"]
 	_tile = Vector2i(int(spawn["x"]), int(spawn["y"]))
 	_origin = Vector2(32 + (_height - 1) * 32, 48)
@@ -402,8 +405,8 @@ func _build() -> void:
 			if kind == "water" and AquariusRules.is_aquarius_zone(zone_id) and not Game.session.is_empty():
 				floor.modulate = AquariusRules.water_tint(Game.session)
 			floors.add_child(floor)
-			if kind == "wall" or kind == "timber" or kind == "boiler" or kind == "lamp" or kind == "crate" or kind == "hearth" or kind == "table" or kind == "bed" or kind == "workbench":
-				if AquariusRules.is_interior(zone_id) and kind == "wall":
+			if kind == "wall" or kind == "timber" or kind == "willow" or kind == "boiler" or kind == "lamp" or kind == "crate" or kind == "hearth" or kind == "table" or kind == "bed" or kind == "workbench" or kind == "interior_wall":
+				if AquariusRules.is_interior(zone_id) and kind == "interior_wall" and not _interior_back_wall(x, y):
 					pass
 				else:
 					var host := Node2D.new()
@@ -467,6 +470,38 @@ func _sprite_tex(path: String, centered: bool) -> Sprite2D:
 	return sprite
 
 
+func _stamp_building_footprints() -> void:
+	var zone_id := str(_zone.get("id", ""))
+	for row in AquariusRules.buildings_on(zone_id):
+		for cell in row.get("footprint", []):
+			if typeof(cell) != TYPE_ARRAY or cell.size() < 2:
+				continue
+			var at := Vector2i(int(cell[0]), int(cell[1]))
+			if at.x == int(row.get("door_x", -1)) and at.y == int(row.get("door_y", -1)):
+				continue
+			_solid_cells["%d,%d" % [at.x, at.y]] = true
+
+
+func _building_sort_cell(row: Dictionary) -> Vector2i:
+	var best := Vector2i(int(row.get("x", 0)), int(row.get("y", 0)))
+	for cell in row.get("footprint", []):
+		if typeof(cell) != TYPE_ARRAY or cell.size() < 2:
+			continue
+		var at := Vector2i(int(cell[0]), int(cell[1]))
+		if at.y > best.y or (at.y == best.y and at.x > best.x):
+			best = at
+	return best
+
+
+func _interior_back_wall(x: int, y: int) -> bool:
+	# Back of the room is the north edge and the upper side runs.
+	if y <= 1:
+		return true
+	if (x <= 1 or x >= _width - 2) and y <= int(_height / 2):
+		return true
+	return false
+
+
 func _place_buildings(actors: Node2D) -> void:
 	var zone_id := str(_zone.get("id", ""))
 	for row in AquariusRules.buildings_on(zone_id):
@@ -474,7 +509,8 @@ func _place_buildings(actors: Node2D) -> void:
 		if path == "" or not FileAccess.file_exists(path):
 			continue
 		var host := Node2D.new()
-		var foot := IsoMath.project(int(row.get("x", 0)), int(row.get("y", 0)), 0, _origin, Balance.data)
+		var sort_cell := _building_sort_cell(row)
+		var foot := IsoMath.project(sort_cell.x, sort_cell.y, 0, _origin, Balance.data)
 		host.position = Vector2(roundf(foot.x), roundf(foot.y))
 		host.set_meta("kind", "building")
 		host.set_meta("role", str(row.get("id", "")))
@@ -553,6 +589,8 @@ func _elev_at(x: int, y: int) -> int:
 
 func _walkable(cell: Vector2i) -> bool:
 	if cell.x < 0 or cell.y < 0 or cell.x >= _width or cell.y >= _height:
+		return false
+	if _solid_cells.has("%d,%d" % [cell.x, cell.y]):
 		return false
 	return not _blocked.has(_rows[cell.y].substr(cell.x, 1))
 

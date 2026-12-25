@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Capture painterly Situla, interiors, and Sadalsuud.
+## Capture painterly Situla, cottage interior, and Sadalsuud.
 
 var _frames := 0
 var _phase := 0
@@ -31,30 +31,23 @@ func _process(_delta: float) -> bool:
 		return true
 	var folder := "/opt/cursor/artifacts"
 	DirAccess.make_dir_recursive_absolute(folder)
-	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://export"))
 	match _phase:
 		0:
 			_boot.confirm_preset(0)
 			if _boot._room != null:
-				_boot._room.warp_to(Vector2i(11, 9))
+				_boot._room.warp_to(Vector2i(12, 12))
 		1:
 			_save(image, folder, "aquarius_situla.png")
 			_boot.arrive(Vector2i(16, 10))
 			if _boot._room != null:
-				_boot._room.warp_to(Vector2i(8, 8))
+				_boot._room.warp_to(Vector2i(8, 7))
 		2:
 			_save(image, folder, "aquarius_cottage_interior.png")
 			_boot.arrive(Vector2i(8, 13))
-			_boot.arrive(Vector2i(8, 10))
-			if _boot._room != null:
-				_boot._room.warp_to(Vector2i(8, 7))
-		3:
-			_save(image, folder, "aquarius_mill_interior.png")
-			_boot.arrive(Vector2i(8, 13))
 			_boot._enter_zone("sadalsuud", false)
 			if _boot._room != null:
-				_boot._room.warp_to(Vector2i(16, 10))
-		4:
+				_boot._room.warp_to(Vector2i(16, 12))
+		3:
 			_save(image, folder, "aquarius_sadalsuud.png")
 			quit(0)
 			return true
@@ -75,5 +68,4 @@ func _image() -> Image:
 
 func _save(image: Image, folder: String, name: String) -> void:
 	image.save_png(folder.path_join(name))
-	image.save_png(ProjectSettings.globalize_path("res://export").path_join(name))
 	print("saved ", name)
