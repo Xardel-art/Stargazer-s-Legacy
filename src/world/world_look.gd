@@ -13,6 +13,8 @@ static func floor_path(zone_id: String, kind: String, x: int, y: int, width: int
 		return "res://assets/art/tilesets/tile_vent.png"
 	if kind == "dais":
 		return "res://assets/art/tilesets/tile_dais.png"
+	if AquariusRules.is_interior(zone_id):
+		return _interior_floor(zone_id, kind)
 	if _aquarius(zone_id):
 		return _aquarius_floor(kind)
 	if zone_id == "whispering_ford":
@@ -131,7 +133,7 @@ static func lamp_cells(zone_id: String) -> Array[Vector2i]:
 		"crossroads":
 			return [Vector2i(6, 12), Vector2i(10, 12), Vector2i(8, 15)]
 		"situla":
-			return [Vector2i(9, 7), Vector2i(14, 7), Vector2i(21, 16)]
+			return [Vector2i(10, 11), Vector2i(13, 11), Vector2i(21, 18)]
 		"sadalsuud":
 			return [Vector2i(6, 15), Vector2i(16, 15), Vector2i(26, 15), Vector2i(11, 21), Vector2i(21, 21)]
 		"canal_road":
@@ -146,11 +148,11 @@ static func landmark_path(zone_id: String, kind: String, x: int) -> String:
 	if _aquarius(zone_id):
 		match kind:
 			"well":
-				return "res://assets/art/aquarius/props/situla_wellhead.png"
+				return ""
 			"mill":
-				return "res://assets/art/aquarius/props/situla_mill.png"
+				return ""
 			"aqueduct":
-				return "res://assets/art/aquarius/props/sadalsuud_aqueduct_arch.png"
+				return ""
 	return ""
 
 
@@ -168,7 +170,7 @@ static func person_path(role: String) -> String:
 			return "res://assets/art/characters/npc_innkeeper.png"
 		"shrine":
 			return "res://assets/art/characters/npc_shrine.png"
-		"sluicewright", "cupbearer", "reedborn", "cisternkin", "warden", "customs":
+		"sluicewright", "cupbearer", "reedborn", "cisternkin", "warden", "customs", "villager", "guard":
 			return L3Look.path(L3Look.npc_stem(role), "s")
 		_:
 			return "res://assets/art/characters/npc_greeter.png"
@@ -233,7 +235,15 @@ static func node_icon(node_id: String) -> String:
 
 
 static func _aquarius(zone_id: String) -> bool:
-	return zone_id in ["situla", "sadalsuud", "reed_flats", "canal_road"]
+	return AquariusRules.is_aquarius_zone(zone_id)
+
+
+static func _interior_floor(zone_id: String, kind: String) -> String:
+	if kind == "exit_rug":
+		return "res://assets/art/aquarius/interiors/interior_exit_rug_64x32.png"
+	if zone_id == "situla_cottage_interior" or kind == "wood":
+		return "res://assets/art/aquarius/interiors/interior_wood_floor_64x32.png"
+	return "res://assets/art/aquarius/interiors/interior_stone_floor_64x32.png"
 
 
 static func _aquarius_floor(kind: String) -> String:
@@ -244,7 +254,15 @@ static func _aquarius_floor(kind: String) -> String:
 			return "res://assets/art/aquarius/tiles/tile_planks.png"
 		"water":
 			return "res://assets/art/aquarius/tiles/tile_water.png"
+		"wood":
+			return "res://assets/art/aquarius/interiors/interior_wood_floor_64x32.png"
+		"interior_wall":
+			return "res://assets/art/aquarius/interiors/interior_stone_floor_64x32.png"
+		"exit_rug":
+			return "res://assets/art/aquarius/interiors/interior_exit_rug_64x32.png"
 		_:
+			if kind == "stone_interior":
+				return "res://assets/art/aquarius/interiors/interior_stone_floor_64x32.png"
 			return "res://assets/art/aquarius/tiles/tile_grass.png"
 
 
@@ -259,11 +277,21 @@ static func _aquarius_prop(kind: String, _glyph: String) -> String:
 		"crate":
 			return "res://assets/art/aquarius/props/village_props_cluster.png"
 		"well":
-			return "res://assets/art/aquarius/props/situla_wellhead.png"
+			return "res://assets/art/aquarius/buildings/situla_wellhead_large.png"
 		"mill":
-			return "res://assets/art/aquarius/props/situla_mill.png"
+			return "res://assets/art/aquarius/buildings/situla_mill_large.png"
 		"aqueduct":
-			return "res://assets/art/aquarius/props/sadalsuud_aqueduct_arch.png"
+			return "res://assets/art/aquarius/buildings/sadalsuud_aqueduct_arch_large.png"
+		"hearth":
+			return "res://assets/art/aquarius/interiors/interior_hearth_prop.png"
+		"table":
+			return "res://assets/art/aquarius/interiors/interior_table_prop.png"
+		"bed":
+			return "res://assets/art/aquarius/interiors/interior_bed_prop.png"
+		"workbench":
+			return "res://assets/art/aquarius/interiors/interior_workbench_prop.png"
+		"interior_wall":
+			return ""
 		_:
 			return "res://assets/art/aquarius/props/village_props_cluster.png"
 

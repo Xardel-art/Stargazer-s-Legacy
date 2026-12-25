@@ -402,13 +402,18 @@ func _build() -> void:
 			if kind == "water" and AquariusRules.is_aquarius_zone(zone_id) and not Game.session.is_empty():
 				floor.modulate = AquariusRules.water_tint(Game.session)
 			floors.add_child(floor)
-			if kind == "wall" or kind == "timber" or kind == "boiler" or kind == "lamp" or kind == "crate" or kind == "well" or kind == "mill" or kind == "aqueduct":
-				var host := Node2D.new()
-				host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 32.0))
-				var prop := _sprite_tex(WorldLook.prop_path(zone_id, kind, ch, x, y), false)
-				_anchor_on_tile(prop)
-				host.add_child(prop)
-				actors.add_child(host)
+			if kind == "wall" or kind == "timber" or kind == "boiler" or kind == "lamp" or kind == "crate" or kind == "hearth" or kind == "table" or kind == "bed" or kind == "workbench":
+				if AquariusRules.is_interior(zone_id) and kind == "wall":
+					pass
+				else:
+					var host := Node2D.new()
+					host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 32.0))
+					var prop_path := WorldLook.prop_path(zone_id, kind, ch, x, y)
+					if prop_path != "":
+						var prop := _sprite_tex(prop_path, false)
+						_anchor_on_tile(prop)
+						host.add_child(prop)
+						actors.add_child(host)
 			var landmark := WorldLook.landmark_path(zone_id, kind, x)
 			if landmark != "":
 				var mark_host := Node2D.new()
@@ -419,6 +424,7 @@ func _build() -> void:
 				actors.add_child(mark_host)
 	_place_streetlamps(actors)
 	_bounds = Rect2(min_p, max_p - min_p)
+	_place_buildings(actors)
 	_host = Node2D.new()
 	_host.name = "Walker"
 	actors.add_child(_host)
@@ -459,6 +465,28 @@ func _sprite_tex(path: String, centered: bool) -> Sprite2D:
 	sprite.centered = centered
 	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	return sprite
+
+
+func _place_buildings(actors: Node2D) -> void:
+	var zone_id := str(_zone.get("id", ""))
+	for row in AquariusRules.buildings_on(zone_id):
+		var path := str(row.get("sprite", ""))
+		if path == "" or not FileAccess.file_exists(path):
+			continue
+		var host := Node2D.new()
+		var foot := IsoMath.project(int(row.get("x", 0)), int(row.get("y", 0)), 0, _origin, Balance.data)
+		host.position = Vector2(roundf(foot.x), roundf(foot.y))
+		host.set_meta("kind", "building")
+		host.set_meta("role", str(row.get("id", "")))
+		var sprite := _sprite_tex(path, false)
+		_anchor_on_tile(sprite)
+		host.add_child(sprite)
+		actors.add_child(host)
+		if sprite.texture != null:
+			var top := host.position.y - float(sprite.texture.get_height())
+			var half := float(sprite.texture.get_width()) * 0.5
+			_bounds = _bounds.expand(Vector2(host.position.x - half, top))
+			_bounds = _bounds.expand(Vector2(host.position.x + half, host.position.y + 8.0))
 
 
 func _place_streetlamps(actors: Node2D) -> void:

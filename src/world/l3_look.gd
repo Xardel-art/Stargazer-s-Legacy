@@ -1,7 +1,7 @@
 class_name L3Look
 extends RefCounted
 
-## Locked L3 round-eyed front/side/back figures. Facing picks the view and mirror.
+## Painterly L3 figures. Missing side/back views fall back to the front sprite.
 
 const ROOT := "res://assets/art/aquarius/characters"
 
@@ -21,15 +21,17 @@ static func flip_for(facing: String) -> bool:
 
 
 static func path(stem: String, facing: String) -> String:
-	return "%s/%s_%s.png" % [ROOT, stem, view_for(facing)]
+	var view := view_for(facing)
+	var candidate := "%s/%s_%s.png" % [ROOT, stem, view]
+	if FileAccess.file_exists(candidate):
+		return candidate
+	return "%s/%s_front.png" % [ROOT, stem]
 
 
 static func apply(sprite: Sprite2D, stem: String, facing: String) -> void:
 	if sprite == null:
 		return
 	var tex_path := path(stem, facing)
-	if not FileAccess.file_exists(tex_path):
-		tex_path = path(stem, "s")
 	if FileAccess.file_exists(tex_path):
 		sprite.texture = load(tex_path)
 	sprite.hframes = 1
@@ -45,14 +47,16 @@ static func apply(sprite: Sprite2D, stem: String, facing: String) -> void:
 static func npc_stem(role: String) -> String:
 	match role:
 		"sluicewright":
-			return "npc_sluicewright"
+			return "sluicewright"
 		"cupbearer":
-			return "npc_cupbearer"
+			return "cupbearer"
 		"reedborn":
-			return "npc_reedborn"
+			return "reedborn"
 		"cisternkin", "warden":
-			return "npc_cisternkin"
-		"customs":
-			return "npc_sluicewright"
+			return "cistern_kin"
+		"customs", "guard":
+			return "guard"
+		"villager":
+			return "villager"
 		_:
 			return ""

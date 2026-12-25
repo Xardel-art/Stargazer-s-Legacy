@@ -291,6 +291,8 @@ func arrive(cell: Vector2i) -> void:
 	if Game.session.is_empty() or _room == null or Game.mode == "combat":
 		return
 	_mark("beat_walk")
+	if _apply_building_door(cell):
+		return
 	if _apply_exit(cell):
 		return
 	var enc := _encounter_at(cell)
@@ -692,6 +694,8 @@ func _interact() -> void:
 	for delta in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i(-1, -1), Vector2i(1, 1)]:
 		spots.append(origin + delta)
 	for spot in spots:
+		if _apply_building_door(spot):
+			return
 		if _apply_exit(spot):
 			return
 		var enc := _encounter_at(spot)
@@ -708,12 +712,53 @@ func _interact() -> void:
 		_try_gather(node)
 
 
+func _apply_building_door(cell: Vector2i) -> bool:
+	if Game.session.is_empty():
+		return false
+	var zone_id := str(Game.session["location"]["zone_id"])
+	if AquariusRules.is_interior(zone_id):
+		if _room != null and _room.char_at(cell) == "X":
+			_leave_interior()
+			return true
+		return false
+	var building := AquariusRules.building_at_door(zone_id, cell)
+	if building.is_empty() or str(building.get("interior_zone", "")) == "":
+		return false
+	_enter_interior(building)
+	return true
+
+
+func _enter_interior(building: Dictionary) -> void:
+	AquariusRules.ensure(Game.session)
+	var here := _room.cell() if _room != null else Vector2i(int(building.get("return_x", 1)), int(building.get("return_y", 1)))
+	Game.session["world"]["interior_return"] = {
+		"zone_id": str(building.get("exterior_zone", "")),
+		"building_id": str(building.get("id", "")),
+		"x": int(building.get("return_x", here.x)),
+		"y": int(building.get("return_y", here.y)),
+	}
+	_enter_zone(str(building["interior_zone"]), true)
+
+
+func _leave_interior() -> void:
+	AquariusRules.ensure(Game.session)
+	var back: Dictionary = Game.session["world"].get("interior_return", {})
+	var zone_id := str(back.get("zone_id", "situla"))
+	_enter_zone(zone_id, true)
+	if _room != null:
+		_room.warp_to(Vector2i(int(back.get("x", 12)), int(back.get("y", 12))))
+	Game.session["world"]["interior_return"] = {}
+
+
 func _apply_exit(cell: Vector2i) -> bool:
 	var zone: Dictionary = DataIndex.zone(str(Game.session["location"]["zone_id"]))
 	for exit_row in zone.get("exits", []):
 		if int(exit_row.get("x", -1)) != cell.x or int(exit_row.get("y", -1)) != cell.y:
 			continue
 		var dest := str(exit_row.get("to", ""))
+		if dest == "interior:exit":
+			_leave_interior()
+			return true
 		if dest.begins_with("zone:"):
 			var zone_id := dest.trim_prefix("zone:")
 			if str(exit_row.get("id", "")) == "retreat_to_outer":
@@ -1156,6 +1201,8 @@ func _apply_aquarius(ch: String, zone: String) -> bool:
 			role = "warden" if zone == "sadalsuud" else "cisternkin"
 		"K":
 			role = "customs"
+		"V":
+			role = "villager"
 		"W", "M":
 			role = "cupbearer" if ch == "W" else "sluicewright"
 		_:
@@ -1544,6 +1591,8 @@ func _person_glyph(ch: String, zone_id: String) -> Dictionary:
 				return {"role": "warden" if zone_id == "sadalsuud" else "cisternkin", "color": Color(0.62, 0.68, 0.78)}
 			"K":
 				return {"role": "customs", "color": Color(0.7, 0.58, 0.32)}
+			"V":
+				return {"role": "villager", "color": Color(0.7, 0.58, 0.4)}
 			_:
 				return {}
 	match ch:

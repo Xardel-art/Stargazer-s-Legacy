@@ -90,7 +90,7 @@ static func _expect_sheet(boot: Node, balance: Dictionary, failed: Array) -> voi
 	var cores: Dictionary = pc["cores"]
 	var max_hp := M7Formulas.hp_max(stats, cores, M7Data.rules(), M7Cores.passives(cores)) + int(pc.get("bonus_max_hp", 0))
 	var resist := Resistance.resistance_points(int(stats["con"]), int(pc["mana"]["level"]), false, 0, 0, balance)
-	_ok(_label(boot, "name") == "NAME Blade Student", "name", failed)
+	_ok(_label(boot, "name") == "NAME Canal Blade", "name", failed)
 	_ok(_label(boot, "species") == "SPECIES HUMAN", "species", failed)
 	_ok(_label(boot, "heritage") == "TRAIT Forged Body", "heritage", failed)
 	for key in ["str", "con", "dex", "int", "luk"]:

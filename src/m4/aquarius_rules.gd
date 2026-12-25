@@ -46,7 +46,37 @@ static func area_for_zone(zone_id: String) -> Dictionary:
 
 
 static func is_aquarius_zone(zone_id: String) -> bool:
-	return zone_id in ["situla", "sadalsuud", "reed_flats", "canal_road"]
+	return zone_id in ["situla", "sadalsuud", "reed_flats", "canal_road"] or is_interior(zone_id)
+
+
+static func is_interior(zone_id: String) -> bool:
+	return zone_id.ends_with("_interior")
+
+
+static func buildings() -> Array:
+	return _read("res://data/aquarius/buildings.json").get("buildings", [])
+
+
+static func buildings_on(zone_id: String) -> Array:
+	var out: Array = []
+	for row in buildings():
+		if str(row.get("exterior_zone", "")) == zone_id:
+			out.append(row)
+	return out
+
+
+static func building_at_door(zone_id: String, cell: Vector2i) -> Dictionary:
+	for row in buildings_on(zone_id):
+		if int(row.get("door_x", -1)) == cell.x and int(row.get("door_y", -1)) == cell.y:
+			return row
+	return {}
+
+
+static func building_for_interior(zone_id: String) -> Dictionary:
+	for row in buildings():
+		if str(row.get("interior_zone", "")) == zone_id:
+			return row
+	return {}
 
 
 static func ensure(session: Dictionary) -> void:
@@ -65,6 +95,8 @@ static func ensure(session: Dictionary) -> void:
 		world["discovered_areas"] = []
 	if typeof(world.get("marked_areas")) != TYPE_ARRAY:
 		world["marked_areas"] = []
+	if typeof(world.get("interior_return")) != TYPE_DICTIONARY:
+		world["interior_return"] = {}
 	if reveal_all():
 		for row in areas():
 			_push_unique(world["marked_areas"], str(row["id"]))

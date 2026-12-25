@@ -299,6 +299,9 @@
           "type": "array",
           "items": { "type": "string" }
         },
+        "interior_return": {
+          "type": "object"
+        },
         "plants": {
           "type": "object",
           "additionalProperties": false,

@@ -50,23 +50,8 @@ static func mix_for(key: String) -> Dictionary:
 	}
 
 
-static func stem_for(key: String) -> String:
-	match key:
-		"mob_ford_bandit_strength":
-			return "bandit_bulky_fierce"
-		"mob_ford_bandit_defence":
-			return "bandit_bulky_neutral"
-		"mob_ford_bandit_speed":
-			return "bandit_scrawny_squint"
-		_:
-			var mix := mix_for(key)
-			if str(mix["body"]) == "bulky" and str(mix["eyes"]) == "fierce":
-				return "bandit_bulky_fierce"
-			if str(mix["body"]) == "bulky":
-				return "bandit_bulky_neutral"
-			if str(mix["eyes"]) == "squint":
-				return "bandit_scrawny_squint"
-			return "bandit_scrawny_smirk"
+static func stem_for(_key: String) -> String:
+	return "bandit"
 
 
 static func view_for(facing: String) -> String:
@@ -81,7 +66,7 @@ static func texture(key: String, view: String, wound: int = 0) -> Texture2D:
 	var cache_key := "%s|%s|%d" % [key, view, wound]
 	if _cache.has(cache_key):
 		return _cache[cache_key]
-	var image := _load_image("%s/%s_%s.png" % [ROOT, stem_for(key), view])
+	var image := _load_image("%s/bandit_front.png" % ROOT)
 	if wound > 0 and view != "back":
 		_wound(image, wound)
 	var tex := ImageTexture.create_from_image(image)

@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Capture Aquarius creation, Situla, Sadalsuud, and the 3-tier map.
+## Capture painterly Situla, interiors, and Sadalsuud.
 
 var _frames := 0
 var _phase := 0
@@ -29,33 +29,37 @@ func _process(_delta: float) -> bool:
 		push_error("framebuffer missing")
 		quit(1)
 		return true
-	var folder := ProjectSettings.globalize_path("res://export")
+	var folder := "/opt/cursor/artifacts"
 	DirAccess.make_dir_recursive_absolute(folder)
+	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://export"))
 	match _phase:
 		0:
-			_save(image, folder, "aquarius_creation.png")
 			_boot.confirm_preset(0)
 			if _boot._room != null:
-				_boot._room.warp_to(Vector2i(13, 9))
+				_boot._room.warp_to(Vector2i(11, 9))
 		1:
 			_save(image, folder, "aquarius_situla.png")
+			_boot.arrive(Vector2i(16, 10))
+			if _boot._room != null:
+				_boot._room.warp_to(Vector2i(8, 8))
+		2:
+			_save(image, folder, "aquarius_cottage_interior.png")
+			_boot.arrive(Vector2i(8, 13))
+			_boot.arrive(Vector2i(8, 10))
+			if _boot._room != null:
+				_boot._room.warp_to(Vector2i(8, 7))
+		3:
+			_save(image, folder, "aquarius_mill_interior.png")
+			_boot.arrive(Vector2i(8, 13))
 			_boot._enter_zone("sadalsuud", false)
 			if _boot._room != null:
 				_boot._room.warp_to(Vector2i(16, 10))
-		2:
-			_save(image, folder, "aquarius_sadalsuud.png")
-			_boot._enter_zone("situla", false)
-			_boot.press_key(KEY_M)
-			_boot._map.zoom(1)
-		3:
-			_save(image, folder, "aquarius_map_kingdom.png")
-			_boot._map.zoom(1)
 		4:
-			_save(image, folder, "aquarius_map_continent.png")
+			_save(image, folder, "aquarius_sadalsuud.png")
 			quit(0)
 			return true
 	_phase += 1
-	_hold = 6
+	_hold = 8
 	return false
 
 
@@ -71,4 +75,5 @@ func _image() -> Image:
 
 func _save(image: Image, folder: String, name: String) -> void:
 	image.save_png(folder.path_join(name))
+	image.save_png(ProjectSettings.globalize_path("res://export").path_join(name))
 	print("saved ", name)

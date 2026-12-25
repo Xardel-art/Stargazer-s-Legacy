@@ -272,6 +272,7 @@ static func _blank() -> Dictionary:
 			"drying_locks": "none",
 			"discovered_areas": [],
 			"marked_areas": [],
+			"interior_return": {},
 		},
 		"tutorial_seen": [],
 		"cultivation": null,
