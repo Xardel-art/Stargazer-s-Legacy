@@ -60,6 +60,13 @@ static func run(_balance: Dictionary) -> Array:
 	_ok(FileAccess.file_exists("res://src/render/aquarius_terrain.gdshader"), "terrain shader", failed)
 	_ok(boot._room.get_node_or_null("Floors/AquariusTerrain") != null, "situla uses layered terrain", failed)
 	_ok(boot._room.get_node_or_null("Floors/AquariusTerrain/TerrainCanvas") != null, "terrain canvas baked", failed)
+	var floors := boot._room.get_node_or_null("Floors") as CanvasItem
+	var actors := boot._room.get_node_or_null("Actors") as CanvasItem
+	_ok(floors != null and actors != null and actors.z_index > floors.z_index, "actors draw above ground", failed)
+	var curbs := boot._room.get_node_or_null("Floors/AquariusTerrain/CanalCurbs") as CanvasItem
+	var decals := boot._room.get_node_or_null("Floors/AquariusTerrain/Decals") as CanvasItem
+	_ok(curbs != null and curbs.z_index <= 0, "curbs stay on the ground layer", failed)
+	_ok(decals != null and decals.z_index <= 0, "decals stay on the ground layer", failed)
 	Game.push_log("+25 XP")
 	_ok(Game.event_log.has("+25 XP"), "xp log entry", failed)
 	_ok(PixelFont.width("LOG", 1) * 2 == PixelFont.width("LOG"), "compact log font", failed)

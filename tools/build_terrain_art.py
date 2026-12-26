@@ -79,6 +79,20 @@ def mix(a, b, t):
     return tuple(int(a[i] + (b[i] - a[i]) * t) for i in range(3)) + (255,)
 
 
+def toroidal_fbm(px, py, size, salt, octaves=4):
+    total = 0.0
+    amp = 0.5
+    freq = 1.0
+    norm = 0.0
+    for i in range(octaves):
+        period = max(2, int(4 * freq))
+        total += value_noise(px / size * period, py / size * period, period, salt + i * 19) * amp
+        norm += amp
+        amp *= 0.5
+        freq *= 2.0
+    return total / norm
+
+
 def grass_tex(size=64):
     img = blank(size, size)
     dark = (0x4A, 0x62, 0x2C, 255)
@@ -87,8 +101,8 @@ def grass_tex(size=64):
     moss = (0x52, 0x6C, 0x34, 255)
     for y in range(size):
         for x in range(size):
-            n = fbm(x / 10.0, y / 10.0, 8, 11)
-            n2 = fbm(x / 5.0, y / 5.0, 16, 23)
+            n = toroidal_fbm(x, y, size, 11)
+            n2 = toroidal_fbm(x, y, size, 23, 3)
             tone = mix(dark, light, n)
             tone = mix(tone, mid, 0.35)
             if n2 > 0.62:
@@ -104,8 +118,8 @@ def dirt_tex(size=64):
     light = (0xC0, 0x9C, 0x66, 255)
     for y in range(size):
         for x in range(size):
-            n = fbm(x / 9.0, y / 9.0, 8, 31)
-            n2 = fbm(x / 4.5, y / 4.5, 16, 41)
+            n = toroidal_fbm(x, y, size, 31)
+            n2 = toroidal_fbm(x, y, size, 41, 3)
             tone = mix(dark, light, n)
             tone = mix(tone, mid, 0.4)
             if n2 < 0.32:
@@ -126,7 +140,7 @@ def flagstone_tex(size=64):
     ]
     for y in range(size):
         for x in range(size):
-            n = fbm(x / 11.0, y / 11.0, 8, 50)
+            n = toroidal_fbm(x, y, size, 50)
             img[y][x] = mix(base, stones[int(n * 3.99) % 4], 0.35)
     # Soft irregular slabs. Mortar stays close in value so the plaza reads calm.
     seams = [
@@ -155,8 +169,8 @@ def silt_tex(size=64):
     damp = (0x4E, 0x58, 0x40, 255)
     for y in range(size):
         for x in range(size):
-            n = fbm(x / 8.0, y / 8.0, 8, 61)
-            n2 = fbm(x / 4.0, y / 4.0, 16, 71)
+            n = toroidal_fbm(x, y, size, 61)
+            n2 = toroidal_fbm(x, y, size, 71, 3)
             tone = mix(wet, mud, n)
             if n2 > 0.58:
                 tone = mix(tone, moss, 0.4)
@@ -333,15 +347,15 @@ def curb_lip(flip=False):
         (0xA8, 0x90, 0x6A, 255),
     ]
     for i in range(64):
-        y0 = 6 + (i // 2 if not flip else (63 - i) // 2)
+        y0 = 10 + (i // 2 if not flip else (63 - i) // 2)
         tone = stones[(i // 8) % 3]
         hi = mix(tone, (0xC8, 0xB4, 0x86, 255), 0.22)
-        for t in range(8):
+        for t in range(5):
             y = y0 + t
-            if 0 <= y < 24:
-                img[y][i] = hi if t < 2 else (mortar if t > 6 else tone)
-        if y0 + 8 < 24:
-            img[y0 + 8][i] = (0x2E, 0x3C, 0x38, 160)
+            if 0 <= y < 28:
+                img[y][i] = hi if t < 2 else (mortar if t > 3 else tone)
+        if y0 + 5 < 28:
+            img[y0 + 5][i] = (0x2E, 0x3C, 0x38, 140)
     return img
 
 

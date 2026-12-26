@@ -9,12 +9,14 @@ extends Node2D
 const SAMPLE := 8
 const TEX_ROOT := "res://assets/art/aquarius/terrain/"
 const SHADER_PATH := "res://src/render/aquarius_terrain.gdshader"
+const CURB_SHADER_PATH := "res://src/render/aquarius_curb.gdshader"
 
 static var _cache := {}
 
 var _origin := Vector2.ZERO
 var _width := 0
 var _height := 0
+var _baked := {}
 
 
 func build(zone: Dictionary, origin: Vector2, tiles: Dictionary, rows: PackedStringArray, width: int, height: int) -> void:
@@ -29,6 +31,7 @@ func build(zone: Dictionary, origin: Vector2, tiles: Dictionary, rows: PackedStr
 	if baked.is_empty():
 		baked = _bake_weights(zone_id, tiles, rows)
 		_cache[key] = baked
+	_baked = baked
 	_place_canvas(baked)
 	_place_canal_curbs(tiles, rows)
 	_place_decals(zone_id, tiles, rows)
@@ -201,7 +204,7 @@ func _damp_at(classes: PackedInt32Array, mx: float, my: float, zone_id: String) 
 func _place_canal_curbs(tiles: Dictionary, rows: PackedStringArray) -> void:
 	var host := Node2D.new()
 	host.name = "CanalCurbs"
-	host.z_index = 1
+	host.z_index = 0
 	add_child(host)
 	if not FileAccess.file_exists(TEX_ROOT + "curb_lip_se.png"):
 		return
@@ -210,6 +213,8 @@ func _place_canal_curbs(tiles: Dictionary, rows: PackedStringArray) -> void:
 			var kind := str(tiles.get(rows[y].substr(x, 1), ""))
 			if kind == "water" or kind == "planks":
 				continue
+			if _near_kind(x, y, tiles, rows, ["planks"]):
+				continue
 			for delta in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 				var nx: int = x + delta.x
 				var ny: int = y + delta.y
@@ -217,23 +222,38 @@ func _place_canal_curbs(tiles: Dictionary, rows: PackedStringArray) -> void:
 					continue
 				if str(tiles.get(rows[ny].substr(nx, 1), "")) != "water":
 					continue
+				if _near_kind(nx, ny, tiles, rows, ["planks"]):
+					continue
 				var land := IsoMath.project(x, y, 0, _origin, Balance.data)
 				var water := IsoMath.project(nx, ny, 0, _origin, Balance.data)
-				var mid := (land + water) * 0.5
+				# Sit the coping on the shared bank edge, then clip water and plank pixels.
+				var edge := land.lerp(water, 0.46)
 				var sprite := Sprite2D.new()
 				# +x / -x edges run down-right; +y / -y edges run down-left.
 				var se: bool = delta.x != 0
 				sprite.texture = load(TEX_ROOT + ("curb_lip_se.png" if se else "curb_lip_sw.png"))
 				sprite.centered = true
 				sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-				sprite.position = Vector2(roundf(mid.x), roundf(mid.y + 1.0))
+				sprite.position = Vector2(roundf(edge.x), roundf(edge.y))
+				sprite.material = _curb_material()
 				host.add_child(sprite)
+
+
+func _curb_material() -> ShaderMaterial:
+	var mat := ShaderMaterial.new()
+	mat.shader = load(CURB_SHADER_PATH)
+	mat.set_shader_parameter("weights_b", _baked.get("weights_b"))
+	mat.set_shader_parameter("canvas_origin", _baked.get("origin", Vector2.ZERO))
+	mat.set_shader_parameter("canvas_size", _baked.get("size", Vector2.ONE))
+	mat.set_shader_parameter("iso_origin", _origin)
+	mat.set_shader_parameter("map_size", Vector2(_width, _height))
+	return mat
 
 
 func _place_decals(zone_id: String, tiles: Dictionary, rows: PackedStringArray) -> void:
 	var host := Node2D.new()
 	host.name = "Decals"
-	host.z_index = 1
+	host.z_index = 0
 	add_child(host)
 	_place_puddles(host, zone_id, tiles, rows)
 	for y in _height:
@@ -243,14 +263,16 @@ func _place_decals(zone_id: String, tiles: Dictionary, rows: PackedStringArray) 
 			var foot := IsoMath.project(float(x) + 0.37, float(y) + 0.61, 0, _origin, Balance.data)
 			var ox := float((h % 19) - 9)
 			var oy := float(((h >> 5) % 11) - 5)
-			if kind in ["timber", "willow"] or _near_kind(x, y, tiles, rows, ["timber", "willow"]):
+			var on_soft_ground := kind in ["grass", "dirt", "timber", "willow"]
+			var in_building := _inside_building(zone_id, x, y)
+			if on_soft_ground and not in_building and (kind in ["timber", "willow"] or _near_kind(x, y, tiles, rows, ["timber", "willow"])):
 				if h % 2 == 0:
 					_add_decal(host, "decal_tuft.png", foot + Vector2(ox, oy))
 				if (kind == "willow" or _near_kind(x, y, tiles, rows, ["willow"])) and h % 3 == 0:
 					_add_decal(host, "decal_leaves.png", foot + Vector2(-ox * 0.7, oy + 3.0))
-			if _near_building(zone_id, x, y) and kind in ["grass", "dirt", "cobble"] and h % 3 == 0:
+			if on_soft_ground and not in_building and _near_building(zone_id, x, y) and h % 3 == 0:
 				_add_decal(host, "decal_tuft.png", foot + Vector2(ox * 0.8, oy))
-			if kind == "grass" and _near_kind(x, y, tiles, rows, ["cobble", "dirt"]) and h % 4 == 0:
+			if kind == "grass" and not in_building and _near_kind(x, y, tiles, rows, ["cobble", "dirt"]) and h % 4 == 0:
 				_add_decal(host, "decal_clover.png", foot + Vector2(ox * 0.5, oy))
 			if kind == "grass" and h % 9 == 0 and not _path_center(zone_id, x, y, kind):
 				_add_decal(host, "decal_pebbles.png", foot + Vector2(ox, oy))
@@ -274,6 +296,11 @@ func _place_puddles(host: Node2D, zone_id: String, tiles: Dictionary, rows: Pack
 		var stamp := "%d,%d" % [cell.x, cell.y]
 		if used.has(stamp):
 			continue
+		if _inside_building(zone_id, cell.x, cell.y):
+			continue
+		var site_kind := str(tiles.get(rows[cell.y].substr(cell.x, 1), ""))
+		if site_kind in ["water", "planks", "timber", "willow", "well"]:
+			continue
 		used[stamp] = true
 		var h := _hash(cell.x, cell.y, 33)
 		var foot := IsoMath.project(float(cell.x) + 0.28, float(cell.y) + 0.54, 0, _origin, Balance.data)
@@ -283,6 +310,16 @@ func _place_puddles(host: Node2D, zone_id: String, tiles: Dictionary, rows: Pack
 		elif h % 3 == 2:
 			stem = "decal_puddle_c.png"
 		_add_decal(host, stem, foot + Vector2(float((h % 13) - 6), float(((h >> 4) % 7) - 3)))
+
+
+func _inside_building(zone_id: String, x: int, y: int) -> bool:
+	for row in AquariusRules.buildings_on(zone_id):
+		for cell in row.get("footprint", []):
+			if typeof(cell) != TYPE_ARRAY or cell.size() < 2:
+				continue
+			if int(cell[0]) == x and int(cell[1]) == y:
+				return true
+	return false
 
 
 func _near_building(zone_id: String, x: int, y: int) -> bool:
@@ -309,7 +346,7 @@ func _path_center(zone_id: String, x: int, y: int, kind: String) -> bool:
 func _place_building_shade(zone_id: String) -> void:
 	var host := Node2D.new()
 	host.name = "ContactShade"
-	host.z_index = 2
+	host.z_index = 0
 	add_child(host)
 	for row in AquariusRules.buildings_on(zone_id):
 		var foot := IsoMath.project(int(row.get("x", 0)), int(row.get("y", 0)), 0, _origin, Balance.data)

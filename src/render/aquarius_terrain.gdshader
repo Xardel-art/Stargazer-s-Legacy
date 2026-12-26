@@ -61,10 +61,18 @@ void fragment() {
 			water_w /= sum;
 			plank_w /= sum;
 			vec2 tuv = world / 64.0;
-			vec3 col = texture(grass_tex, tuv).rgb * grass_w;
-			col += texture(dirt_tex, tuv).rgb * dirt_w;
-			col += texture(stone_tex, tuv * 0.72).rgb * stone_w;
+			vec3 grass_a = texture(grass_tex, tuv).rgb;
+			vec3 grass_b = texture(grass_tex, tuv * 0.71 + vec2(0.37, 0.19)).rgb;
+			vec3 dirt_a = texture(dirt_tex, tuv).rgb;
+			vec3 dirt_b = texture(dirt_tex, tuv * 0.67 + vec2(0.21, 0.43)).rgb;
+			vec3 stone_a = texture(stone_tex, tuv * 0.72).rgb;
+			vec3 stone_b = texture(stone_tex, tuv * 0.53 + vec2(0.28, 0.11)).rgb;
+			vec3 col = mix(grass_a, grass_b, 0.38) * grass_w;
+			col += mix(dirt_a, dirt_b, 0.34) * dirt_w;
+			col += mix(stone_a, stone_b, 0.28) * stone_w;
 			col += texture(silt_tex, tuv).rgb * silt_w;
+			float macro = 0.5 + 0.5 * sin(world.x * 0.013 + world.y * 0.009) * cos(world.x * 0.007 - world.y * 0.011);
+			col *= 0.94 + 0.10 * macro;
 			col += texture(water_tex, tuv * 0.85).rgb * water_w;
 			col += texture(plank_tex, vec2(world.x / 64.0, world.y / 32.0)).rgb * plank_w;
 			if (wear > 0.04 && water_w < 0.45) {
@@ -79,13 +87,12 @@ void fragment() {
 				col = mix(col, vec3(0.12, 0.22, 0.22), edge * 0.40);
 			}
 			float curb = 0.0;
-			if (water_w < 0.55 && plank_w < 0.40) {
-				curb = smoothstep(0.04, 0.22, water_w) * (1.0 - smoothstep(0.34, 0.62, water_w));
-				curb = max(curb, smoothstep(0.28, 0.62, silt_w) * (1.0 - water_w));
+			if (water_w < 0.38 && plank_w < 0.35) {
+				curb = smoothstep(0.05, 0.16, water_w) * (1.0 - smoothstep(0.26, 0.40, water_w));
 			}
-			if (curb > 0.10) {
+			if (curb > 0.12) {
 				vec3 curb_col = texture(curb_tex, world / 40.0).rgb;
-				col = mix(col, curb_col, clamp(curb * 1.15, 0.0, 0.94));
+				col = mix(col, curb_col, clamp(curb * 0.92, 0.0, 0.82));
 			}
 			COLOR = vec4(col, 1.0);
 		}

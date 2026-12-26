@@ -393,6 +393,7 @@ func _place(t: float, a: Vector2i, b: Vector2i, elevation: int) -> void:
 func _build() -> void:
 	var floors := Node2D.new()
 	floors.name = "Floors"
+	floors.z_index = 0
 	add_child(floors)
 	var zone_id := str(_zone.get("id", ""))
 	if AquariusRules.is_aquarius_zone(zone_id) and not AquariusRules.is_interior(zone_id):
@@ -402,6 +403,7 @@ func _build() -> void:
 	var actors := Node2D.new()
 	actors.name = "Actors"
 	actors.y_sort_enabled = true
+	actors.z_index = 4
 	add_child(actors)
 	var min_p := Vector2(INF, INF)
 	var max_p := Vector2(-INF, -INF)
@@ -538,7 +540,7 @@ func _add_wall_sprite(actors: Node2D, path: String, at: Vector2) -> void:
 func _place_contact_shadow(floors: Node2D, foot: Vector2, radius: float) -> void:
 	var shadow := _contact_shadow_sprite(radius)
 	shadow.position = Vector2(roundf(foot.x), roundf(foot.y + 2.0))
-	shadow.z_index = 2
+	shadow.z_index = 0
 	floors.add_child(shadow)
 
 

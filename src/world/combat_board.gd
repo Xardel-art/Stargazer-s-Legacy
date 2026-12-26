@@ -22,7 +22,7 @@ func setup(active_fight, iso_room: IsoRoom) -> void:
 			if child is Sprite2D and int(child.z_index) < 0:
 				child.z_index = 2
 	if actors != null:
-		actors.z_index = 3
+		actors.z_index = 5
 	_grid = CombatGroundGrid.new()
 	_grid.name = "CombatGroundGrid"
 	room.add_child(_grid)
