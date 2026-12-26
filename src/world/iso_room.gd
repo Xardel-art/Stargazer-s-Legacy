@@ -96,6 +96,14 @@ func can_walk(at: Vector2i) -> bool:
 	return _walkable(at)
 
 
+func is_walkable(cell: Vector2i) -> bool:
+	return _walkable(cell)
+
+
+func actors_root() -> Node:
+	return _actors()
+
+
 func map_size() -> Vector2i:
 	return Vector2i(_width, _height)
 
@@ -430,6 +438,7 @@ func _build() -> void:
 				mark_host.add_child(mark)
 				actors.add_child(mark_host)
 	_place_streetlamps(actors)
+	_place_world_props(actors)
 	_bounds = Rect2(min_p, max_p - min_p)
 	_place_buildings(actors)
 	_host = Node2D.new()
@@ -571,6 +580,24 @@ func _place_buildings(actors: Node2D) -> void:
 			var half := float(sprite.texture.get_width()) * 0.5
 			_bounds = _bounds.expand(Vector2(host.position.x - half, top))
 			_bounds = _bounds.expand(Vector2(host.position.x + half, host.position.y + 8.0))
+
+
+func _place_world_props(actors: Node2D) -> void:
+	var zone_id := str(_zone.get("id", ""))
+	if not AquariusRules.is_aquarius_zone(zone_id) or Game.session.is_empty():
+		return
+	for row in AquariusRules.extra_props(zone_id, Game.session):
+		var cell := Vector2i(int(row.get("x", 0)), int(row.get("y", 0)))
+		if not _walkable(cell):
+			continue
+		var host := Node2D.new()
+		var foot := IsoMath.project(cell.x, cell.y, 0, _origin, Balance.data)
+		host.position = Vector2(roundf(foot.x), roundf(foot.y))
+		host.set_meta("kind", "world_prop")
+		var prop := _sprite_tex(WorldLook.prop_path(zone_id, str(row.get("kind", "crate")), "C", cell.x, cell.y), false)
+		_anchor_on_tile(prop)
+		host.add_child(prop)
+		actors.add_child(host)
 
 
 func _place_streetlamps(actors: Node2D) -> void:

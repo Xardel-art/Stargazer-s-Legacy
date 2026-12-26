@@ -50,7 +50,15 @@ static func is_aquarius_zone(zone_id: String) -> bool:
 
 
 static func is_interior(zone_id: String) -> bool:
-	return zone_id.ends_with("_interior")
+	if zone_id.ends_with("_interior"):
+		return true
+	return zone_id in [
+		"situla_elder_cottage",
+		"situla_sluicewright_shop",
+		"situla_tea_hearth",
+		"situla_herbalist_hut",
+		"situla_reedborn_shed",
+	]
 
 
 static func buildings() -> Array:
@@ -211,17 +219,31 @@ static func extra_lamps(zone_id: String, session: Dictionary) -> Array[Vector2i]
 	if resolution(session) != "brass_steam_locks":
 		return []
 	if zone_id == "situla":
-		return [Vector2i(8, 9), Vector2i(13, 9), Vector2i(10, 13)]
+		return [Vector2i(28, 18), Vector2i(34, 18)]
 	if zone_id == "sadalsuud":
 		return [Vector2i(10, 18), Vector2i(20, 18), Vector2i(16, 11)]
 	return []
+
+
+static func extra_props(zone_id: String, session: Dictionary) -> Array:
+	if zone_id != "situla":
+		return []
+	match resolution(session):
+		"free_sluices":
+			return [{"x": 18, "y": 23, "kind": "crate"}]
+		"brass_steam_locks":
+			return [{"x": 30, "y": 18, "kind": "crate"}, {"x": 33, "y": 18, "kind": "crate"}]
+		"seal_high_cisterns":
+			return [{"x": 15, "y": 15, "kind": "crate"}]
+		_:
+			return []
 
 
 static func extra_wardens(zone_id: String, session: Dictionary) -> Array:
 	if resolution(session) != "seal_high_cisterns":
 		return []
 	if zone_id == "situla":
-		return [{"x": 12, "y": 7, "role": "cisternkin"}]
+		return []
 	if zone_id == "sadalsuud":
 		return [{"x": 14, "y": 24, "role": "warden"}, {"x": 18, "y": 20, "role": "warden"}]
 	return []
