@@ -34,8 +34,22 @@ static func run(_balance: Dictionary) -> Array:
 	_ok(bren_night.get("tile", Vector2i.ZERO) == Vector2i(2, 4), "bren night tile", failed)
 	_ok(not bool(bren_night.get("visible", true)) and not bool(bren_night.get("interactable", true)), "bren hidden at night", failed)
 	var kale_night := ScheduleRules.resolve_npc_state("npc_situla_kale", 1320, session)
-	_ok(str(kale_night.get("zone_id", "")) == "situla" and kale_night.get("tile") == Vector2i(33, 24), "kale sleeps on the dock", failed)
-	_ok(bool(kale_night.get("visible", false)), "kale visible sleeper", failed)
+	_ok(str(kale_night.get("zone_id", "")) == "situla_reedborn_shed", "kale sleeps in the shed", failed)
+	_ok(not bool(kale_night.get("visible", true)), "kale hidden at night", failed)
+	var pip_night := ScheduleRules.resolve_npc_state("npc_situla_pip", 1320, session)
+	_ok(str(pip_night.get("zone_id", "")) == "situla_elder_cottage", "pip sleeps indoors", failed)
+	_ok(not bool(pip_night.get("visible", true)), "pip hidden at night", failed)
+	var veyra_night := ScheduleRules.resolve_npc_state("npc_situla_veyra", 1320, session)
+	_ok(str(veyra_night.get("zone_id", "")) == "situla" and bool(veyra_night.get("visible", false)), "veyra keeps night watch", failed)
+	_ok(not ScheduleRules.forbidden_tiles("situla", session).has("12,30"), "herbalist doorstep clear of wolf", failed)
+	_ok(ScheduleRules.tile_walkable("situla", Vector2i(12, 30), session), "herbalist approach walkable", failed)
+	for npc in npcs:
+		if npc.has("spawn_if"):
+			continue
+		var night := ScheduleRules.resolve_npc_state(str(npc["npc_id"]), 1320, session)
+		if str(npc["npc_id"]) == "npc_situla_veyra":
+			continue
+		_ok(str(night.get("zone_id", "")) != "situla" or not bool(night.get("visible", true)), "%s not an outdoor sleeper" % npc["npc_id"], failed)
 	var from_state := {"zone_id": "situla", "tile": Vector2i(24, 11)}
 	var plan: Array = ScheduleRules.transition_plan("npc_situla_bren", from_state, bren_night)
 	var saw_approach := false
@@ -99,9 +113,25 @@ static func run(_balance: Dictionary) -> Array:
 	_ok(str(boot._chrome.mode) == "", "talk closes", failed)
 	_ok(boot._schedules.actor_state("npc_situla_bren") == "IDLE", "bren resumes idle", failed)
 	boot.arrive(Vector2i(3, 6))
-	boot._room.warp_to(Vector2i(24, 11))
+	boot._room.warp_to(Vector2i(26, 11))
 	boot._interact()
 	_ok(str(boot._chrome.mode) != "talk", "old work glyph stays silent", failed)
+	boot.set_clock_minutes(1019)
+	boot._enter_zone("situla_tea_hearth", false)
+	boot.advance_clock_minutes(1020)
+	boot._schedules.tick_for_test(0.05)
+	_ok(boot._schedules.actor_state("npc_situla_marta") in ["WALKING", "FADING_OUT", "YIELDING"], "marta starts evening trip", failed)
+	boot._schedules.begin_talk("npc_situla_marta")
+	_ok(boot._schedules.actor_state("npc_situla_marta") == "PAUSED_TALKING", "marta talk pauses", failed)
+	boot._schedules.end_talk()
+	_ok(boot._schedules.actor_state("npc_situla_marta") in ["WALKING", "FADING_OUT"], "talk resume keeps marta moving", failed)
+	boot.set_clock_minutes(539)
+	boot._enter_zone("situla_herbalist_hut", false)
+	boot.set_clock_minutes(540)
+	for _i in 20:
+		boot._schedules.tick_for_test(0.05)
+	var mera_logic: Dictionary = boot._schedules.logical_state("npc_situla_mera")
+	_ok(str(mera_logic.get("zone_id", "")) == "situla" or boot._schedules.actor_state("npc_situla_mera") != "FADING_OUT", "mera door fade completes", failed)
 	boot.free()
 	Game.session = {}
 	Game.paused = false

@@ -247,6 +247,11 @@ def check_schedules(errors: list[str]) -> None:
                 for x in range(int(rect["x"]) - buf, int(rect["x"]) + int(rect["w"]) + buf):
                     forbidden.add((x, y))
         solid = _solid_cells(zone_id, buildings)
+        lamps = set()
+        if zone_id == "situla":
+            lamps = {(16, 4), (21, 4), (13, 11), (24, 11), (13, 17), (24, 17), (16, 23), (30, 24), (28, 18), (34, 18)}
+            solid |= lamps
+            forbidden -= {(12, 30), (13, 30)}
         visible: dict[tuple[str, str, int, int], str] = {}
         for portal in zone_sched.get("portals", []):
             match = next((row for row in buildings if row.get("id") == portal.get("building_id")), None)
@@ -282,6 +287,10 @@ def check_schedules(errors: list[str]) -> None:
                         errors.append(f"{npc.get('npc_id')} idle on portal {tile}")
                     if target_zone == zone_id and tile in forbidden:
                         errors.append(f"{npc.get('npc_id')} target in wolf rect {tile}")
+                    if target_zone == "situla" and tile in lamps:
+                        errors.append(f"{npc.get('npc_id')} target on lamp {tile}")
+                    if block.get("window_id") == "night_sleep" and str(block.get("activity_tag", "")) == "sleeping" and target_zone == "situla" and npc.get("npc_id") != "npc_situla_veyra":
+                        errors.append(f"{npc.get('npc_id')} sleeps outdoors")
                     if not hidden:
                         key = (str(target_zone), str(block.get("window_id")), tile[0], tile[1])
                         if key in visible:
@@ -303,6 +312,14 @@ def check_schedules(errors: list[str]) -> None:
                 for wp in block.get("waypoints", []):
                     if zone_id in zones and not _walkable(zones[zone_id], (int(wp[0]), int(wp[1])), solid):
                         errors.append(f"{npc.get('npc_id')} blocked waypoint {wp}")
+                    if (int(wp[0]), int(wp[1])) in lamps:
+                        errors.append(f"{npc.get('npc_id')} waypoint on lamp {wp}")
+        if zone_id == "situla":
+            herbalist = zones.get("situla", {})
+            if herbalist and not _walkable(herbalist, (12, 30), solid):
+                errors.append("herbalist doorstep (12,30) blocked while wolf lives")
+            if herbalist and not _walkable(herbalist, (13, 30), solid):
+                errors.append("herbalist doorstep (13,30) blocked while wolf lives")
             home = npc.get("home_glyph", {})
             if npc.get("spawn_if"):
                 continue

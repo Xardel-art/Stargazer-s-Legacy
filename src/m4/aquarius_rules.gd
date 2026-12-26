@@ -234,7 +234,7 @@ static func extra_props(zone_id: String, session: Dictionary) -> Array:
 		"brass_steam_locks":
 			return [{"x": 30, "y": 18, "kind": "crate"}, {"x": 33, "y": 18, "kind": "crate"}]
 		"seal_high_cisterns":
-			return [{"x": 15, "y": 15, "kind": "crate"}]
+			return [{"x": 16, "y": 15, "kind": "crate"}]
 		_:
 			return []
 

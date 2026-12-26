@@ -135,8 +135,8 @@ static func lamp_cells(zone_id: String) -> Array[Vector2i]:
 		"situla":
 			return [
 				Vector2i(16, 4), Vector2i(21, 4),
-				Vector2i(14, 12), Vector2i(23, 12),
-				Vector2i(16, 17), Vector2i(21, 17),
+				Vector2i(13, 11), Vector2i(24, 11),
+				Vector2i(13, 17), Vector2i(24, 17),
 				Vector2i(16, 23), Vector2i(30, 24),
 			]
 		"sadalsuud":
@@ -259,7 +259,9 @@ static func _interior_floor(zone_id: String, kind: String) -> String:
 
 static func _aquarius_floor(kind: String, zone_id: String = "", x: int = 0, y: int = 0) -> String:
 	var ground := kind
-	if kind in ["well", "aqueduct"]:
+	if kind == "well" and zone_id == "situla":
+		ground = "cobble"
+	elif kind in ["well", "aqueduct"]:
 		ground = "grass"
 	elif kind in ["lamp", "crate"]:
 		ground = _prop_ground(zone_id, kind, x, y)

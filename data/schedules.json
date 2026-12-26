@@ -242,7 +242,7 @@
           "home_glyph": {
             "zone_id": "situla",
             "tile": [
-              24,
+              26,
               11
             ]
           },
@@ -272,7 +272,7 @@
               "end_min": 1020,
               "zone_id": "situla",
               "target_tile": [
-                24,
+                26,
                 11
               ],
               "facing": "se",
@@ -432,8 +432,8 @@
                   "equals": "seal_high_cisterns",
                   "zone_id": "situla",
                   "target_tile": [
-                    15,
-                    16
+                    14,
+                    17
                   ],
                   "facing": "sw",
                   "activity_tag": "working",
@@ -523,7 +523,7 @@
               "zone_id": "situla_tea_hearth",
               "target_tile": [
                 5,
-                3
+                4
               ],
               "facing": "sw",
               "activity_tag": "socializing",
@@ -600,7 +600,7 @@
               "end_min": 540,
               "zone_id": "situla",
               "target_tile": [
-                16,
+                17,
                 4
               ],
               "facing": "sw",
@@ -615,7 +615,7 @@
                   10
                 ],
                 [
-                  16,
+                  17,
                   8
                 ]
               ]
@@ -752,7 +752,7 @@
               "end_min": 1260,
               "zone_id": "situla",
               "target_tile": [
-                20,
+                21,
                 16
               ],
               "facing": "sw",
@@ -804,7 +804,7 @@
           "home_glyph": {
             "zone_id": "situla",
             "tile": [
-              28,
+              25,
               18
             ]
           },
@@ -837,7 +837,7 @@
               "end_min": 1020,
               "zone_id": "situla",
               "target_tile": [
-                28,
+                25,
                 18
               ],
               "facing": "sw",
@@ -1006,7 +1006,7 @@
           "home_glyph": {
             "zone_id": "situla",
             "tile": [
-              20,
+              19,
               16
             ]
           },
@@ -1039,7 +1039,7 @@
               "end_min": 1020,
               "zone_id": "situla",
               "target_tile": [
-                20,
+                19,
                 16
               ],
               "facing": "sw",
@@ -1050,7 +1050,7 @@
               "bed_tile": null,
               "waypoints": [
                 [
-                  16,
+                  17,
                   23
                 ]
               ]
@@ -1112,7 +1112,7 @@
           "home_glyph": {
             "zone_id": "situla",
             "tile": [
-              23,
+              22,
               11
             ]
           },
@@ -1123,7 +1123,7 @@
               "end_min": 540,
               "zone_id": "situla",
               "target_tile": [
-                26,
+                27,
                 11
               ],
               "facing": "sw",
@@ -1145,7 +1145,7 @@
               "end_min": 1020,
               "zone_id": "situla",
               "target_tile": [
-                23,
+                22,
                 11
               ],
               "facing": "se",
@@ -1273,17 +1273,26 @@
               "window_id": "night_sleep",
               "start_min": 1260,
               "end_min": 360,
-              "zone_id": "situla",
+              "zone_id": "situla_reedborn_shed",
               "target_tile": [
-                33,
-                24
+                3,
+                4
               ],
               "facing": "se",
               "activity_tag": "sleeping",
               "dialogue_override_key": "kale_sleep",
               "shop_open": false,
-              "sleep_hidden": false,
-              "bed_tile": null
+              "sleep_hidden": true,
+              "bed_tile": [
+                2,
+                2
+              ],
+              "waypoints": [
+                [
+                  30,
+                  28
+                ]
+              ]
             }
           ],
           "speed_tiles_per_second": 1.38
@@ -1409,7 +1418,7 @@
               "facing": "sw",
               "activity_tag": "shopping",
               "dialogue_override_key": "orlo_morning",
-              "shop_open": false,
+              "shop_open": true,
               "sleep_hidden": false,
               "bed_tile": null
             },
@@ -1425,7 +1434,7 @@
               "facing": "sw",
               "activity_tag": "shopping",
               "dialogue_override_key": "orlo_work",
-              "shop_open": false,
+              "shop_open": true,
               "sleep_hidden": false,
               "bed_tile": null
             },
@@ -1441,7 +1450,7 @@
               "facing": "nw",
               "activity_tag": "shopping",
               "dialogue_override_key": "orlo_evening",
-              "shop_open": false,
+              "shop_open": true,
               "sleep_hidden": false,
               "bed_tile": null,
               "waypoints": [
@@ -1475,7 +1484,8 @@
                   11,
                   10
                 ]
-              ]
+              ],
+              "closed_line_key": "shop_closed_generic"
             }
           ],
           "speed_tiles_per_second": 1.42
@@ -1487,8 +1497,8 @@
           "home_glyph": {
             "zone_id": "situla",
             "tile": [
-              25,
-              17
+              15,
+              15
             ]
           },
           "blocks": [
@@ -1520,8 +1530,8 @@
               "end_min": 1020,
               "zone_id": "situla",
               "target_tile": [
-                25,
-                17
+                15,
+                15
               ],
               "facing": "ne",
               "activity_tag": "working",
@@ -1531,8 +1541,8 @@
               "bed_tile": null,
               "waypoints": [
                 [
-                  20,
-                  17
+                  16,
+                  16
                 ]
               ]
             },
@@ -1566,21 +1576,21 @@
               "window_id": "night_sleep",
               "start_min": 1260,
               "end_min": 360,
-              "zone_id": "situla",
+              "zone_id": "situla_elder_cottage",
               "target_tile": [
-                15,
-                12
+                2,
+                4
               ],
               "facing": "se",
               "activity_tag": "sleeping",
               "dialogue_override_key": "pip_sleep",
               "shop_open": false,
-              "sleep_hidden": false,
+              "sleep_hidden": true,
               "bed_tile": null,
               "waypoints": [
                 [
-                  16,
-                  12
+                  11,
+                  10
                 ]
               ]
             }

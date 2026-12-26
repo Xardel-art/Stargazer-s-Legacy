@@ -1791,6 +1791,13 @@ func set_clock_minutes(total_minutes: int) -> void:
 	_snap_schedules()
 
 
+func advance_clock_minutes(total_minutes: int) -> void:
+	if Game.session.is_empty():
+		return
+	Game.session["calendar"]["total_minutes"] = total_minutes
+	_sync_clock()
+
+
 func _talk_live_npc_at(cell: Vector2i) -> bool:
 	if _schedules == null:
 		return false

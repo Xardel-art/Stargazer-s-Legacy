@@ -73,10 +73,10 @@ def main() -> None:
             "sluicewright",
             "Master Bren",
             "situla",
-            (24, 11),
+            (26, 11),
             four(
                 ("situla_sluicewright_shop", (2, 2), "sw", "waking", "bren_morning", False, (2, 1), None, None),
-                ("situla", (24, 11), "se", "working", None, False, None, None, None),
+                ("situla", (26, 11), "se", "working", None, False, None, None, None),
                 ("situla_tea_hearth", (4, 4), "sw", "socializing", "bren_evening", False, None, [(25, 11), (18, 16), (9, 18)], None),
                 ("situla_sluicewright_shop", (2, 4), "ne", "sleeping", "bren_sleep", True, (2, 1), [(25, 11)], None),
             ),
@@ -105,7 +105,7 @@ def main() -> None:
                             "world_key": "aquarius_resolution",
                             "equals": "seal_high_cisterns",
                             "zone_id": "situla",
-                            "target_tile": [15, 16],
+                            "target_tile": [14, 17],
                             "facing": "sw",
                             "activity_tag": "working",
                             "dialogue_override_key": "mera_evening_tents",
@@ -125,7 +125,7 @@ def main() -> None:
             four(
                 ("situla_reedborn_shed", (3, 4), "sw", "fishing", "oren_morning", False, (2, 2), None, None),
                 ("situla", (31, 24), "nw", "working", None, False, None, None, None),
-                ("situla_tea_hearth", (5, 3), "sw", "socializing", "oren_evening", False, None, [(30, 28), (32, 23), (20, 23), (18, 18), (9, 18)], None),
+                ("situla_tea_hearth", (5, 4), "sw", "socializing", "oren_evening", False, None, [(30, 28), (32, 23), (20, 23), (18, 18), (9, 18)], None),
                 ("situla_reedborn_shed", (4, 2), "ne", "sleeping", "oren_sleep", True, (2, 2), [(30, 28)], None),
             ),
             1.4,
@@ -137,7 +137,7 @@ def main() -> None:
             "situla",
             (21, 14),
             four(
-                ("situla", (16, 4), "sw", "waking", "thal_morning", False, None, [(11, 10), (16, 8)], None),
+                ("situla", (17, 4), "sw", "waking", "thal_morning", False, None, [(11, 10), (17, 8)], None),
                 ("situla", (21, 14), "sw", "working", None, False, None, [(18, 8)], None),
                 ("situla_elder_cottage", (4, 3), "nw", "socializing", "thal_evening", False, (2, 2), [(18, 12), (11, 10)], None),
                 ("situla_elder_cottage", (3, 3), "nw", "sleeping", "thal_sleep", True, (2, 2), [(11, 10)], None),
@@ -153,7 +153,7 @@ def main() -> None:
             four(
                 ("situla_mill_interior", (3, 3), "se", "waking", "halda_morning", False, (2, 2), None, None),
                 ("situla_mill_interior", (4, 4), "se", "working", "halda_work", False, None, None, None),
-                ("situla", (20, 16), "sw", "socializing", "halda_evening", False, None, [(26, 18), (20, 18)], None),
+                ("situla", (21, 16), "sw", "socializing", "halda_evening", False, None, [(26, 18), (20, 18)], None),
                 ("situla_mill_interior", (2, 2), "ne", "sleeping", "halda_sleep", True, None, [(26, 18)], None),
             ),
             1.28,
@@ -163,10 +163,10 @@ def main() -> None:
             "villager",
             "Tovin Copperknob",
             "situla",
-            (28, 18),
+            (25, 18),
             four(
                 ("situla", (18, 18), "se", "working", "tovin_morning", False, None, [(25, 11)], None),
-                ("situla", (28, 18), "sw", "working", "tovin_work", False, None, None, None),
+                ("situla", (25, 18), "sw", "working", "tovin_work", False, None, None, None),
                 ("situla", (19, 23), "ne", "working", "tovin_evening", False, None, [(27, 18), (20, 20)], None),
                 ("situla_sluicewright_shop", (4, 4), "nw", "sleeping", "tovin_sleep", True, None, [(25, 11)], None),
             ),
@@ -191,10 +191,10 @@ def main() -> None:
             "villager",
             "Sela Marshwhisper",
             "situla",
-            (20, 16),
+            (19, 16),
             four(
                 ("situla", (5, 24), "se", "working", "sela_morning", False, None, [(8, 23)], None),
-                ("situla", (20, 16), "sw", "working", "sela_work", False, None, [(16, 23)], None),
+                ("situla", (19, 16), "sw", "working", "sela_work", False, None, [(17, 23)], None),
                 ("situla", (7, 24), "sw", "socializing", "sela_evening", False, None, [(12, 23)], None),
                 ("situla_reedborn_shed", (4, 4), "nw", "sleeping", "sela_sleep", True, (2, 2), [(30, 28)], None),
             ),
@@ -205,10 +205,10 @@ def main() -> None:
             "villager",
             "Doran Brassanvil",
             "situla",
-            (23, 11),
+            (22, 11),
             four(
-                ("situla", (26, 11), "sw", "working", "doran_morning", False, None, [(25, 11)], None),
-                ("situla", (23, 11), "se", "working", "doran_work", False, None, None, None),
+                ("situla", (27, 11), "sw", "working", "doran_morning", False, None, [(25, 11)], None),
+                ("situla", (22, 11), "se", "working", "doran_work", False, None, None, None),
                 ("situla", (11, 17), "sw", "socializing", "doran_evening", False, None, [(22, 12), (16, 16)], None),
                 ("situla_sluicewright_shop", (5, 3), "ne", "sleeping", "doran_sleep", True, (2, 1), [(25, 11)], None),
             ),
@@ -224,7 +224,7 @@ def main() -> None:
                 ("situla", (33, 26), "sw", "fishing", "kale_morning", False, None, None, None),
                 ("situla", (32, 25), "nw", "working", "kale_work", False, None, None, None),
                 ("situla", (34, 27), "sw", "fishing", "kale_evening", False, None, None, None),
-                ("situla", (33, 24), "se", "sleeping", "kale_sleep", False, None, None, None),
+                ("situla_reedborn_shed", (3, 4), "se", "sleeping", "kale_sleep", True, (2, 2), [(30, 28)], None),
             ),
             1.38,
         ),
@@ -261,12 +261,12 @@ def main() -> None:
             "villager",
             "Pip Mudboots",
             "situla",
-            (25, 17),
+            (15, 15),
             four(
                 ("situla", (17, 18), "se", "waking", "pip_morning", False, None, [(16, 16)], None),
-                ("situla", (25, 17), "ne", "working", "pip_work", False, None, [(20, 17)], None),
+                ("situla", (15, 15), "ne", "working", "pip_work", False, None, [(16, 16)], None),
                 ("situla", (31, 27), "sw", "socializing", "pip_evening", False, None, [(20, 23), (32, 23)], None),
-                ("situla", (15, 12), "se", "sleeping", "pip_sleep", False, None, [(16, 12)], None),
+                ("situla_elder_cottage", (2, 4), "se", "sleeping", "pip_sleep", True, None, [(11, 10)], None),
             ),
             1.55,
         ),
@@ -286,6 +286,16 @@ def main() -> None:
             {"world_key": "aquarius_resolution", "equals": "seal_high_cisterns"},
         ),
     ]
+
+    for npc_row in npcs:
+        if npc_row["npc_id"] != "npc_situla_orlo":
+            continue
+        for blk in npc_row["blocks"]:
+            if blk["window_id"] in ("morning", "work", "evening_social"):
+                blk["shop_open"] = True
+            else:
+                blk["shop_open"] = False
+                blk["closed_line_key"] = "shop_closed_generic"
 
     # Warden work tile collides with Mera evening variant (15,16). Keep warden work at (14,16).
     npcs[-1]["home_glyph"]["tile"] = [14, 16]

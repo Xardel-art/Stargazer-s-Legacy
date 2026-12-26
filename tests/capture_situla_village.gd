@@ -38,18 +38,18 @@ func _process(_delta: float) -> bool:
 			if _boot._room != null:
 				_boot._room.warp_to(Vector2i(18, 16))
 		1:
-			_save(image, folder, "situla_work_1000.png")
+			_save(image, folder, "situla_work_1000_v2.png")
 			_boot.set_clock_minutes(1320)
 			if _boot._room != null:
 				_boot._room.warp_to(Vector2i(18, 16))
 		2:
-			_save(image, folder, "situla_night_2200.png")
+			_save(image, folder, "situla_night_2200_v2.png")
 			_boot.set_clock_minutes(600)
 			_boot.arrive(Vector2i(9, 17))
 			if _boot._room != null:
 				_boot._room.warp_to(Vector2i(3, 4))
 		3:
-			_save(image, folder, "situla_tea_hearth.png")
+			_save(image, folder, "situla_tea_hearth_v2.png")
 			_boot.arrive(Vector2i(3, 6))
 			_boot.set_clock_minutes(420)
 			_boot.arrive(Vector2i(25, 10))

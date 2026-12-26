@@ -154,154 +154,192 @@
   },
   "schedule_lines": {
     "bren_morning": [
-      "Cold gears. Give the wheel a moment."
+      "Cold gears. Give the wheel a moment.",
+      "Lower locks still tick thin at dawn."
     ],
     "bren_evening": [
-      "Wheel can rest. So can I."
+      "Wheel can rest. So can I.",
+      "The mill crew earned a quiet hour."
     ],
     "bren_sleep": [
-      "..."
+      "Leave the valves. Morning is soon."
     ],
     "mera_morning": [
-      "Fresh draw at dawn, if the well allows."
+      "Fresh draw at dawn, if the well allows.",
+      "Bring the sick by before the bucket line."
     ],
     "mera_evening": [
-      "Sit by the square. The day was long."
+      "Sit by the square. The day was long.",
+      "Clean cups matter more than lock speeches."
     ],
     "mera_evening_tents": [
-      "Water tents stay open past dusk."
+      "Water tents stay open past dusk.",
+      "The high city drinks. We ration kindness."
     ],
     "mera_sleep": [
-      "..."
+      "Hush. The hut can spare one quiet hour."
     ],
     "oren_morning": [
-      "Reeds are quietest before the ferry runs."
+      "Reeds are quietest before the ferry runs.",
+      "Watch the east bank if you walk the flats."
     ],
     "oren_evening": [
-      "Ferry is tied. Come hear the flats talk."
+      "Ferry is tied. Come hear the flats talk.",
+      "Reedborn remember who kept the channel open."
     ],
     "oren_sleep": [
       "The ferry sleeps too. Talk at dawn."
     ],
     "thal_morning": [
-      "Old rights are read at first light."
+      "Old rights are read at first light.",
+      "Do not treat canal water as a private lock."
     ],
     "thal_evening": [
-      "Even Kin sit down when the lamps come on."
+      "Even Kin sit down when the lamps come on.",
+      "Sadalsuud can wait until the ink dries."
     ],
     "thal_sleep": [
-      "..."
+      "The scrolls keep. Rest while the lamps hold."
     ],
     "halda_morning": [
-      "First sluice-tick used to spin both stones."
+      "First sluice-tick used to spin both stones.",
+      "If the wheel groans, the village feels it."
     ],
     "halda_work": [
-      "Mind the hopper. Half this dust is barley."
+      "Mind the hopper. Half this dust is barley.",
+      "Bren's brass valve helps, and the coal bill hurts."
     ],
     "halda_evening": [
-      "Sacks are tied. Even the canal sounds tired."
+      "Sacks are tied. Even the canal sounds tired.",
+      "Come back when the stones turn at dawn."
     ],
     "halda_sleep": [
-      "..."
+      "Flour bins first. Then sleep."
     ],
     "tovin_morning": [
-      "Cold water, tight brass, a clean needle."
+      "Cold water, tight brass, a clean needle.",
+      "Morning readings never lie about a leak."
     ],
     "tovin_work": [
-      "Hold still. No, wait, you are not leaking."
+      "Hold still. No, wait, you are not leaking.",
+      "Master Bren wants those bridge gears oiled."
     ],
     "tovin_evening": [
-      "Vent purge at sundown. Stand clear of mist."
+      "Vent purge at sundown. Stand clear of mist.",
+      "I still sketch gaskets after the lamps come on."
     ],
     "tovin_sleep": [
-      "..."
+      "One more flange... then I will sleep."
     ],
     "marta_morning": [
-      "Best hour in Situla, before the bucket line."
+      "Best hour in Situla, before the bucket line.",
+      "Sister Mera and I draw while the square is kind."
     ],
     "marta_work": [
-      "Hot reed-mint tea, and a dry stool."
+      "Hot reed-mint tea, and a dry stool.",
+      "Leave lock-talk outside if you want stew."
     ],
     "marta_evening": [
-      "Stew is up. Leave lock-talk at the door."
+      "Stew is up. Leave lock-talk at the door.",
+      "Everyone is welcome if the mugs stay full."
     ],
     "marta_sleep": [
-      "..."
+      "Tables are wiped. The kettle can cool."
     ],
     "sela_morning": [
-      "Dew sits thickest on the east reeds."
+      "Dew sits thickest on the east reeds.",
+      "Bitter-sap stays sweet before the sun climbs."
     ],
     "sela_work": [
-      "Tread light. We need every marsh-mint root."
+      "Tread light. We need every marsh-mint root.",
+      "Brackish well-water sours half the village."
     ],
     "sela_evening": [
-      "Listen how thin the frog chorus is tonight."
+      "Listen how thin the frog chorus is tonight.",
+      "The marsh remembers a fuller canal."
     ],
     "sela_sleep": [
-      "..."
+      "Salve can wait. The reeds will too."
     ],
     "doran_morning": [
-      "Forge draws even while the fog holds."
+      "Forge draws even while the fog holds.",
+      "Good steel does not care which tribe pays."
     ],
     "doran_work": [
-      "Keep clear of the quench-trough."
+      "Keep clear of the quench-trough.",
+      "Pipe-collars first. Gossip after the hammer."
     ],
     "doran_evening": [
-      "Embers down. Time for Marta stew."
+      "Embers down. Time for Marta's stew.",
+      "A cold forge can wait until sunup."
     ],
     "doran_sleep": [
       "Forge is cold. Come back at sunup."
     ],
     "kale_morning": [
-      "Silver-perch bite before the shallows warm."
+      "Silver-perch bite before the shallows warm.",
+      "Mind the mud-rib if you pole a loaded skiff."
     ],
     "kale_work": [
-      "See that mud-rib? Last year we cleared it."
+      "See that mud-rib? Last year we cleared it.",
+      "Honest boatmen scrape gravel while locks argue."
     ],
     "kale_evening": [
-      "Hauling traps before the marsh mist."
+      "Hauling traps before the marsh mist.",
+      "The dock lantern is enough company tonight."
     ],
     "kale_sleep": [
       "Canal is quiet. Talk at dawn."
     ],
     "veyra_morning": [
-      "Quiet night. Tallies go to Elder Thal."
+      "Quiet night. Tallies go to Elder Thal.",
+      "North arch stayed latched till first light."
     ],
     "veyra_work": [
-      "Off duty, mostly. Still watching the square."
+      "Off duty, mostly. Still watching the square.",
+      "Dry locks make tempers shorter than reeds."
     ],
     "veyra_evening": [
-      "Stay inside the streetlamps if unarmed."
+      "Stay inside the streetlamps if unarmed.",
+      "East reeds are no place for a late walk."
     ],
     "veyra_night": [
-      "Bridges clear. Situla still holds."
+      "Bridges clear. Situla still holds.",
+      "Name your business if you take the Canal Road."
     ],
     "orlo_morning": [
-      "Early buyers get the freshest clay seals."
+      "Early buyers get the freshest clay seals.",
+      "Sister Mera gets clean flasks before the crowd."
     ],
     "orlo_work": [
-      "Cistern-water, brass latches, reed-nuts."
+      "Cistern-water, brass latches, reed-nuts.",
+      "Drought makes folk clutch coin. I still deal fair."
     ],
     "orlo_evening": [
-      "Travel flask before you head east?"
+      "Travel flask before you head east?",
+      "Shutters drop when the dock lanterns rise."
     ],
     "orlo_sleep": [
-      "..."
+      "Strongbox locked. Come back with the sun."
     ],
     "pip_morning": [
-      "Bet I can beat Tovin to the bridge!"
+      "Bet I can beat Tovin to the bridge!",
+      "My bark-boat used to sail to Oren's dock."
     ],
     "pip_work": [
-      "Crouch by the mill pipe when it puffs!"
+      "Crouch by the mill pipe when it puffs!",
+      "I saw strange boots past the east reeds."
     ],
     "pip_evening": [
-      "Marta says scrub my knees before supper."
+      "Marta says scrub my knees before supper.",
+      "No honey-crust if I track mud inside."
     ],
     "pip_sleep": [
-      "Shh. I am watching the moths."
+      "Shh. I am supposed to be asleep."
     ],
     "villager_day": [
-      "Mind the canal edge, traveller."
+      "Mind the canal edge, traveller.",
+      "Situla still shares what water it has."
     ],
     "shop_closed_generic": [
       "Come back during working hours."

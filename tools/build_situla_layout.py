@@ -62,7 +62,7 @@ def build_exterior() -> list[str]:
     fill(g, 22, 10, 29, 11, ".")  # sluicewright yard
     fill(g, 6, 17, 12, 18, ".")  # tea house
     fill(g, 25, 18, 28, 18, ".")  # mill apron
-    fill(g, 10, 29, 16, 29, ".")  # herbalist / patch gap
+    fill(g, 10, 29, 16, 30, ".")  # herbalist cobble apron
     fill(g, 29, 23, 34, 28, "=")  # ferry dock
     fill(g, 29, 28, 31, 28, "=")
 
@@ -82,13 +82,13 @@ def build_exterior() -> list[str]:
     fill(g, 32, 23, 33, 23, "=")
 
     # South lanes.
-    fill(g, 12, 24, 13, 34, "d")
-    fill(g, 15, 29, 16, 35, "d")
+    fill(g, 12, 24, 13, 35, "d")
+    fill(g, 15, 30, 16, 35, "d")
     fill(g, 24, 24, 28, 29, "d")
 
-    # Vegetable and herb patch.
-    fill(g, 10, 30, 16, 33, "d")
-    put(g, 10, 30, "C")
+    # Vegetable and herb patch, shifted south so the hut exits onto cobble.
+    fill(g, 10, 31, 16, 34, "d")
+    put(g, 10, 31, "C")
 
     # Timber Wolf meadow and boulders.
     fill(g, 2, 30, 11, 38, ",")
@@ -98,7 +98,6 @@ def build_exterior() -> list[str]:
 
     # Lived-in micro props.
     put(g, 7, 7, "C")  # clothesline / firewood
-    put(g, 24, 16, "C")  # mill handcart
     put(g, 31, 25, "C")  # dock baskets
 
     # Trees.
@@ -128,17 +127,17 @@ def build_exterior() -> list[str]:
     put(g, 23, 16, "C")
 
     # Work-window home glyphs. Schedules skip these and draw live NPCs.
-    put(g, 24, 11, "S")  # Master Bren
+    put(g, 26, 11, "S")  # Master Bren
     put(g, 17, 15, "U")  # Sister Mera
     put(g, 31, 24, "D")  # Oren
     put(g, 21, 14, "E")  # Elder Thal
-    put(g, 28, 18, "V")  # Tovin
-    put(g, 20, 16, "V")  # Sela
-    put(g, 23, 11, "V")  # Doran
+    put(g, 25, 18, "V")  # Tovin
+    put(g, 19, 16, "V")  # Sela
+    put(g, 22, 11, "V")  # Doran
     put(g, 32, 25, "V")  # Kale
     put(g, 14, 13, "V")  # Veyra
     put(g, 22, 16, "V")  # Orlo
-    put(g, 25, 17, "V")  # Pip
+    put(g, 15, 15, "V")  # Pip
     # Halda and Marta work indoors.
 
     return ["".join(row) for row in g]
@@ -257,7 +256,7 @@ def main() -> None:
         interior(
             "situla_tea_hearth",
             "The Brass Pitcher",
-            ["#######", "#F.Q.S#", "#.....#", "#Y.Q..#", "#.....#", "#..Q.V#", "#..X..#"],
+            ["#######", "#F...S#", "#.....#", "#Q...Q#", "#.....#", "#B...V#", "#..X..#"],
             "wood",
         ),
         interior(

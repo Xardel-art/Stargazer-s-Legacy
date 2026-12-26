@@ -64,10 +64,12 @@ func begin_talk(npc_id: String) -> void:
 	if not _actors.has(npc_id):
 		return
 	var actor: Dictionary = _actors[npc_id]
+	actor["saved_state"] = str(actor.get("state", "IDLE"))
+	actor["saved_path"] = (actor.get("path", []) as Array).duplicate()
+	actor["saved_legs"] = (actor.get("legs", []) as Array).duplicate(true)
 	actor["state"] = "PAUSED_TALKING"
-	actor["path"] = []
 	var host: Node2D = actor.get("host")
-	if host != null and _boot != null and _boot._room != null:
+	if host != null and is_instance_valid(host) and _boot != null and _boot._room != null:
 		var player: Vector2i = _boot._room.cell()
 		var facing := IsoMath.facing_from_delta(player - actor.get("tile", player))
 		_apply_look(actor, facing)
@@ -82,11 +84,26 @@ func end_talk() -> void:
 	if not _actors.has(npc_id):
 		return
 	var actor: Dictionary = _actors[npc_id]
-	actor["state"] = "IDLE"
-	_actors[npc_id] = actor
 	var now := _now()
-	if ScheduleRules.clock_jumped(_last_total, now) or ScheduleRules.window_for(ScheduleRules.minute_of_day(now)) != _talk_window:
-		_plan_or_snap(npc_id, false)
+	var window_changed := ScheduleRules.window_for(ScheduleRules.minute_of_day(now)) != _talk_window
+	if ScheduleRules.clock_jumped(_last_total, now) or window_changed:
+		actor["state"] = "IDLE"
+		_actors[npc_id] = actor
+		_plan_or_snap(npc_id, ScheduleRules.clock_jumped(_last_total, now))
+		_last_total = now
+		return
+	var saved_path: Array = actor.get("saved_path", [])
+	var saved_legs: Array = actor.get("saved_legs", [])
+	if not saved_path.is_empty() or not saved_legs.is_empty() or str(actor.get("saved_state", "")) == "WALKING":
+		actor["path"] = saved_path
+		actor["legs"] = saved_legs
+		actor["state"] = "WALKING"
+		if (actor.get("path", []) as Array).is_empty():
+			_resume_goal(actor)
+	else:
+		actor["state"] = "IDLE"
+		_resume_goal(actor)
+	_actors[npc_id] = actor
 	_last_total = now
 
 
@@ -98,6 +115,14 @@ func actor_state(npc_id: String) -> String:
 	if not _actors.has(npc_id):
 		return ""
 	return str(_actors[npc_id].get("state", ""))
+
+
+func logical_state(npc_id: String) -> Dictionary:
+	return _logical.get(npc_id, {})
+
+
+func tick_for_test(delta: float) -> void:
+	_process(delta)
 
 
 func _process(delta: float) -> void:
@@ -135,24 +160,22 @@ func _now() -> int:
 
 func _snap_all() -> void:
 	_clear_actors()
+	_logical.clear()
 	var now := _now()
-	for state in ScheduleRules.resolve_zone(_zone_id, now, Game.session):
-		_logical[str(state["npc_id"])] = state
-		if bool(state.get("visible", false)):
-			_spawn_actor(state)
-	# Keep logical posts for NPCs in other Situla zones.
 	for host_id in ScheduleRules.load_doc().get("zones", {}).keys():
 		for npc in ScheduleRules.zone_doc(str(host_id)).get("npcs", []):
 			var npc_id := str(npc.get("npc_id", ""))
-			if _logical.has(npc_id):
+			if not ScheduleRules.npc_active(npc, Game.session):
 				continue
 			var state := ScheduleRules.resolve_npc_state(npc_id, now, Game.session)
-			if not state.is_empty():
-				_logical[npc_id] = state
+			if state.is_empty():
+				continue
+			_logical[npc_id] = state
+			if str(state.get("zone_id", "")) == _zone_id and bool(state.get("visible", false)):
+				_spawn_actor(state)
 
 
 func _replan_window() -> void:
-	var now := _now()
 	for host_id in ScheduleRules.load_doc().get("zones", {}).keys():
 		for npc in ScheduleRules.zone_doc(str(host_id)).get("npcs", []):
 			var npc_id := str(npc.get("npc_id", ""))
@@ -168,8 +191,7 @@ func _plan_or_snap(npc_id: String, snap: bool) -> void:
 		_logical.erase(npc_id)
 		return
 	var current: Dictionary = _logical.get(npc_id, target)
-	_logical[npc_id] = current
-	if snap or str(current.get("zone_id", "")) != _zone_id and str(target.get("zone_id", "")) != _zone_id:
+	if snap or (str(current.get("zone_id", "")) != _zone_id and str(target.get("zone_id", "")) != _zone_id):
 		_logical[npc_id] = target
 		_despawn(npc_id)
 		if str(target.get("zone_id", "")) == _zone_id and bool(target.get("visible", false)):
@@ -192,28 +214,57 @@ func _plan_or_snap(npc_id: String, snap: bool) -> void:
 	actor["legs"] = ScheduleRules.transition_plan(npc_id, current, target)
 	actor["state"] = "WALKING"
 	actor["stuck"] = 0.0
+	actor["window_time"] = 0.0
+	actor["window_disp"] = 0.0
 	actor["repathed"] = false
 	_start_leg(actor)
-	_actors[npc_id] = actor
+	if _actors.has(npc_id):
+		_actors[npc_id] = actor
+
+
+func _resume_goal(actor: Dictionary) -> void:
+	var npc_id := str(actor.get("npc_id", ""))
+	var target := ScheduleRules.resolve_npc_state(npc_id, _now(), Game.session)
+	if target.is_empty():
+		return
+	var here: Vector2i = actor.get("tile", Vector2i.ZERO)
+	if str(target.get("zone_id", "")) == _zone_id and target.get("tile", here) == here:
+		actor["state"] = "IDLE"
+		actor["goal"] = target
+		_apply_look(actor, str(target.get("facing", "se")))
+		return
+	var current := {
+		"zone_id": _zone_id,
+		"tile": here,
+	}
+	actor["goal"] = target
+	actor["legs"] = ScheduleRules.transition_plan(npc_id, current, target)
+	actor["state"] = "WALKING"
+	_start_leg(actor)
 
 
 func _tick_actors(delta: float) -> void:
 	var ids: Array = _actors.keys()
 	ids.sort()
 	for npc_id in ids:
+		if not _actors.has(npc_id):
+			continue
 		var actor: Dictionary = _actors[npc_id]
 		if str(actor.get("state", "")) == "PAUSED_TALKING":
 			continue
 		if str(actor.get("state", "")) == "FADING_OUT" or str(actor.get("state", "")) == "FADING_IN":
 			_tick_fade(actor, delta)
-			_actors[npc_id] = actor
+			if _actors.has(npc_id):
+				_actors[npc_id] = actor
 			continue
 		if str(actor.get("state", "")) != "WALKING":
 			_maybe_sidestep(actor, delta)
-			_actors[npc_id] = actor
+			if _actors.has(npc_id):
+				_actors[npc_id] = actor
 			continue
 		_tick_walk(actor, delta, str(npc_id))
-		_actors[npc_id] = actor
+		if _actors.has(npc_id):
+			_actors[npc_id] = actor
 
 
 func _tick_walk(actor: Dictionary, delta: float, npc_id: String) -> void:
@@ -233,23 +284,19 @@ func _tick_walk(actor: Dictionary, delta: float, npc_id: String) -> void:
 		return
 	actor["state"] = "WALKING"
 	var speed := float(actor.get("speed", 1.4))
-	actor["t"] = float(actor.get("t", 0.0)) + delta * speed
+	var prev_t := float(actor.get("t", 0.0))
+	actor["t"] = prev_t + delta * speed
 	var from_tile: Vector2i = actor.get("step_from", here)
 	var host: Node2D = actor.get("host")
-	if host != null and _boot != null and _boot._room != null:
+	if host != null and is_instance_valid(host) and _boot != null and _boot._room != null:
 		var t := clampf(float(actor["t"]), 0.0, 1.0)
 		var foot := IsoMath.project(lerpf(float(from_tile.x), float(nxt.x), t), lerpf(float(from_tile.y), float(nxt.y), t), 0, _boot._room.board_origin(), Balance.data)
 		host.position = Vector2(roundf(foot.x), roundf(foot.y))
 		_apply_look(actor, IsoMath.facing_from_delta(nxt - from_tile))
-	var dist := 1.0 - float(actor.get("t", 0.0))
-	if dist >= 0.1:
-		actor["progress_stall"] = 0.0
-	else:
-		actor["progress_stall"] = float(actor.get("progress_stall", 0.0))
+	var moved := maxf(0.0, minf(float(actor["t"]), 1.0) - prev_t)
+	actor["window_time"] = float(actor.get("window_time", 0.0)) + delta
+	actor["window_disp"] = float(actor.get("window_disp", 0.0)) + moved
 	if float(actor.get("t", 0.0)) < 1.0:
-		if float(actor.get("last_dist", 1.0)) - dist < 0.02:
-			actor["stuck"] = float(actor.get("stuck", 0.0)) + delta
-		actor["last_dist"] = dist
 		_check_stuck(actor, npc_id)
 		return
 	actor["tile"] = nxt
@@ -258,34 +305,46 @@ func _tick_walk(actor: Dictionary, delta: float, npc_id: String) -> void:
 	path.pop_front()
 	actor["path"] = path
 	actor["stuck"] = 0.0
-	_logical[npc_id]["tile"] = nxt
-	_logical[npc_id]["zone_id"] = _zone_id
+	actor["window_time"] = 0.0
+	actor["window_disp"] = 0.0
+	if _logical.has(npc_id):
+		_logical[npc_id]["tile"] = nxt
+		_logical[npc_id]["zone_id"] = _zone_id
 	if path.is_empty():
 		_arrive_leg(actor)
 
 
-func _check_stuck(actor: Dictionary, npc_id: String) -> void:
-	var stuck := float(actor.get("stuck", 0.0))
+func _check_stuck(actor: Dictionary, _npc_id: String) -> void:
 	var defaults: Dictionary = ScheduleRules.load_doc().get("defaults", {})
-	if stuck >= float(defaults.get("stuck_snap_seconds", 3.0)):
+	var window := float(defaults.get("stuck_repath_seconds", 1.5))
+	if float(actor.get("window_time", 0.0)) < window:
+		return
+	var displaced := float(actor.get("window_disp", 0.0))
+	actor["window_time"] = 0.0
+	actor["window_disp"] = 0.0
+	if displaced >= 0.1:
+		actor["stuck"] = 0.0
+		return
+	actor["stuck"] = float(actor.get("stuck", 0.0)) + window
+	if float(actor.get("stuck", 0.0)) >= float(defaults.get("stuck_snap_seconds", 3.0)):
 		var goal: Dictionary = actor.get("goal", {})
 		actor["state"] = "FADING_OUT"
 		actor["fade"] = 0.0
 		actor["fade_to"] = goal
 		actor["stuck"] = 0.0
 		return
-	if stuck >= float(defaults.get("stuck_repath_seconds", 1.5)) and not bool(actor.get("repathed", false)):
+	if not bool(actor.get("repathed", false)):
 		actor["repathed"] = true
 		actor["path"] = _route_actor(actor, actor.get("leg_goal", actor.get("tile")), [])
-		actor["stuck"] = 0.0
 
 
 func _tick_fade(actor: Dictionary, delta: float) -> void:
 	var fade_s := float(ScheduleRules.load_doc().get("defaults", {}).get("door_fade_seconds", 0.25))
 	actor["fade"] = float(actor.get("fade", 0.0)) + delta
 	var host: Node2D = actor.get("host")
+	var host_ok := host != null and is_instance_valid(host)
 	var t := clampf(float(actor["fade"]) / fade_s, 0.0, 1.0)
-	if host != null:
+	if host_ok:
 		host.modulate.a = 1.0 - t if str(actor.get("state", "")) == "FADING_OUT" else t
 	if t < 1.0:
 		return
@@ -300,13 +359,18 @@ func _tick_fade(actor: Dictionary, delta: float) -> void:
 		actor["state"] = "FADING_IN"
 		actor["fade"] = 0.0
 		_place_host(actor)
-		if host != null:
+		host = actor.get("host")
+		if host != null and is_instance_valid(host):
 			host.modulate.a = 0.0
 		return
 	actor["state"] = "IDLE"
-	if host != null:
+	host = actor.get("host")
+	if host != null and is_instance_valid(host):
 		host.modulate.a = 1.0
 	_apply_look(actor, str(actor.get("goal", {}).get("facing", "se")))
+	if not (actor.get("legs", []) as Array).is_empty():
+		actor["state"] = "WALKING"
+		_arrive_leg(actor)
 
 
 func _arrive_leg(actor: Dictionary) -> void:
@@ -317,6 +381,10 @@ func _arrive_leg(actor: Dictionary) -> void:
 	var leg: Dictionary = legs.pop_front()
 	actor["legs"] = legs
 	var walk_to: Vector2i = leg.get("walk_to", actor.get("tile"))
+	if str(leg.get("zone", _zone_id)) != _zone_id:
+		actor["legs"] = [leg] + legs
+		_begin_cross_fade(actor)
+		return
 	if actor.get("tile") != walk_to:
 		actor["leg_goal"] = walk_to
 		actor["path"] = _route_actor(actor, walk_to, [])
@@ -327,21 +395,30 @@ func _arrive_leg(actor: Dictionary) -> void:
 	if not legs.is_empty():
 		var next_leg: Dictionary = legs[0]
 		if str(next_leg.get("zone", "")) != _zone_id:
-			actor["state"] = "FADING_OUT"
-			actor["fade"] = 0.0
-			var goal: Dictionary = actor.get("goal", {})
-			var portal := ScheduleRules.portal_between(_zone_id, str(next_leg.get("zone", "")))
-			var mid := goal.duplicate(true)
-			mid["zone_id"] = str(next_leg.get("zone", ""))
-			mid["tile"] = next_leg.get("walk_to", Vector2i(3, 5))
-			if str(next_leg.get("zone", "")) == "situla":
-				mid["tile"] = ScheduleRules._tile_of(portal.get("exterior_approach", [0, 0]))
-			else:
-				mid["tile"] = ScheduleRules._tile_of(portal.get("interior_entry", [3, 5]))
-			actor["fade_to"] = mid
-			actor["legs"] = legs
+			_begin_cross_fade(actor)
 			return
 	_finish_goal(actor)
+
+
+func _begin_cross_fade(actor: Dictionary) -> void:
+	var legs: Array = actor.get("legs", [])
+	if legs.is_empty():
+		_finish_goal(actor)
+		return
+	var next_leg: Dictionary = legs[0]
+	actor["state"] = "FADING_OUT"
+	actor["fade"] = 0.0
+	var goal: Dictionary = actor.get("goal", {})
+	var portal := ScheduleRules.portal_between(_zone_id, str(next_leg.get("zone", "")))
+	var mid := goal.duplicate(true)
+	mid["zone_id"] = str(next_leg.get("zone", ""))
+	if str(next_leg.get("zone", "")) == "situla":
+		mid["tile"] = ScheduleRules._tile_of(portal.get("exterior_approach", [0, 0]))
+	else:
+		mid["tile"] = ScheduleRules._tile_of(portal.get("interior_entry", [3, 5]))
+	mid["visible"] = true
+	actor["fade_to"] = mid
+	actor["legs"] = legs
 
 
 func _finish_goal(actor: Dictionary) -> void:
@@ -375,9 +452,19 @@ func _route_actor(actor: Dictionary, goal: Vector2i, extra_solid: Array) -> Arra
 	for cell in extra_solid:
 		occupied.append(cell)
 	var waypoints: Array = []
-	if str(actor.get("goal", {}).get("zone_id", "")) == _zone_id:
+	if _zone_id == "situla" and str(actor.get("goal", {}).get("zone_id", "")) == "situla":
 		waypoints = actor.get("goal", {}).get("waypoints", [])
-	return ScheduleRules.route(_zone_id, actor.get("tile", goal), goal, waypoints, Game.session, occupied)
+	var from_tile: Vector2i = actor.get("tile", goal)
+	if AquariusRules.is_interior(_zone_id):
+		var zone := DataIndex.zone(_zone_id)
+		var w := int(zone.get("size", {}).get("w", 7))
+		var h := int(zone.get("size", {}).get("h", 7))
+		if goal.x < 0 or goal.y < 0 or goal.x >= w or goal.y >= h:
+			goal = Vector2i(3, 5)
+		if from_tile.x < 0 or from_tile.y < 0 or from_tile.x >= w or from_tile.y >= h:
+			from_tile = Vector2i(3, 5)
+			actor["tile"] = from_tile
+	return ScheduleRules.route(_zone_id, from_tile, goal, waypoints, Game.session, occupied)
 
 
 func _spawn_actor(state: Dictionary) -> void:
@@ -387,6 +474,7 @@ func _spawn_actor(state: Dictionary) -> void:
 	if actors == null:
 		return
 	var npc_id := str(state.get("npc_id", ""))
+	_despawn(npc_id)
 	var host := Node2D.new()
 	host.set_meta("kind", "person")
 	host.set_meta("role", str(state.get("role", "villager")))
@@ -394,10 +482,7 @@ func _spawn_actor(state: Dictionary) -> void:
 	actors.add_child(host)
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite"
-	L3Look.apply(sprite, ScheduleRules.stem_for(npc_id, str(state.get("role", ""))), str(state.get("facing", "se")))
-	sprite.modulate = ScheduleRules.palette_for(npc_id)
-	if npc_id == "npc_situla_pip":
-		sprite.scale = Vector2(0.78, 0.78)
+	NpcLook.apply(sprite, npc_id, str(state.get("role", "")), str(state.get("facing", "se")))
 	host.add_child(sprite)
 	var tag := Label.new()
 	tag.name = "Zzz"
@@ -426,7 +511,7 @@ func _spawn_actor(state: Dictionary) -> void:
 
 func _place_host(actor: Dictionary) -> void:
 	var host: Node2D = actor.get("host")
-	if host == null or _boot == null or _boot._room == null:
+	if host == null or not is_instance_valid(host) or _boot == null or _boot._room == null:
 		return
 	var tile: Vector2i = actor.get("tile", Vector2i.ZERO)
 	var foot := IsoMath.project(tile.x, tile.y, 0, _boot._room.board_origin(), Balance.data)
@@ -435,21 +520,17 @@ func _place_host(actor: Dictionary) -> void:
 
 func _apply_look(actor: Dictionary, facing: String) -> void:
 	var host: Node2D = actor.get("host")
-	if host == null:
+	if host == null or not is_instance_valid(host):
 		return
 	var sprite := host.get_node_or_null("Sprite") as Sprite2D
 	if sprite == null:
 		return
-	var npc_id := str(actor.get("npc_id", ""))
-	L3Look.apply(sprite, ScheduleRules.stem_for(npc_id, str(actor.get("role", ""))), facing)
-	sprite.modulate = ScheduleRules.palette_for(npc_id)
-	if npc_id == "npc_situla_pip":
-		sprite.scale = Vector2(0.78, 0.78)
+	NpcLook.apply(sprite, str(actor.get("npc_id", "")), str(actor.get("role", "")), facing)
 
 
 func _set_zzz(actor: Dictionary, on: bool) -> void:
 	var host: Node2D = actor.get("host")
-	if host == null:
+	if host == null or not is_instance_valid(host):
 		return
 	var tag := host.get_node_or_null("Zzz") as Label
 	if tag != null:
@@ -463,6 +544,13 @@ func _maybe_sidestep(actor: Dictionary, delta: float) -> void:
 		return
 	var player: Vector2i = _boot._room.cell()
 	var tile: Vector2i = actor.get("tile", Vector2i.ZERO)
+	var assigned: Vector2i = actor.get("goal", {}).get("tile", tile)
+	if bool(actor.get("sidestepped", false)):
+		if player != assigned and player != tile:
+			actor["tile"] = assigned
+			actor["sidestepped"] = false
+			_place_host(actor)
+		return
 	if player != tile:
 		actor["push"] = 0.0
 		return
@@ -479,7 +567,9 @@ func _maybe_sidestep(actor: Dictionary, delta: float) -> void:
 	for step in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 		var dest: Vector2i = tile + step
 		if ScheduleRules.tile_walkable(_zone_id, dest, Game.session) and not ScheduleRules.no_idle_tiles(_zone_id).has("%d,%d" % [dest.x, dest.y]):
+			actor["assigned"] = assigned
 			actor["tile"] = dest
+			actor["sidestepped"] = true
 			_place_host(actor)
 			actor["push"] = 0.0
 			return
@@ -498,13 +588,16 @@ func _other_idle_at(cell: Vector2i, npc_id: String) -> bool:
 func _despawn(npc_id: String) -> void:
 	if not _actors.has(npc_id):
 		return
-	var host: Node2D = _actors[npc_id].get("host")
+	var actor: Dictionary = _actors[npc_id]
+	var host: Node2D = actor.get("host")
+	actor["host"] = null
+	_actors.erase(npc_id)
 	if host != null and is_instance_valid(host):
 		host.queue_free()
-	_actors.erase(npc_id)
 
 
 func _clear_actors() -> void:
-	for npc_id in _actors.keys():
+	var ids: Array = _actors.keys()
+	for npc_id in ids:
 		_despawn(str(npc_id))
 	_actors.clear()

@@ -158,7 +158,10 @@ static func forbidden_tiles(zone_id: String, session: Dictionary) -> Dictionary:
 			for x in range(x0, x1 + 1):
 				if x < 0 or y < 0 or x >= w or y >= h:
 					continue
-				out["%d,%d" % [x, y]] = true
+				var key := "%d,%d" % [x, y]
+				if key in ["12,30", "13,30"]:
+					continue
+				out[key] = true
 	return out
 
 
@@ -196,6 +199,19 @@ static func portal_for_door(door: Vector2i) -> Dictionary:
 	return {}
 
 
+static func is_lamp_tile(zone_id: String, cell: Vector2i) -> bool:
+	if zone_id != "situla":
+		return false
+	for lamp in WorldLook.lamp_cells(zone_id):
+		if lamp == cell:
+			return true
+	if not Game.session.is_empty():
+		for extra in AquariusRules.extra_lamps(zone_id, Game.session):
+			if extra == cell:
+				return true
+	return false
+
+
 static func is_door_or_exit(zone_id: String, cell: Vector2i) -> bool:
 	if AquariusRules.is_interior(zone_id) and cell == Vector2i(3, 6):
 		return true
@@ -230,6 +246,8 @@ static func tile_walkable(zone_id: String, cell: Vector2i, session: Dictionary, 
 			if int(foot[0]) == cell.x and int(foot[1]) == cell.y:
 				return false
 	if forbidden_tiles(zone_id, session).has("%d,%d" % [cell.x, cell.y]):
+		return false
+	if is_lamp_tile(zone_id, cell):
 		return false
 	if is_door_or_exit(zone_id, cell):
 		return false
@@ -274,8 +292,9 @@ static func route(zone_id: String, from: Vector2i, to: Vector2i, waypoints: Arra
 	for goal in goals:
 		if cursor == goal:
 			continue
-		if grid.is_in_boundsv(goal):
-			grid.set_point_solid(goal, false)
+		if not grid.is_in_boundsv(goal) or not grid.is_in_boundsv(cursor):
+			continue
+		grid.set_point_solid(goal, false)
 		var ids: Array[Vector2i] = grid.get_id_path(cursor, goal)
 		if ids.is_empty():
 			continue
@@ -336,11 +355,16 @@ static func dialogue_for(npc_id: String, total_minutes: int, session: Dictionary
 	if drying != "none" and role_doc.has("quest"):
 		return _named(str(role_doc.get("name", display)), role_doc.get("quest", ["..."]))
 	var state := resolve_npc_state(npc_id, total_minutes, session)
-	var key = state.get("dialogue_key", null)
+	var block := block_for(npc, minute_of_day(total_minutes), session)
 	var lines_doc: Dictionary = dialogue_doc().get("schedule_lines", {})
+	if not bool(block.get("shop_open", false)) and str(block.get("activity_tag", "")) == "shopping":
+		var closed_key := str(block.get("closed_line_key", "shop_closed_generic"))
+		if closed_key == "":
+			closed_key = "shop_closed_generic"
+		return _named(display, lines_doc.get(closed_key, ["Come back during working hours."]))
+	var key = state.get("dialogue_key", null)
 	if key != null and str(key) != "" and lines_doc.has(str(key)):
 		return _named(display, lines_doc.get(str(key), ["..."]))
-	var block := block_for(npc, minute_of_day(total_minutes), session)
 	var pool: Array = block.get("dialogue_pool", [])
 	if not pool.is_empty():
 		return _named(display, pool)
