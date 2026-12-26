@@ -53,6 +53,8 @@ static func floor_path(zone_id: String, kind: String, x: int, y: int, width: int
 
 
 static func edge_path(zone_id: String, kind: String, x: int, y: int, width: int, height: int) -> String:
+	if _aquarius(zone_id):
+		return ""
 	var base := floor_path(zone_id, kind, x, y, width, height, false)
 	if base.contains("tile_stone"):
 		return "res://assets/art/tilesets/tile_stone_edge.png"
@@ -269,22 +271,202 @@ static func _aquarius_floor(kind: String, zone_id: String = "", x: int = 0, y: i
 		ground = "dirt" if kind == "willow" else "grass"
 	match ground:
 		"cobble", "stone":
-			return _ground_variant("tile_cobble", x, y)
+			return _pick_cobble(zone_id, x, y)
 		"planks":
-			return "res://assets/art/aquarius/tiles/tile_planks.png"
+			return _pick_planks(zone_id, x, y)
 		"water":
 			return "res://assets/art/aquarius/tiles/tile_water.png"
 		"dirt":
-			return _ground_variant("tile_dirt", x, y)
+			return _pick_dirt(zone_id, x, y)
 		_:
-			return _ground_variant("tile_grass", x, y)
+			return _pick_grass(zone_id, x, y)
 
 
-static func _ground_variant(stem: String, x: int, y: int) -> String:
-	var pick := absi((x * 73856093) ^ (y * 19349663)) % 2
-	if pick == 1:
-		return "res://assets/art/aquarius/tiles/%s_v2.png" % stem
+static func _tile_file(stem: String) -> String:
 	return "res://assets/art/aquarius/tiles/%s.png" % stem
+
+
+static func _spatial(x: int, y: int, salt: int) -> int:
+	return absi((x * 73856093) ^ (y * 19349663) ^ (salt * 83492791))
+
+
+static func _cluster(x: int, y: int, salt: int) -> int:
+	return _spatial(x >> 1, y >> 1, salt)
+
+
+static func _kind_at(zone_id: String, x: int, y: int) -> String:
+	if not DataIndex.zones.has(zone_id):
+		return ""
+	var zone: Dictionary = DataIndex.zone(zone_id)
+	var rows: Array = zone.get("rows", [])
+	if y < 0 or y >= rows.size():
+		return ""
+	var row := str(rows[y])
+	if x < 0 or x >= row.length():
+		return ""
+	var tiles: Dictionary = zone.get("tiles", {})
+	return str(tiles.get(row.substr(x, 1), ""))
+
+
+static func _near_kind(zone_id: String, x: int, y: int, kinds: Array, radius: int = 1) -> bool:
+	for oy in range(-radius, radius + 1):
+		for ox in range(-radius, radius + 1):
+			if ox == 0 and oy == 0:
+				continue
+			if str(_kind_at(zone_id, x + ox, y + oy)) in kinds:
+				return true
+	return false
+
+
+static func _near_door(zone_id: String, x: int, y: int) -> bool:
+	for row in AquariusRules.buildings_on(zone_id):
+		var dx := int(row.get("door_x", -1))
+		var dy := int(row.get("door_y", -1))
+		if dx < 0:
+			continue
+		if absi(dx - x) + absi(dy - y) <= 2:
+			return true
+		var rx := int(row.get("return_x", dx))
+		var ry := int(row.get("return_y", dy))
+		if absi(rx - x) + absi(ry - y) <= 1:
+			return true
+	return false
+
+
+static func _near_building(zone_id: String, x: int, y: int) -> bool:
+	for row in AquariusRules.buildings_on(zone_id):
+		for cell in row.get("footprint", []):
+			if typeof(cell) != TYPE_ARRAY or cell.size() < 2:
+				continue
+			if absi(int(cell[0]) - x) + absi(int(cell[1]) - y) <= 2:
+				return true
+	return false
+
+
+static func _near_well(zone_id: String, x: int, y: int) -> bool:
+	if zone_id != "situla":
+		return false
+	return absi(x - 18) + absi(y - 15) <= 3 or absi(x - 19) + absi(y - 14) <= 3
+
+
+static func _high_traffic(zone_id: String, x: int, y: int) -> bool:
+	if zone_id == "situla":
+		if x >= 13 and x <= 24 and y >= 11 and y <= 17:
+			return true
+		if x >= 17 and x <= 20 and y >= 4 and y <= 29:
+			return true
+		if y >= 11 and y <= 13 and x >= 24 and x <= 38:
+			return true
+		if y >= 17 and y <= 18 and x >= 16 and x <= 21:
+			return true
+		if y >= 23 and y <= 24 and x >= 16 and x <= 21:
+			return true
+	if zone_id == "canal_road" and x >= 9 and x <= 11:
+		return true
+	if zone_id == "sadalsuud" and x >= 14 and x <= 17:
+		return true
+	return false
+
+
+static func _meadow(zone_id: String, x: int, y: int) -> bool:
+	if zone_id == "situla" and y >= 30:
+		return true
+	if zone_id == "reed_flats":
+		return true
+	if zone_id == "canal_road":
+		return true
+	return false
+
+
+static func _damp(zone_id: String, x: int, y: int) -> bool:
+	if _near_kind(zone_id, x, y, ["water", "planks"], 1):
+		return true
+	if zone_id == "situla" and (y == 18 or y == 23 or y >= 36):
+		return true
+	if zone_id == "reed_flats" and _near_kind(zone_id, x, y, ["water"], 2):
+		return true
+	return false
+
+
+static func _pick_cobble(zone_id: String, x: int, y: int) -> String:
+	var local := _spatial(x, y, 11)
+	var patch := _cluster(x, y, 19)
+	if _near_well(zone_id, x, y) and local % 3 != 0:
+		return _tile_file("tile_cobble_puddle" if local % 2 == 0 else "tile_cobble_puddle_v2")
+	if _damp(zone_id, x, y) and local % 4 == 0:
+		return _tile_file("tile_cobble_puddle" if local % 2 == 0 else "tile_cobble_moss")
+	if (_near_building(zone_id, x, y) or _near_kind(zone_id, x, y, ["grass", "dirt", "willow"], 1)) and local % 3 == 0:
+		return _tile_file("tile_cobble_moss")
+	if (_near_door(zone_id, x, y) or _high_traffic(zone_id, x, y)) and patch % 3 == 0:
+		return _tile_file("tile_cobble_worn")
+	if patch % 7 == 0:
+		return _tile_file("tile_cobble_cracked")
+	if patch % 5 == 0:
+		return _tile_file("tile_cobble_pebbles")
+	var bases := ["tile_cobble", "tile_cobble_v2", "tile_cobble_v3", "tile_cobble_v4"]
+	return _tile_file(bases[local % 4])
+
+
+static func _pick_grass(zone_id: String, x: int, y: int) -> String:
+	var local := _spatial(x, y, 23)
+	var patch := _cluster(x, y, 29)
+	if _damp(zone_id, x, y):
+		if local % 3 == 0:
+			return _tile_file("tile_grass_mud")
+		if local % 3 == 1:
+			return _tile_file("tile_grass_moss")
+	if _near_kind(zone_id, x, y, ["timber", "willow"], 2) and local % 2 == 0:
+		return _tile_file("tile_grass_moss" if local % 4 == 0 else "tile_grass_rocks")
+	if _meadow(zone_id, x, y):
+		match patch % 5:
+			0:
+				return _tile_file("tile_grass_dirt")
+			1:
+				return _tile_file("tile_grass_clover")
+			2:
+				return _tile_file("tile_grass_rocks")
+			3:
+				return _tile_file("tile_grass_v3" if local % 2 == 0 else "tile_grass_moss")
+			_:
+				return _tile_file("tile_grass" if local % 2 == 0 else "tile_grass_v2")
+	if patch % 8 == 0:
+		return _tile_file("tile_grass_clover")
+	if patch % 9 == 0:
+		return _tile_file("tile_grass_rocks")
+	var bases := ["tile_grass", "tile_grass_v2", "tile_grass_v3", "tile_grass_v4"]
+	return _tile_file(bases[local % 4])
+
+
+static func _pick_dirt(zone_id: String, x: int, y: int) -> String:
+	var local := _spatial(x, y, 31)
+	var patch := _cluster(x, y, 37)
+	var herb := zone_id == "situla" and x >= 10 and x <= 16 and y >= 30 and y <= 35
+	var trail := zone_id == "situla" and ((x >= 12 and x <= 16 and y >= 24) or (x >= 24 and x <= 28 and y >= 24 and y <= 29) or (y >= 11 and y <= 13 and x >= 24))
+	if (_damp(zone_id, x, y) or _near_kind(zone_id, x, y, ["crate"], 1)) and local % 3 == 0:
+		return _tile_file("tile_dirt_puddle")
+	if trail:
+		if _near_kind(zone_id, x, y, ["grass"], 1) and local % 2 == 0:
+			return _tile_file("tile_dirt_tufts")
+		return _tile_file("tile_dirt_ruts" if local % 3 != 0 else "tile_dirt_path")
+	if herb:
+		return _tile_file("tile_dirt_path" if local % 2 == 0 else "tile_dirt_tufts")
+	if _near_kind(zone_id, x, y, ["grass"], 1) and local % 3 == 0:
+		return _tile_file("tile_dirt_tufts")
+	if patch % 5 == 0:
+		return _tile_file("tile_dirt_gravel")
+	if patch % 4 == 0:
+		return _tile_file("tile_dirt_path")
+	var bases := ["tile_dirt", "tile_dirt_v2", "tile_dirt_v3", "tile_dirt_v4"]
+	return _tile_file(bases[local % 4])
+
+
+static func _pick_planks(zone_id: String, x: int, y: int) -> String:
+	var local := _spatial(x, y, 41)
+	if _near_kind(zone_id, x, y, ["water"], 1) and local % 3 == 0:
+		return _tile_file("tile_planks_wet")
+	if local % 3 == 1:
+		return _tile_file("tile_planks_worn")
+	return _tile_file("tile_planks")
 
 
 static func _prop_ground(zone_id: String, kind: String, x: int, y: int) -> String:
