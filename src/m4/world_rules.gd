@@ -72,6 +72,14 @@ static func rest(kind: String, state: Dictionary, balance: Dictionary) -> Dictio
 		next["calendar"]["total_minutes"] = _at_hour(int(next["calendar"]["total_minutes"]), 7)
 		next["calendar"]["tod"] = "day"
 		pc["breakthrough"]["retry_locked"] = false
+		ImmersionRules.ensure_pc(pc)
+		var rest_hp := int(ImmersionRules.bonuses(pc).get("rest_hp", 0))
+		if rest_hp > 0:
+			pc["hp"] = int(pc["hp"]) + rest_hp
+		if ImmersionRules.skill_state(pc, "cooking_campcraft").get("unlocked", false):
+			ImmersionRules.field_practice(next, "cooking_campcraft")
+		if ImmersionRules.skill_state(pc, "aura_tempering").get("unlocked", false):
+			ImmersionRules.field_practice(next, "aura_tempering")
 		restock(next, balance)
 	elif kind == "shrine":
 		pc["rot"]["tier"] = "none"
@@ -97,7 +105,7 @@ static func buy(state: Dictionary, item_id: String, balance: Dictionary) -> Dict
 		return next
 	if not _number(acq.get("price_gold", null)):
 		return next
-	var price := int(acq["price_gold"])
+	var price := ImmersionRules.buy_price(next["party"][0], int(acq["price_gold"]))
 	if price < 0 or int(next["gold"]) < price:
 		return next
 	var stock: Dictionary = next["world"]["shop_stock"]
@@ -107,6 +115,8 @@ static func buy(state: Dictionary, item_id: String, balance: Dictionary) -> Dict
 		stock[item_id] = int(stock[item_id]) - 1
 	next["gold"] = int(next["gold"]) - price
 	_add_item(next, item_id, 1)
+	if bool(ImmersionRules.skill_state(next["party"][0], "bartering_guildcraft").get("unlocked", false)):
+		ImmersionRules.field_practice(next, "bartering_guildcraft")
 	next["ok"] = true
 	return next
 
@@ -114,11 +124,13 @@ static func buy(state: Dictionary, item_id: String, balance: Dictionary) -> Dict
 static func sell(state: Dictionary, item_id: String, _balance: Dictionary) -> Dictionary:
 	var next := ProgressRules._clone(state)
 	next["ok"] = false
-	var price := sell_price(item_id)
+	var price := ImmersionRules.sell_price(next["party"][0], sell_price(item_id))
 	if price <= 0 or not _has_item(next, item_id):
 		return next
 	_take_item(next, item_id, 1)
 	next["gold"] = mini(9999, int(next["gold"]) + price)
+	if bool(ImmersionRules.skill_state(next["party"][0], "bartering_guildcraft").get("unlocked", false)):
+		ImmersionRules.field_practice(next, "bartering_guildcraft")
 	next["ok"] = true
 	return next
 
@@ -355,7 +367,7 @@ static func inventory_chrome(mode: String, balance: Dictionary) -> Dictionary:
 		"h": int(panel["h"]),
 		"view_only": false,
 		"pause_clock": true,
-		"tabs": ["SATCHEL", "ARMS", "PATH", "STATUS", "HERBS"],
+		"tabs": ["SATCHEL", "ARMS", "PATH", "STATUS", "SKILLS", "HERBS"],
 	}
 
 

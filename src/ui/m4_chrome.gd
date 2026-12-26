@@ -151,6 +151,7 @@ func _inventory_targets(out: Array, combat: bool) -> void:
 	var panel := _panel_rect()
 	var labels: Array = [_ui("tab_satchel"), _ui("tab_arms"), _ui("tab_path"), _ui("tab_status")]
 	if not combat:
+		labels.append(_ui("tab_skills"))
 		labels.append(_ui("tab_herbs"))
 	var x := panel.position.x + 16
 	for i in labels.size():
@@ -160,12 +161,29 @@ func _inventory_targets(out: Array, combat: bool) -> void:
 	if tab == StatusSheet.TAB:
 		_sheet_targets(out, panel)
 		return
+	if tab == ImmersionSheet.TAB and not combat:
+		_skill_targets(out, panel)
+		return
 	if combat:
 		out.append({"id": "badge", "rect": Rect2(panel.position.x + 16, panel.position.y + 36, 320, 24), "label": _ui("combat_badge"), "hot": false})
 	var text_y := panel.position.y + 64
 	for i in lines.size():
 		out.append({"id": "item_%d" % i, "rect": Rect2(panel.position.x + 16, text_y, panel.size.x - 40, 20), "label": str(lines[i]), "hot": i == cursor})
 		text_y += 20
+
+
+func _skill_targets(out: Array, panel: Rect2i) -> void:
+	var top := panel.position.y + 36
+	for entry in sheet:
+		var field: Dictionary = entry
+		var x := panel.position.x + 12 + int(field.get("col", 0)) * ImmersionSheet.COL_W
+		var y := top + int(field.get("row", 0)) * ImmersionSheet.ROW_H
+		out.append({
+			"id": str(field.get("id", "")),
+			"rect": Rect2(x, y, ImmersionSheet.COL_W - 6, ImmersionSheet.ROW_H),
+			"label": str(field.get("label", "")),
+			"hot": hover_id == str(field.get("id", "")),
+		})
 
 
 func _sheet_targets(out: Array, panel: Rect2i) -> void:
@@ -237,17 +255,23 @@ func _paint_target(row: Dictionary) -> void:
 
 
 func _status_tooltip() -> void:
-	if tab != StatusSheet.TAB:
-		return
 	if mode != "inventory" and mode != "combat_bag":
 		return
-	var tip := StatusSheet.tooltip(Game.session, hover_id)
+	var tip := {}
+	if tab == StatusSheet.TAB:
+		tip = StatusSheet.tooltip(Game.session, hover_id)
+	elif tab == ImmersionSheet.TAB:
+		tip = ImmersionSheet.tooltip(Game.session, hover_id)
+	else:
+		return
 	if tip.is_empty() or hover_point.x < 0.0:
 		return
 	var lines: PackedStringArray = [str(tip.get("title", ""))]
-	for wrapped in PixelFont.wrap(str(tip.get("body", "")), 220):
-		lines.append(wrapped)
-	lines.append(str(tip.get("detail", "")))
+	for chunk in str(tip.get("body", "")).split("\n"):
+		for wrapped in PixelFont.wrap(chunk, 280):
+			lines.append(wrapped)
+	if str(tip.get("detail", "")) != "":
+		lines.append(str(tip.get("detail", "")))
 	var width := 0
 	for line in lines:
 		width = maxi(width, PixelFont.width(line, 1))
@@ -255,6 +279,10 @@ func _status_tooltip() -> void:
 	var height := 8 + lines.size() * 10
 	var x := int(hover_point.x) + 14
 	var y := int(hover_point.y) + 16
+	if tab == ImmersionSheet.TAB:
+		var panel := _panel_rect()
+		x = panel.position.x + panel.size.x - width - 12
+		y = panel.position.y + panel.size.y - height - 28
 	if x + width > 764:
 		x = 764 - width
 	if y + height > 428:

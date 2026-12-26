@@ -38,6 +38,9 @@ static func accept_loaded(doc: Dictionary) -> Dictionary:
 	var merged_pc := _blank_pc()
 	_overlay(merged_pc, coerced["party"][0])
 	merged_pc["crests"] = []
+	if typeof(coerced["party"][0].get("immersion")) == TYPE_DICTIONARY:
+		merged_pc["immersion"] = _plain(coerced["party"][0]["immersion"])
+	ImmersionRules.ensure_pc(merged_pc)
 	save["party"] = [merged_pc]
 	save["version"] = 2
 	save["combat"] = null
@@ -118,6 +121,7 @@ static func _from_v1(doc: Dictionary) -> Dictionary:
 		pc["methods"]["equipped_id"] = "method_basic_sword"
 	elif typeof(party) == TYPE_ARRAY and not party.is_empty():
 		save["party"][0]["instance_id"] = str(party[0])
+	ImmersionRules.ensure_pc(save["party"][0])
 	return save
 
 
@@ -342,4 +346,5 @@ static func _blank_pc() -> Dictionary:
 		"learned_skill_ids": [],
 		"known_methods": ["method_basic_sword"],
 		"main_method_id": "method_basic_sword",
+		"immersion": {},
 	}

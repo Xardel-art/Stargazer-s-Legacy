@@ -830,7 +830,8 @@
         "mastery_combat": { "type": "number", "minimum": 0 },
         "learned_skill_ids": { "type": "array", "items": { "type": "string" } },
         "known_methods": { "type": "array", "items": { "type": "string" } },
-        "main_method_id": { "type": "string" }
+        "main_method_id": { "type": "string" },
+        "immersion": { "type": "object" }
       }
     }
   }

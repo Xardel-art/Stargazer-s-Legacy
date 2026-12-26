@@ -393,6 +393,7 @@ func _enter_zone(zone_id: String, autosave: bool) -> void:
 	if not Game.session.is_empty():
 		Game.session = PlantRules.refresh_map(Game.session, zone_id)
 	AquariusRules.visit(Game.session, zone_id)
+	ImmersionRules.note_zone(Game.session, zone_id)
 	if zone_id == "situla":
 		Game.session["location"]["last_hub"] = "node_situla"
 		Game.session["location"]["overworld_node"] = "node_situla"
@@ -607,7 +608,7 @@ func _nudge_stat(dir: int) -> void:
 func _bag_key(key: Key) -> void:
 	var tabs := StatusSheet.TAB + 1
 	if _chrome.mode == "inventory":
-		tabs += 1
+		tabs += 2
 	if key == KEY_RIGHT:
 		_chrome.tab = (_chrome.tab + 1) % tabs
 	elif key == KEY_LEFT:
@@ -1302,7 +1303,11 @@ func _apply_aquarius(ch: String, zone: String) -> bool:
 		AquariusRules.start_quest(Game.session)
 	if role == "cupbearer":
 		var pc: Dictionary = Game.session["party"][0]
-		pc["hp"] = mini(int(pc["hp"]) + 8, int(pc.get("bonus_max_hp", 0)) + 80)
+		ImmersionRules.ensure_pc(pc)
+		var heal := 8 + int(ImmersionRules.bonuses(pc).get("field_heal", 0))
+		pc["hp"] = mini(int(pc["hp"]) + heal, int(pc.get("bonus_max_hp", 0)) + 80)
+		if bool(ImmersionRules.skill_state(pc, "medicine_triage").get("unlocked", false)):
+			ImmersionRules.field_practice(Game.session, "medicine_triage")
 	_talk_aquarius_role(role)
 	return true
 
@@ -1405,6 +1410,10 @@ func _refresh_bag() -> void:
 		_chrome.sheet = StatusSheet.build(Game.session, Balance.data)
 		_chrome.lines = []
 		return
+	if _chrome.tab == ImmersionSheet.TAB:
+		_chrome.sheet = ImmersionSheet.build(Game.session)
+		_chrome.lines = []
+		return
 	_chrome.sheet = []
 	if Game.session.is_empty():
 		_chrome.lines = lines
@@ -1412,7 +1421,7 @@ func _refresh_bag() -> void:
 	if _chrome.tab == 0 or _chrome.mode == "combat_bag":
 		for row in _satchel_rows():
 			lines.append("%s x%d" % [str(row["item_id"]).trim_prefix("item_"), int(row["qty"])])
-	elif _chrome.tab == 4:
+	elif _chrome.tab == 5:
 		for row in Game.session["inventory"]:
 			var item_id := str(row.get("item_id", ""))
 			if not PlantRules.is_plant_item(item_id):
@@ -1492,6 +1501,10 @@ func _road_key(key: Key) -> void:
 
 func _on_road_arrived(node_id: String) -> void:
 	var hours := ValleyTravel.hours_between(DataIndex.overworld, _roads.travel_from, node_id)
+	ImmersionRules.ensure_session(Game.session)
+	hours = maxi(1, hours - int(ImmersionRules.bonuses(Game.session["party"][0]).get("travel", 0)))
+	if bool(ImmersionRules.skill_state(Game.session["party"][0], "tactics_cartography").get("unlocked", false)):
+		ImmersionRules.field_practice(Game.session, "tactics_cartography")
 	_node = node_id
 	Game.session["location"]["overworld_node"] = node_id
 	Game.session["calendar"]["total_minutes"] = int(Game.session["calendar"]["total_minutes"]) + hours * 60
@@ -1814,6 +1827,7 @@ func _talk_scheduled(live: Dictionary) -> void:
 	if _schedules != null:
 		_schedules.begin_talk(npc_id)
 	_talk_aquarius_role(role)
+	ImmersionRules.talk_npc(Game.session, npc_id)
 	if str(_chrome.mode) == "talk":
 		var lines: Array = ScheduleRules.dialogue_for(npc_id, int(Game.session["calendar"]["total_minutes"]), Game.session)
 		var state := ScheduleRules.resolve_npc_state(npc_id, int(Game.session["calendar"]["total_minutes"]), Game.session)
@@ -1832,7 +1846,11 @@ func _talk_aquarius_role(role: String) -> void:
 		AquariusRules.start_quest(Game.session)
 	if role == "cupbearer":
 		var pc: Dictionary = Game.session["party"][0]
-		pc["hp"] = mini(int(pc["hp"]) + 8, int(pc.get("bonus_max_hp", 0)) + 80)
+		ImmersionRules.ensure_pc(pc)
+		var heal := 8 + int(ImmersionRules.bonuses(pc).get("field_heal", 0))
+		pc["hp"] = mini(int(pc["hp"]) + heal, int(pc.get("bonus_max_hp", 0)) + 80)
+		if bool(ImmersionRules.skill_state(pc, "medicine_triage").get("unlocked", false)):
+			ImmersionRules.field_practice(Game.session, "medicine_triage")
 	if role == "warden" and AquariusRules.flats_cleared(Game.session) and AquariusRules.resolution(Game.session) == "":
 		_open_resolution()
 		return
