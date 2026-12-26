@@ -412,7 +412,9 @@ func _build() -> void:
 			max_p.x = maxf(max_p.x, foot.x + 32.0)
 			max_p.y = maxf(max_p.y, foot.y + 16.0)
 			var zone_id := str(_zone.get("id", ""))
-			var floor := _sprite_tex(WorldLook.floor_path(zone_id, kind, x, y, _width, _height, _paved_edge(zone_id, kind, x, y)), true)
+			# Aquarius ground picks contextual wear, moss, and puddles in WorldLook.
+			var edged := _paved_edge(zone_id, kind, x, y) and not AquariusRules.is_aquarius_zone(zone_id)
+			var floor := _sprite_tex(WorldLook.floor_path(zone_id, kind, x, y, _width, _height, edged), true)
 			floor.position = Vector2(roundf(foot.x), roundf(foot.y))
 			if kind == "water" and AquariusRules.is_aquarius_zone(zone_id) and not Game.session.is_empty():
 				floor.modulate = AquariusRules.water_tint(Game.session)

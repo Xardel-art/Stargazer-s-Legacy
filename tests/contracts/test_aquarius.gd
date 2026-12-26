@@ -52,6 +52,22 @@ static func run(_balance: Dictionary) -> Array:
 	var wolf_tex: Texture2D = load("res://assets/art/aquarius/characters/wolf_front.png")
 	_ok(wolf_tex != null and wolf_tex.get_width() == 54 and wolf_tex.get_height() == 48, "painterly wolf sprite", failed)
 	_ok(FileAccess.file_exists("res://assets/art/aquarius/tiles/tile_grass_v2.png"), "grass v2", failed)
+	_ok(FileAccess.file_exists("res://assets/art/aquarius/tiles/tile_cobble_puddle.png"), "cobble puddle", failed)
+	_ok(FileAccess.file_exists("res://assets/art/aquarius/tiles/tile_grass_mud.png"), "grass mud", failed)
+	_ok(FileAccess.file_exists("res://assets/art/aquarius/tiles/tile_dirt_ruts.png"), "dirt ruts", failed)
+	var square_a := WorldLook.floor_path("situla", "cobble", 16, 14, 40, 40, false)
+	var square_b := WorldLook.floor_path("situla", "cobble", 16, 14, 40, 40, false)
+	_ok(square_a == square_b, "cobble placement stays deterministic", failed)
+	_ok(square_a.contains("tile_cobble"), "square stays cobble", failed)
+	var meadow := WorldLook.floor_path("situla", "grass", 6, 34, 40, 40, false)
+	_ok(meadow.contains("tile_grass"), "meadow stays grass", failed)
+	var seen := {}
+	for y in range(30, 38):
+		for x in range(2, 12):
+			seen[WorldLook.floor_path("situla", "grass", x, y, 40, 40, false)] = true
+	_ok(seen.size() >= 3, "meadow grass uses several patterns", failed)
+	var well_pick := WorldLook.floor_path("situla", "cobble", 17, 16, 40, 40, false)
+	_ok(well_pick.contains("puddle") or well_pick.contains("moss") or well_pick.contains("worn"), "well apron shows wear or damp stone", failed)
 	Game.push_log("+25 XP")
 	_ok(Game.event_log.has("+25 XP"), "xp log entry", failed)
 	_ok(PixelFont.width("LOG", 1) * 2 == PixelFont.width("LOG"), "compact log font", failed)
