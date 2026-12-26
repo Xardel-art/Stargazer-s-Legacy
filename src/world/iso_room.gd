@@ -394,6 +394,11 @@ func _build() -> void:
 	var floors := Node2D.new()
 	floors.name = "Floors"
 	add_child(floors)
+	var zone_id := str(_zone.get("id", ""))
+	if AquariusRules.is_aquarius_zone(zone_id) and not AquariusRules.is_interior(zone_id):
+		var terrain := AquariusTerrain.new()
+		floors.add_child(terrain)
+		terrain.build(_zone, _origin, _tiles, _rows, _width, _height)
 	var actors := Node2D.new()
 	actors.name = "Actors"
 	actors.y_sort_enabled = true
@@ -411,14 +416,12 @@ func _build() -> void:
 			min_p.y = minf(min_p.y, foot.y - 16.0)
 			max_p.x = maxf(max_p.x, foot.x + 32.0)
 			max_p.y = maxf(max_p.y, foot.y + 16.0)
-			var zone_id := str(_zone.get("id", ""))
-			# Aquarius ground picks contextual wear, moss, and puddles in WorldLook.
-			var edged := _paved_edge(zone_id, kind, x, y) and not AquariusRules.is_aquarius_zone(zone_id)
-			var floor := _sprite_tex(WorldLook.floor_path(zone_id, kind, x, y, _width, _height, edged), true)
-			floor.position = Vector2(roundf(foot.x), roundf(foot.y))
-			if kind == "water" and AquariusRules.is_aquarius_zone(zone_id) and not Game.session.is_empty():
-				floor.modulate = AquariusRules.water_tint(Game.session)
-			floors.add_child(floor)
+			var aquarius_exterior := AquariusRules.is_aquarius_zone(zone_id) and not AquariusRules.is_interior(zone_id)
+			if not aquarius_exterior:
+				var edged := _paved_edge(zone_id, kind, x, y)
+				var floor := _sprite_tex(WorldLook.floor_path(zone_id, kind, x, y, _width, _height, edged), true)
+				floor.position = Vector2(roundf(foot.x), roundf(foot.y))
+				floors.add_child(floor)
 			if kind in ["timber", "willow", "lamp", "well", "crate"] or kind == "building":
 				_place_contact_shadow(floors, foot, 18.0)
 			if AquariusRules.is_interior(zone_id) and kind == "interior_wall":

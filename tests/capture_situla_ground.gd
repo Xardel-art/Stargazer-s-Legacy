@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Capture Situla square and south meadow ground detail.
+## Capture Situla square and south meadow layered ground.
 
 
 var _frames := 0
@@ -39,11 +39,11 @@ func _process(_delta: float) -> bool:
 			if _boot._room != null:
 				_boot._room.warp_to(Vector2i(21, 18))
 		1:
-			_save(image, folder, "situla_ground_square.png")
+			_save(image, folder, "situla_ground_square_v2.png")
 			if _boot._room != null:
 				_boot._room.warp_to(Vector2i(13, 32))
 		2:
-			_save(image, folder, "situla_ground_meadow.png")
+			_save(image, folder, "situla_ground_meadow_v2.png")
 			quit(0)
 			return true
 	_phase += 1
