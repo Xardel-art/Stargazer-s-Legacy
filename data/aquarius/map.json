@@ -3,7 +3,7 @@
   "id": "aquarius_tier_map",
   "dev_auto_mark_all_areas": true,
   "areas": [
-    {"id": "situla", "name": "Situla", "zone_id": "situla", "node_id": "node_situla", "kingdom_x": 168, "kingdom_y": 292, "spawn_x": 12, "spawn_y": 12},
+    {"id": "situla", "name": "Situla", "zone_id": "situla", "node_id": "node_situla", "kingdom_x": 168, "kingdom_y": 292, "spawn_x": 18, "spawn_y": 16},
     {"id": "reed_flats", "name": "Reed-Flats", "zone_id": "reed_flats", "node_id": "node_reed_flats", "kingdom_x": 312, "kingdom_y": 268, "spawn_x": 2, "spawn_y": 10},
     {"id": "canal_road", "name": "Canal Road", "zone_id": "canal_road", "node_id": "node_canal_road", "kingdom_x": 228, "kingdom_y": 196, "spawn_x": 10, "spawn_y": 17},
     {"id": "sadalsuud", "name": "Sadalsuud", "zone_id": "sadalsuud", "node_id": "node_sadalsuud", "kingdom_x": 248, "kingdom_y": 96, "spawn_x": 16, "spawn_y": 25}

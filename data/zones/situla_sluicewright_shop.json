@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/zone.schema.json",
-  "id": "situla_cottage_interior",
-  "display_name": "Situla Cottage",
+  "id": "situla_sluicewright_shop",
+  "display_name": "Sluicewright Workshop",
   "phase": 1,
   "kind": "hub",
   "year_sc": 1017,
@@ -27,10 +27,10 @@
   ],
   "rows": [
     "#######",
-    "#F...S#",
-    "#B...J#",
-    "#..Q..#",
-    "#...V.#",
+    "#J...S#",
+    "#B..Q.#",
+    "#Y....#",
+    "#.....#",
     "#.....#",
     "#..X..#"
   ],
@@ -50,7 +50,7 @@
   "elevation": {},
   "tiles": {
     "#": "interior_wall",
-    ".": "wood",
+    ".": "stone",
     "F": "hearth",
     "Q": "table",
     "J": "bed",
@@ -58,7 +58,7 @@
     "S": "shelf",
     "B": "barrels",
     "X": "exit_rug",
-    "V": "wood",
-    "E": "wood"
+    "V": "stone",
+    "P": "stone"
   }
 }

@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schedules.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "windows", "defaults", "zones"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "const": "npc_schedules" },
+    "windows": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["window_id", "start_min", "end_min"],
+        "properties": {
+          "window_id": { "enum": ["morning", "work", "evening_social", "night_sleep"] },
+          "start_min": { "type": "integer", "minimum": 0, "maximum": 1439 },
+          "end_min": { "type": "integer", "minimum": 1, "maximum": 1440 }
+        }
+      }
+    },
+    "defaults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["npc_tiles_per_second", "door_fade_seconds", "snap_jump_minutes", "stuck_repath_seconds", "stuck_snap_seconds", "yield_seconds"],
+      "properties": {
+        "npc_tiles_per_second": { "type": "number", "minimum": 1.2, "maximum": 1.6 },
+        "door_fade_seconds": { "const": 0.25 },
+        "snap_jump_minutes": { "const": 15 },
+        "stuck_repath_seconds": { "const": 1.5 },
+        "stuck_snap_seconds": { "const": 3.0 },
+        "yield_seconds": { "const": 0.25 }
+      }
+    },
+    "zones": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["forbidden_rects", "no_idle_tiles", "portals", "npcs"],
+        "properties": {
+          "forbidden_rects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "x", "y", "w", "h", "buffer", "unless_flag"],
+              "properties": {
+                "id": { "type": "string" },
+                "x": { "type": "integer" },
+                "y": { "type": "integer" },
+                "w": { "type": "integer", "minimum": 1 },
+                "h": { "type": "integer", "minimum": 1 },
+                "buffer": { "type": "integer", "minimum": 0, "maximum": 4 },
+                "unless_flag": { "type": ["string", "null"] }
+              }
+            }
+          },
+          "no_idle_tiles": { "type": "array", "items": { "$ref": "#/$defs/tile" } },
+          "portals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["building_id", "exterior_zone", "door_tile", "exterior_approach", "interior_zone", "interior_entry", "interior_exit"],
+              "properties": {
+                "building_id": { "type": "string" },
+                "exterior_zone": { "type": "string" },
+                "door_tile": { "$ref": "#/$defs/tile" },
+                "exterior_approach": { "$ref": "#/$defs/tile" },
+                "interior_zone": { "type": "string" },
+                "interior_entry": { "$ref": "#/$defs/tile" },
+                "interior_exit": { "$ref": "#/$defs/tile" }
+              }
+            }
+          },
+          "npcs": { "type": "array", "items": { "$ref": "#/$defs/npc" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "tile": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "items": { "type": "integer", "minimum": 0 }
+    },
+    "facing": { "enum": ["se", "sw", "ne", "nw"] },
+    "activity": { "enum": ["waking", "working", "socializing", "sleeping", "shopping", "patrolling", "praying", "fishing"] },
+    "npc": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["npc_id", "role", "home_glyph", "blocks"],
+      "properties": {
+        "npc_id": { "type": "string", "pattern": "^npc_[a-z0-9_]+$" },
+        "role": { "enum": ["sluicewright", "cupbearer", "reedborn", "cisternkin", "warden", "customs", "villager"] },
+        "display_name": { "type": "string" },
+        "home_glyph": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["zone_id", "tile"],
+          "properties": {
+            "zone_id": { "type": "string" },
+            "tile": { "$ref": "#/$defs/tile" }
+          }
+        },
+        "spawn_if": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["world_key", "equals"],
+          "properties": {
+            "world_key": { "type": "string" },
+            "equals": { "type": "string" }
+          }
+        },
+        "speed_tiles_per_second": { "type": "number", "minimum": 1.2, "maximum": 1.6 },
+        "blocks": { "type": "array", "minItems": 1, "maxItems": 4, "items": { "$ref": "#/$defs/block" } }
+      }
+    },
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["window_id", "start_min", "end_min", "zone_id", "target_tile", "facing", "activity_tag", "shop_open", "sleep_hidden"],
+      "properties": {
+        "window_id": { "enum": ["morning", "work", "evening_social", "night_sleep"] },
+        "start_min": { "type": "integer", "minimum": 0, "maximum": 1439 },
+        "end_min": { "type": "integer", "minimum": 1, "maximum": 1440 },
+        "zone_id": { "type": "string" },
+        "target_tile": { "$ref": "#/$defs/tile" },
+        "facing": { "$ref": "#/$defs/facing" },
+        "activity_tag": { "$ref": "#/$defs/activity" },
+        "dialogue_override_key": { "type": ["string", "null"] },
+        "dialogue_pool": { "type": "array", "items": { "type": "string" } },
+        "shop_open": { "type": "boolean" },
+        "closed_line_key": { "type": ["string", "null"] },
+        "waypoints": { "type": "array", "items": { "$ref": "#/$defs/tile" } },
+        "sleep_hidden": { "type": "boolean" },
+        "bed_tile": { "oneOf": [{ "$ref": "#/$defs/tile" }, { "type": "null" }] },
+        "variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["world_key", "equals", "zone_id", "target_tile"],
+            "properties": {
+              "world_key": { "type": "string" },
+              "equals": { "type": "string" },
+              "zone_id": { "type": "string" },
+              "target_tile": { "$ref": "#/$defs/tile" },
+              "facing": { "$ref": "#/$defs/facing" },
+              "activity_tag": { "$ref": "#/$defs/activity" },
+              "dialogue_override_key": { "type": ["string", "null"] }
+            }
+          }
+        }
+      }
+    }
+  }
+}

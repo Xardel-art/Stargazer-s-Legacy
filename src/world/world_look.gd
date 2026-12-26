@@ -133,7 +133,12 @@ static func lamp_cells(zone_id: String) -> Array[Vector2i]:
 		"crossroads":
 			return [Vector2i(6, 12), Vector2i(10, 12), Vector2i(8, 15)]
 		"situla":
-			return [Vector2i(10, 11), Vector2i(13, 11), Vector2i(21, 18)]
+			return [
+				Vector2i(16, 4), Vector2i(21, 4),
+				Vector2i(13, 11), Vector2i(24, 11),
+				Vector2i(13, 17), Vector2i(24, 17),
+				Vector2i(16, 23), Vector2i(30, 24),
+			]
 		"sadalsuud":
 			return [Vector2i(6, 15), Vector2i(16, 15), Vector2i(26, 15), Vector2i(11, 21), Vector2i(21, 21)]
 		"canal_road":
@@ -247,14 +252,16 @@ static func _aquarius(zone_id: String) -> bool:
 static func _interior_floor(zone_id: String, kind: String) -> String:
 	if kind == "exit_rug":
 		return "res://assets/art/aquarius/interiors/interior_exit_rug_64x32.png"
-	if zone_id == "situla_cottage_interior" or kind == "wood":
+	if zone_id in ["situla_elder_cottage", "situla_tea_hearth", "situla_herbalist_hut", "situla_reedborn_shed"] or kind == "wood":
 		return "res://assets/art/aquarius/interiors/interior_wood_floor_64x32.png"
 	return "res://assets/art/aquarius/interiors/interior_stone_floor_64x32.png"
 
 
 static func _aquarius_floor(kind: String, zone_id: String = "", x: int = 0, y: int = 0) -> String:
 	var ground := kind
-	if kind in ["well", "aqueduct"]:
+	if kind == "well" and zone_id == "situla":
+		ground = "cobble"
+	elif kind in ["well", "aqueduct"]:
 		ground = "grass"
 	elif kind in ["lamp", "crate"]:
 		ground = _prop_ground(zone_id, kind, x, y)
@@ -281,9 +288,9 @@ static func _ground_variant(stem: String, x: int, y: int) -> String:
 
 
 static func _prop_ground(zone_id: String, kind: String, x: int, y: int) -> String:
-	if kind == "crate" and ((zone_id == "situla" and y >= 18) or (zone_id == "sadalsuud" and y >= 24)):
+	if kind == "crate" and ((zone_id == "situla" and y >= 23) or (zone_id == "sadalsuud" and y >= 24)):
 		return "planks"
-	if kind == "lamp" and zone_id == "situla" and y >= 18:
+	if kind == "lamp" and zone_id == "situla" and y >= 23:
 		return "planks"
 	if kind == "lamp" and zone_id == "canal_road":
 		return "cobble"

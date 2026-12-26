@@ -38,6 +38,7 @@ func _initialize() -> void:
 		"test_m7_turns",
 		"test_m7_playthrough",
 		"test_aquarius",
+		"test_npc_schedules",
 		"test_mastery",
 		"test_methods_retaliation",
 	]:

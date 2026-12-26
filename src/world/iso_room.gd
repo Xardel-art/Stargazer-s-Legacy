@@ -44,6 +44,7 @@ func setup(zone: Dictionary) -> void:
 	_tiles = zone["tiles"]
 	_elevation = zone.get("elevation", {})
 	_stamp_building_footprints()
+	_stamp_lamp_cells()
 	var spawn: Dictionary = zone["spawn"]
 	_tile = Vector2i(int(spawn["x"]), int(spawn["y"]))
 	_origin = Vector2(32 + (_height - 1) * 32, 48)
@@ -56,6 +57,7 @@ func setup(zone: Dictionary) -> void:
 
 
 func _process(delta: float) -> void:
+	_update_day_night()
 	if Game.paused or Game.inventory_open:
 		return
 	# Base rate stays in balance.json. The settings pace is presentation only.
@@ -81,7 +83,6 @@ func _process(delta: float) -> void:
 	_update_marker()
 	var nxt := IsoMath.soft_follow(_camera.position, _host.position)
 	_camera.position = IsoMath.clamp_camera(nxt, _bounds, _view())
-	modulate = TimeSystem.tint()
 
 
 func cell() -> Vector2i:
@@ -94,6 +95,14 @@ func board_origin() -> Vector2:
 
 func can_walk(at: Vector2i) -> bool:
 	return _walkable(at)
+
+
+func is_walkable(cell: Vector2i) -> bool:
+	return _walkable(cell)
+
+
+func actors_root() -> Node:
+	return _actors()
 
 
 func map_size() -> Vector2i:
@@ -430,6 +439,7 @@ func _build() -> void:
 				mark_host.add_child(mark)
 				actors.add_child(mark_host)
 	_place_streetlamps(actors)
+	_place_world_props(actors)
 	_bounds = Rect2(min_p, max_p - min_p)
 	_place_buildings(actors)
 	_host = Node2D.new()
@@ -573,6 +583,24 @@ func _place_buildings(actors: Node2D) -> void:
 			_bounds = _bounds.expand(Vector2(host.position.x + half, host.position.y + 8.0))
 
 
+func _place_world_props(actors: Node2D) -> void:
+	var zone_id := str(_zone.get("id", ""))
+	if not AquariusRules.is_aquarius_zone(zone_id) or Game.session.is_empty():
+		return
+	for row in AquariusRules.extra_props(zone_id, Game.session):
+		var cell := Vector2i(int(row.get("x", 0)), int(row.get("y", 0)))
+		if not _walkable(cell):
+			continue
+		var host := Node2D.new()
+		var foot := IsoMath.project(cell.x, cell.y, 0, _origin, Balance.data)
+		host.position = Vector2(roundf(foot.x), roundf(foot.y))
+		host.set_meta("kind", "world_prop")
+		var prop := _sprite_tex(WorldLook.prop_path(zone_id, str(row.get("kind", "crate")), "C", cell.x, cell.y), false)
+		_anchor_on_tile(prop)
+		host.add_child(prop)
+		actors.add_child(host)
+
+
 func _place_streetlamps(actors: Node2D) -> void:
 	var zone_id := str(_zone.get("id", ""))
 	var lamps: Array = WorldLook.lamp_cells(zone_id)
@@ -580,8 +608,6 @@ func _place_streetlamps(actors: Node2D) -> void:
 		for extra in AquariusRules.extra_lamps(zone_id, Game.session):
 			lamps.append(extra)
 	for cell in lamps:
-		if not _walkable(cell):
-			continue
 		var host := Node2D.new()
 		var foot := IsoMath.project(cell.x, cell.y, 0, _origin, Balance.data)
 		host.position = Vector2(roundf(foot.x), roundf(foot.y))
@@ -593,6 +619,91 @@ func _place_streetlamps(actors: Node2D) -> void:
 		host.add_child(shade)
 		host.add_child(lamp)
 		actors.add_child(host)
+		var glow := _lamp_glow_sprite()
+		glow.name = "Glow_%d_%d" % [cell.x, cell.y]
+		glow.position = host.position + Vector2(0, -18)
+		glow.z_index = 8
+		var lights := get_node_or_null("Lights") as Node2D
+		if lights == null:
+			lights = Node2D.new()
+			lights.name = "Lights"
+			add_child(lights)
+		lights.add_child(glow)
+	_update_day_night()
+
+
+func _stamp_lamp_cells() -> void:
+	var zone_id := str(_zone.get("id", ""))
+	if zone_id != "situla":
+		return
+	var lamps: Array = WorldLook.lamp_cells(zone_id)
+	if not Game.session.is_empty():
+		for extra in AquariusRules.extra_lamps(zone_id, Game.session):
+			lamps.append(extra)
+	for cell in lamps:
+		_solid_cells["%d,%d" % [cell.x, cell.y]] = true
+
+
+func _lamp_glow_sprite() -> Sprite2D:
+	var radius := 104
+	var image := Image.create(radius * 2, radius * 2, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var cx := float(radius)
+	var cy := float(radius)
+	for py in image.get_height():
+		for px in image.get_width():
+			var dx := (float(px) - cx) / float(radius)
+			var dy := (float(py) - cy) / float(radius)
+			var d := dx * dx + dy * dy
+			if d <= 1.0:
+				var fall := (1.0 - d) * (1.0 - d)
+				image.set_pixel(px, py, Color(1.0, 0.76, 0.42, 0.65 * fall))
+	var sprite := Sprite2D.new()
+	sprite.texture = ImageTexture.create_from_image(image)
+	sprite.centered = true
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.position = Vector2.ZERO
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	sprite.material = mat
+	sprite.visible = false
+	return sprite
+
+
+func _update_day_night() -> void:
+	var zone_id := str(_zone.get("id", ""))
+	var exterior := bool(_zone.get("day_night", false)) and not AquariusRules.is_interior(zone_id)
+	if not exterior:
+		modulate = Color.WHITE
+		return
+	var minutes := 600
+	if not Game.session.is_empty():
+		minutes = posmod(int(Game.session.get("calendar", {}).get("total_minutes", 600)), 1440)
+	var ambient := _situla_ambient(minutes)
+	modulate = Color.WHITE
+	var floors := get_node_or_null("Floors") as CanvasItem
+	var actors_node := get_node_or_null("Actors") as CanvasItem
+	if floors != null:
+		floors.modulate = ambient
+	if actors_node != null:
+		actors_node.modulate = ambient
+	var glow_on := minutes >= 18 * 60 or minutes < 6 * 60
+	var lights := get_node_or_null("Lights")
+	if lights == null:
+		return
+	for child in lights.get_children():
+		if child is CanvasItem:
+			(child as CanvasItem).visible = glow_on
+
+
+func _situla_ambient(minutes: int) -> Color:
+	if minutes >= 360 and minutes < 480:
+		return Color(0.95, 0.88, 0.84)
+	if minutes >= 480 and minutes < 1020:
+		return Color(1, 1, 1)
+	if minutes >= 1020 and minutes < 1230:
+		return Color(0.76, 0.68, 0.78)
+	return Color(0.42, 0.48, 0.68)
 
 
 func _anchor_on_tile(sprite: Sprite2D) -> void:

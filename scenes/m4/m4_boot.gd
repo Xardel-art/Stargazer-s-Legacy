@@ -40,6 +40,7 @@ var _gather_cell := Vector2i.ZERO
 var _map
 var _kingdom := "aquarius"
 var _choice_kind := ""
+var _schedules: NpcScheduleController
 
 
 func _ready() -> void:
@@ -92,6 +93,9 @@ func boot_now() -> void:
 	_viewport.pointer_moved.connect(_on_pointer)
 	_viewport.pointer_released.connect(_on_release)
 	_viewport.wheel.connect(_on_wheel)
+	_schedules = NpcScheduleController.new()
+	_schedules.setup(self)
+	add_child(_schedules)
 	Game.gold = int(Balance.data["economy"]["starting_gold"])
 	Game.paused = true
 	_refresh_creation()
@@ -307,6 +311,8 @@ func arrive(cell: Vector2i) -> void:
 	if enc != "":
 		_start_fight(enc)
 		return
+	if _talk_live_npc_at(cell):
+		return
 	_apply_char(_room.char_at(cell), cell)
 
 
@@ -416,6 +422,8 @@ func _enter_zone(zone_id: String, autosave: bool) -> void:
 	_room.setup(DataIndex.zone(zone_id))
 	_room.stepped.connect(arrive)
 	_place_people(zone_id)
+	if _schedules != null:
+		_schedules.on_zone_entered(zone_id)
 	Game.mode = "explore"
 	if autosave:
 		SaveSystem.request_save()
@@ -723,7 +731,16 @@ func _interact() -> void:
 		if enc != "":
 			_start_fight(enc)
 			return
+		if _schedules != null:
+			var live := _schedules.npc_near(spot) if spot == origin else _schedules.npc_at(spot)
+			if live.is_empty() and spot == origin:
+				live = _schedules.npc_at(spot)
+			if not live.is_empty():
+				_talk_scheduled(live)
+				return
 		var ch := _room.char_at(spot)
+		if _schedules != null and _schedules.is_home_glyph(str(Game.session["location"]["zone_id"]), spot):
+			continue
 		if ch != "" and ch != "." and ch != "," and _apply_char(ch, spot):
 			return
 	if Game.session.is_empty():
@@ -795,16 +812,18 @@ func _apply_exit(cell: Vector2i) -> bool:
 	return false
 
 
-func _apply_char(ch: String, _cell: Vector2i) -> bool:
+func _apply_char(ch: String, cell: Vector2i) -> bool:
 	var zone := str(Game.session["location"]["zone_id"])
 	if ch == "D" and zone == "academy_courtyard":
 		Game.session = WorldRules.rest("dorm", Game.session, Balance.data)
 		_sync_clock()
+		_snap_schedules()
 		SaveSystem.request_save()
 		return true
 	if ch == "I" and zone == "crossroads":
 		Game.session = WorldRules.rest("inn", Game.session, Balance.data)
 		_sync_clock()
+		_snap_schedules()
 		SaveSystem.request_save()
 		return true
 	if ch == "K" and zone == "crossroads":
@@ -838,11 +857,15 @@ func _apply_char(ch: String, _cell: Vector2i) -> bool:
 		_talk(note.split("\n"))
 		return true
 	if AquariusRules.is_aquarius_zone(zone):
+		if _schedules != null and _schedules.is_home_glyph(zone, cell):
+			return false
+		if zone == "situla" and ch in ["W", "M"]:
+			return false
 		return _apply_aquarius(ch, zone)
-	if zone == "academy_courtyard" and _cell == Vector2i(12, 10):
+	if zone == "academy_courtyard" and cell == Vector2i(12, 10):
 		_talk(CreationCatalog.lore_lines(["ouranos_1", "ouranos_2"]))
 		return true
-	if zone == "academy_yard" and _cell == Vector2i(17, 16):
+	if zone == "academy_yard" and cell == Vector2i(17, 16):
 		_talk(CreationCatalog.yard_npc(zone).get("lines", []))
 		return true
 	return false
@@ -973,6 +996,7 @@ func _on_victory() -> void:
 		Game.session["world"]["combat_wins_in_5a"] = int(Game.session["world"].get("combat_wins_in_5a", 0))
 	_mark("beat_strain")
 	_refresh_fights()
+	_snap_schedules()
 
 
 func _on_defeat() -> void:
@@ -1279,10 +1303,7 @@ func _apply_aquarius(ch: String, zone: String) -> bool:
 	if role == "cupbearer":
 		var pc: Dictionary = Game.session["party"][0]
 		pc["hp"] = mini(int(pc["hp"]) + 8, int(pc.get("bonus_max_hp", 0)) + 80)
-	if role == "warden" and AquariusRules.flats_cleared(Game.session) and AquariusRules.resolution(Game.session) == "":
-		_open_resolution()
-		return true
-	_talk(AquariusRules.npc_lines(role, Game.session))
+	_talk_aquarius_role(role)
 	return true
 
 
@@ -1341,11 +1362,14 @@ func _talk(lines: Array) -> void:
 func _close_modal() -> void:
 	if _chrome.mode == "creation":
 		return
+	var was_talk := str(_chrome.mode) == "talk"
 	_chrome.mode = ""
 	_chrome.result_shown = false
 	_chrome.hover_id = ""
 	_chrome.sheet = []
 	Game.inventory_open = false
+	if was_talk and _schedules != null:
+		_schedules.end_talk()
 
 
 func _refresh_creation() -> void:
@@ -1512,6 +1536,7 @@ func _forfeit_fight() -> void:
 		_room.warp_to(Vector2i(int(spawn.get("x", 1)), int(spawn.get("y", 1))))
 		_room.clear_kind("banner")
 		_refresh_fights()
+		_snap_schedules()
 
 
 func _place_fights(zone_id: String) -> void:
@@ -1526,7 +1551,7 @@ func _place_fights(zone_id: String) -> void:
 	elif zone_id == "academy_yard":
 		_lay_encounter("enc_yard_spar", "", Vector2i(20, 16))
 	elif zone_id == "situla" and not bool(flags.get("situla_wolf_cleared", false)):
-		_lay_encounter("enc_situla_wolf", "situla_wolf_cleared", Vector2i(8, 22))
+		_lay_encounter("enc_situla_wolf", "situla_wolf_cleared", Vector2i(6, 34))
 	elif zone_id == "reed_flats" and not AquariusRules.flats_cleared(Game.session):
 		_lay_encounter("enc_reed_flats", "reed_flats_cleared", Vector2i(6, 10))
 	elif zone_id == "verdant_5b_heart" and not bool(flags.get("alpha_cleared", false)):
@@ -1628,6 +1653,8 @@ func _place_people(zone_id: String) -> void:
 		for x in row.length():
 			var person := _person_glyph(row.substr(x, 1), zone_id)
 			if person.is_empty():
+				continue
+			if _schedules != null and ScheduleRules.scheduled_zone(zone_id) and _schedules.is_home_glyph(zone_id, Vector2i(x, y)):
 				continue
 			person["x"] = x
 			person["y"] = y
@@ -1749,6 +1776,67 @@ func _watch_restock() -> void:
 func _sync_clock() -> void:
 	var minutes := int(Game.session["calendar"]["total_minutes"]) % 1440
 	TimeSystem.set_clock(int(minutes / 60), minutes % 60)
+
+
+func _snap_schedules() -> void:
+	if _schedules != null:
+		_schedules.snap_now()
+
+
+func set_clock_minutes(total_minutes: int) -> void:
+	if Game.session.is_empty():
+		return
+	Game.session["calendar"]["total_minutes"] = total_minutes
+	_sync_clock()
+	_snap_schedules()
+
+
+func advance_clock_minutes(total_minutes: int) -> void:
+	if Game.session.is_empty():
+		return
+	Game.session["calendar"]["total_minutes"] = total_minutes
+	_sync_clock()
+
+
+func _talk_live_npc_at(cell: Vector2i) -> bool:
+	if _schedules == null:
+		return false
+	var live := _schedules.npc_at(cell)
+	if live.is_empty():
+		return false
+	_talk_scheduled(live)
+	return true
+
+
+func _talk_scheduled(live: Dictionary) -> void:
+	var npc_id := str(live.get("npc_id", ""))
+	var role := str(live.get("role", "villager"))
+	if _schedules != null:
+		_schedules.begin_talk(npc_id)
+	_talk_aquarius_role(role)
+	if str(_chrome.mode) == "talk":
+		var lines: Array = ScheduleRules.dialogue_for(npc_id, int(Game.session["calendar"]["total_minutes"]), Game.session)
+		var state := ScheduleRules.resolve_npc_state(npc_id, int(Game.session["calendar"]["total_minutes"]), Game.session)
+		if not lines.is_empty():
+			var suffix := ScheduleRules.activity_suffix(str(state.get("activity_tag", "")))
+			if suffix != "":
+				lines[0] = "%s - %s" % [str(lines[0]).to_upper(), suffix]
+		_chrome.lines = lines
+
+
+func _talk_aquarius_role(role: String) -> void:
+	if role == "reedborn":
+		AquariusRules.mark(Game.session, "reed_flats")
+		AquariusRules.mark(Game.session, "sadalsuud")
+	if role in ["sluicewright", "cupbearer"]:
+		AquariusRules.start_quest(Game.session)
+	if role == "cupbearer":
+		var pc: Dictionary = Game.session["party"][0]
+		pc["hp"] = mini(int(pc["hp"]) + 8, int(pc.get("bonus_max_hp", 0)) + 80)
+	if role == "warden" and AquariusRules.flats_cleared(Game.session) and AquariusRules.resolution(Game.session) == "":
+		_open_resolution()
+		return
+	_talk(AquariusRules.npc_lines(role, Game.session))
 
 
 func _zone_for_node(node_id: String) -> String:

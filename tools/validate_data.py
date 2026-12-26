@@ -171,6 +171,168 @@ def unknown_keys(doc: dict, allowed: set[str], path: str, errors: list[str]) -> 
             errors.append(f"{path} unknown key {key}")
 
 
+ROLE_GLYPH = {
+    "sluicewright": {"S", "P"},
+    "cupbearer": {"U"},
+    "reedborn": {"D"},
+    "cisternkin": {"E"},
+    "warden": {"E"},
+    "customs": {"K"},
+    "villager": {"V"},
+}
+LOCKED_WINDOWS = [
+    ("morning", 360, 540),
+    ("work", 540, 1020),
+    ("evening_social", 1020, 1260),
+    ("night_sleep", 1260, 360),
+]
+
+
+def _zone_index() -> dict[str, dict]:
+    found = {}
+    for path in (ROOT / "data" / "zones").glob("*.json"):
+        doc = load(path)
+        found[doc["id"]] = doc
+    return found
+
+
+def _solid_cells(zone_id: str, buildings: list[dict]) -> set[tuple[int, int]]:
+    solid: set[tuple[int, int]] = set()
+    for row in buildings:
+        if row.get("exterior_zone") != zone_id:
+            continue
+        door = (int(row.get("door_x", -1)), int(row.get("door_y", -1)))
+        for cell in row.get("footprint", []):
+            at = (int(cell[0]), int(cell[1]))
+            if at != door:
+                solid.add(at)
+    return solid
+
+
+def _walkable(zone: dict, cell: tuple[int, int], solid: set[tuple[int, int]]) -> bool:
+    x, y = cell
+    w = int(zone["size"]["w"])
+    h = int(zone["size"]["h"])
+    if x < 0 or y < 0 or x >= w or y >= h:
+        return False
+    if cell in solid:
+        return False
+    glyph = zone["rows"][y][x]
+    return glyph not in set(zone.get("blocked", []))
+
+
+def check_schedules(errors: list[str]) -> None:
+    path = ROOT / "data" / "schedules.json"
+    if not path.exists():
+        errors.append("data/schedules.json missing")
+        return
+    doc = load(path)
+    windows = [(row["window_id"], row["start_min"], row["end_min"]) for row in doc.get("windows", [])]
+    if windows != LOCKED_WINDOWS:
+        errors.append("schedule windows drifted from the locked half-open ranges")
+    zones = _zone_index()
+    buildings = load(ROOT / "data" / "aquarius" / "buildings.json").get("buildings", [])
+    dialogue = load(ROOT / "data" / "aquarius" / "dialogue.json")
+    lines = dialogue.get("schedule_lines", {})
+    for zone_id, zone_sched in doc.get("zones", {}).items():
+        if zone_id not in zones:
+            errors.append(f"schedule zone missing {zone_id}")
+            continue
+        no_idle = {tuple(tile) for tile in zone_sched.get("no_idle_tiles", [])}
+        forbidden: set[tuple[int, int]] = set()
+        host = zones[zone_id]
+        for rect in zone_sched.get("forbidden_rects", []):
+            buf = int(rect.get("buffer", 0))
+            for y in range(int(rect["y"]) - buf, int(rect["y"]) + int(rect["h"]) + buf):
+                for x in range(int(rect["x"]) - buf, int(rect["x"]) + int(rect["w"]) + buf):
+                    forbidden.add((x, y))
+        solid = _solid_cells(zone_id, buildings)
+        lamps = set()
+        if zone_id == "situla":
+            lamps = {(16, 4), (21, 4), (13, 11), (24, 11), (13, 17), (24, 17), (16, 23), (30, 24), (28, 18), (34, 18)}
+            solid |= lamps
+            forbidden -= {(12, 30), (13, 30)}
+        visible: dict[tuple[str, str, int, int], str] = {}
+        for portal in zone_sched.get("portals", []):
+            match = next((row for row in buildings if row.get("id") == portal.get("building_id")), None)
+            if match is None:
+                errors.append(f"portal building missing {portal.get('building_id')}")
+                continue
+            if [match.get("door_x"), match.get("door_y")] != portal.get("door_tile"):
+                errors.append(f"portal door mismatch {portal.get('building_id')}")
+            if [match.get("return_x"), match.get("return_y")] != portal.get("exterior_approach"):
+                errors.append(f"portal approach mismatch {portal.get('building_id')}")
+            if match.get("interior_zone") != portal.get("interior_zone"):
+                errors.append(f"portal interior mismatch {portal.get('building_id')}")
+        for npc in zone_sched.get("npcs", []):
+            windows_seen = [block.get("window_id") for block in npc.get("blocks", [])]
+            if sorted(windows_seen) != sorted([row[0] for row in LOCKED_WINDOWS]):
+                errors.append(f"{npc.get('npc_id')} window set")
+            for block in npc.get("blocks", []):
+                locked = next(row for row in LOCKED_WINDOWS if row[0] == block.get("window_id"))
+                if (block.get("start_min"), block.get("end_min")) != (locked[1], locked[2]):
+                    errors.append(f"{npc.get('npc_id')} {block.get('window_id')} minutes")
+                targets = [(block.get("zone_id"), tuple(block.get("target_tile", [0, 0])), bool(block.get("sleep_hidden")))]
+                for variant in block.get("variants", []):
+                    targets.append((variant.get("zone_id"), tuple(variant.get("target_tile", [0, 0])), False))
+                for target_zone, tile, hidden in targets:
+                    if target_zone not in zones:
+                        errors.append(f"{npc.get('npc_id')} missing zone {target_zone}")
+                        continue
+                    zone = zones[target_zone]
+                    solid_here = _solid_cells(target_zone, buildings) if target_zone == zone_id else set()
+                    if not _walkable(zone, tile, solid_here):
+                        errors.append(f"{npc.get('npc_id')} blocked target {target_zone} {tile}")
+                    if target_zone == zone_id and tile in no_idle:
+                        errors.append(f"{npc.get('npc_id')} idle on portal {tile}")
+                    if target_zone == zone_id and tile in forbidden:
+                        errors.append(f"{npc.get('npc_id')} target in wolf rect {tile}")
+                    if target_zone == "situla" and tile in lamps:
+                        errors.append(f"{npc.get('npc_id')} target on lamp {tile}")
+                    if block.get("window_id") == "night_sleep" and str(block.get("activity_tag", "")) == "sleeping" and target_zone == "situla" and npc.get("npc_id") != "npc_situla_veyra":
+                        errors.append(f"{npc.get('npc_id')} sleeps outdoors")
+                    if not hidden:
+                        key = (str(target_zone), str(block.get("window_id")), tile[0], tile[1])
+                        if key in visible:
+                            errors.append(f"shared tile {key} {visible[key]} {npc.get('npc_id')}")
+                        visible[key] = str(npc.get("npc_id"))
+                for key_name in ("dialogue_override_key", "closed_line_key"):
+                    key = block.get(key_name)
+                    if key and key not in lines:
+                        errors.append(f"missing schedule line {key}")
+                for variant in block.get("variants", []):
+                    key = variant.get("dialogue_override_key")
+                    if key and key not in lines:
+                        errors.append(f"missing schedule line {key}")
+                bed = block.get("bed_tile")
+                if isinstance(bed, list):
+                    zone = zones.get(block.get("zone_id"), {})
+                    if zone and not (0 <= int(bed[0]) < zone["size"]["w"] and 0 <= int(bed[1]) < zone["size"]["h"]):
+                        errors.append(f"{npc.get('npc_id')} bed outside zone")
+                for wp in block.get("waypoints", []):
+                    if zone_id in zones and not _walkable(zones[zone_id], (int(wp[0]), int(wp[1])), solid):
+                        errors.append(f"{npc.get('npc_id')} blocked waypoint {wp}")
+                    if (int(wp[0]), int(wp[1])) in lamps:
+                        errors.append(f"{npc.get('npc_id')} waypoint on lamp {wp}")
+        if zone_id == "situla":
+            herbalist = zones.get("situla", {})
+            if herbalist and not _walkable(herbalist, (12, 30), solid):
+                errors.append("herbalist doorstep (12,30) blocked while wolf lives")
+            if herbalist and not _walkable(herbalist, (13, 30), solid):
+                errors.append("herbalist doorstep (13,30) blocked while wolf lives")
+            home = npc.get("home_glyph", {})
+            if npc.get("spawn_if"):
+                continue
+            home_zone = zones.get(str(home.get("zone_id", "")))
+            if not home_zone:
+                errors.append(f"{npc.get('npc_id')} home zone missing")
+                continue
+            tile = home.get("tile", [0, 0])
+            glyph = home_zone["rows"][int(tile[1])][int(tile[0])]
+            if glyph not in ROLE_GLYPH.get(str(npc.get("role", "")), set()):
+                errors.append(f"{npc.get('npc_id')} home glyph {glyph} at {tile}")
+
+
 def main() -> int:
     errors: list[str] = []
     files = sorted((ROOT / "data").rglob("*.json"))
@@ -382,6 +544,7 @@ def main() -> int:
     ui_src = (ROOT / "data" / "strings" / "en.json").read_text(encoding="utf-8")
     if '"MANA"' not in ui_src:
         errors.append("MANA label missing")
+    check_schedules(errors)
     if errors:
         print(f"validate_data: {len(errors)} error(s)")
         for error in errors:
