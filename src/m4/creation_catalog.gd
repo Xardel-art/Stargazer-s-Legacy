@@ -91,6 +91,7 @@ static func start_state(preset: Dictionary, balance: Dictionary) -> Dictionary:
 	save["location"]["last_hub"] = "node_situla"
 	save["location"]["cell"] = [12, 12]
 	AquariusRules.ensure(save)
+	ImmersionRules.ensure_session(save)
 	save["world"]["starting_kingdom"] = AquariusRules.default_kingdom()
 	AquariusRules.visit(save, "situla")
 	WorldRules.restock(save, balance)

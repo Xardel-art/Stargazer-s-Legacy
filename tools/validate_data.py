@@ -333,6 +333,55 @@ def check_schedules(errors: list[str]) -> None:
                 errors.append(f"{npc.get('npc_id')} home glyph {glyph} at {tile}")
 
 
+def check_immersion(errors: list[str]) -> None:
+    path = ROOT / "data" / "immersion_skills.json"
+    if not path.exists():
+        errors.append("data/immersion_skills.json missing")
+        return
+    doc = load(path)
+    skills = doc.get("skills", [])
+    if len(skills) != 16:
+        errors.append("immersion skill count")
+    ids = [row.get("id") for row in skills]
+    expected = [
+        "smithing_brasscraft", "alchemy_pillcraft", "cooking_campcraft", "runecraft_inscription",
+        "mining_prospecting", "herbalism_foraging", "logging_fishing", "beast_taming_tracking",
+        "bartering_guildcraft", "appraisal_relic_lore", "stealth_larceny", "etiquette_performance",
+        "medicine_triage", "aura_tempering", "history_ancient_script", "tactics_cartography",
+    ]
+    if ids != expected:
+        errors.append("immersion skill ids")
+    pillars = doc.get("pillars", [])
+    if len(pillars) != 4 or any(len(row.get("skill_ids", [])) != 4 for row in pillars):
+        errors.append("immersion pillars")
+    situla_needed = {
+        "smithing_brasscraft": {"npc_situla_doran", "npc_situla_bren"},
+        "cooking_campcraft": {"npc_situla_marta"},
+        "alchemy_pillcraft": {"npc_situla_mera"},
+        "medicine_triage": {"npc_situla_mera"},
+        "herbalism_foraging": {"npc_situla_sela"},
+        "logging_fishing": {"npc_situla_kale", "npc_situla_oren"},
+        "bartering_guildcraft": {"npc_situla_orlo"},
+        "appraisal_relic_lore": {"npc_situla_orlo"},
+        "history_ancient_script": {"npc_situla_thal"},
+        "tactics_cartography": {"npc_situla_veyra"},
+    }
+    for row in skills:
+        masters = row.get("masters", [])
+        settlements = {master.get("settlement") for master in masters}
+        if "situla" not in settlements or "sadalsuud" not in settlements:
+            errors.append(f"{row.get('id')} missing situla or sadalsuud master")
+        stages = row.get("legend_quest", {}).get("stages", [])
+        if [stage.get("id") for stage in stages] != ["discover", "walk", "trial"]:
+            errors.append(f"{row.get('id')} legend stages")
+        if len(row.get("levels", [])) != 5:
+            errors.append(f"{row.get('id')} levels")
+        needed = situla_needed.get(row.get("id"), set())
+        have = {master.get("npc_id") for master in masters}
+        if needed and not needed.issubset(have):
+            errors.append(f"{row.get('id')} situla masters")
+
+
 def main() -> int:
     errors: list[str] = []
     files = sorted((ROOT / "data").rglob("*.json"))
@@ -545,6 +594,7 @@ def main() -> int:
     if '"MANA"' not in ui_src:
         errors.append("MANA label missing")
     check_schedules(errors)
+    check_immersion(errors)
     if errors:
         print(f"validate_data: {len(errors)} error(s)")
         for error in errors:

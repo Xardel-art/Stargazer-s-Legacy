@@ -204,7 +204,11 @@ static func finish(state: Dictionary, node: Dictionary, roll: int, balance: Dict
 	var next: Dictionary = ProgressRules._clone(state)
 	_ensure(next)
 	var qty := roll_yield(flora, roll)
+	ImmersionRules.ensure_session(next)
+	qty += int(ImmersionRules.bonuses(next["party"][0]).get("gather_qty", 0))
 	WorldRules._add_item(next, item_id(str(flora["id"])), qty)
+	if bool(ImmersionRules.skill_state(next["party"][0], "herbalism_foraging").get("unlocked", false)):
+		ImmersionRules.field_practice(next, "herbalism_foraging")
 	var gain := int(flora.get("strain_on_gather", 0))
 	if gain > 0:
 		_add_strain(next["party"][0], gain, balance)

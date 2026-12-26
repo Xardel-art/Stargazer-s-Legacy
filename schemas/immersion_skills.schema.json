@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "schemas/immersion_skills.schema.json",
+  "title": "Immersion / Life Skills catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "$schema",
+    "id",
+    "phase",
+    "year_sc",
+    "regular_max_level",
+    "xp_to_reach",
+    "practice_xp",
+    "pillars",
+    "skills"
+  ],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "const": "immersion_skills" },
+    "phase": { "const": 1 },
+    "year_sc": { "const": 1017 },
+    "regular_max_level": { "const": 5 },
+    "xp_to_reach": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": { "type": "integer", "minimum": 0 }
+    },
+    "practice_xp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["guided", "field", "legend_step"],
+      "properties": {
+        "guided": { "type": "integer", "minimum": 1 },
+        "field": { "type": "integer", "minimum": 1 },
+        "legend_step": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "pillars": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "skill_ids"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "skill_ids": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "skills": {
+      "type": "array",
+      "minItems": 16,
+      "maxItems": 16,
+      "items": { "$ref": "#/$defs/skill" }
+    }
+  },
+  "$defs": {
+    "master": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["npc_id", "name", "settlement", "role"],
+      "properties": {
+        "npc_id": { "type": "string" },
+        "name": { "type": "string" },
+        "settlement": { "enum": ["situla", "sadalsuud", "reed_flats", "canal_road"] },
+        "role": { "enum": ["starter", "regional"] }
+      }
+    },
+    "perk": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "stat", "amount"],
+      "properties": {
+        "id": { "type": "string" },
+        "label": { "type": "string" },
+        "stat": { "type": "string" },
+        "amount": { "type": "number" }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "summary", "requires"],
+      "properties": {
+        "id": { "enum": ["discover", "walk", "trial"] },
+        "name": { "type": "string" },
+        "summary": { "type": "string" },
+        "requires": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["min_level", "min_practice"],
+          "properties": {
+            "min_level": { "type": "integer", "minimum": 5, "maximum": 5 },
+            "min_practice": { "type": "integer", "minimum": 1 },
+            "lore_npc_id": { "type": "string" },
+            "visit_zone": { "type": "string" },
+            "item_id": { "type": "string" },
+            "item_qty": { "type": "integer", "minimum": 1 },
+            "gold_min": { "type": "integer", "minimum": 0 },
+            "master_npc_id": { "type": "string" }
+          }
+        }
+      }
+    },
+    "skill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "short_name",
+        "pillar",
+        "summary",
+        "masters",
+        "practice_actions",
+        "levels",
+        "legend_quest",
+        "legend"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "short_name": { "type": "string", "maxLength": 12 },
+        "pillar": { "type": "string" },
+        "summary": { "type": "string" },
+        "masters": {
+          "type": "array",
+          "minItems": 2,
+          "items": { "$ref": "#/$defs/master" }
+        },
+        "practice_actions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "label", "kind", "xp"],
+            "properties": {
+              "id": { "type": "string" },
+              "label": { "type": "string" },
+              "kind": { "enum": ["guided", "field"] },
+              "xp": { "type": "integer", "minimum": 1 }
+            }
+          }
+        },
+        "levels": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["level", "perk"],
+            "properties": {
+              "level": { "type": "integer", "minimum": 1, "maximum": 5 },
+              "perk": { "$ref": "#/$defs/perk" }
+            }
+          }
+        },
+        "legend_quest": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "title", "legend_name", "legend_era", "stages"],
+          "properties": {
+            "id": { "type": "string" },
+            "title": { "type": "string" },
+            "legend_name": { "type": "string" },
+            "legend_era": { "type": "string" },
+            "stages": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": { "$ref": "#/$defs/stage" }
+            }
+          }
+        },
+        "legend": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["title", "perk", "capability", "mastery_boost"],
+          "properties": {
+            "title": { "type": "string" },
+            "perk": { "$ref": "#/$defs/perk" },
+            "capability": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "label", "summary"],
+              "properties": {
+                "id": { "type": "string" },
+                "label": { "type": "string" },
+                "summary": { "type": "string" }
+              }
+            },
+            "mastery_boost": { "type": "number", "minimum": 1 }
+          }
+        }
+      }
+    }
+  }
+}

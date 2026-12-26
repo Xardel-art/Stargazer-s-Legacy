@@ -53,6 +53,7 @@ func request_load(slot: int) -> bool:
 	if not bool(migrated.get("ok", false)):
 		return false
 	Game.session = SaveCodec.load_document(migrated["save"])
+	ImmersionRules.ensure_session(Game.session)
 	Game.mode = "explore"
 	return true
 

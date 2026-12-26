@@ -321,11 +321,21 @@ func _boot(player: Dictionary, _balance: Dictionary) -> void:
 	force_crit = false
 
 
+func _life_method_bonus(pc: Dictionary) -> Dictionary:
+	var bonus: Dictionary = M7Methods.bonuses(pc)
+	var life := ImmersionRules.bonuses(pc)
+	bonus["atk"] = float(bonus.get("atk", 0.0)) + float(life.get("atk", 0.0))
+	bonus["def"] = float(bonus.get("def", 0.0)) + float(life.get("def", 0.0))
+	bonus["rune"] = float(bonus.get("rune", 0.0)) + float(life.get("rune", 0.0))
+	return bonus
+
+
 func _make_player(pc: Dictionary) -> Dictionary:
 	var cores: Dictionary = pc.get("cores", M7Cores.fresh(4))
 	var passives := M7Cores.passives(cores)
 	var mastery := float(pc.get("mastery", 0.0))
-	var max_hp := M7Formulas.hp_max(pc["stats"], cores, rules, passives, mastery)
+	var life := ImmersionRules.bonuses(pc)
+	var max_hp := M7Formulas.hp_max(pc["stats"], cores, rules, passives, mastery) + int(life.get("rest_hp", 0))
 	var max_mana := M7Formulas.mana_max(pc["stats"], cores, rules, mastery)
 	return {
 		"side": "player",
@@ -348,7 +358,7 @@ func _make_player(pc: Dictionary) -> Dictionary:
 		"method": M7Methods.main_id(pc),
 		"known_methods": M7Methods.known(pc).duplicate(),
 		"main_method_id": M7Methods.main_id(pc),
-		"method_bonus": M7Methods.bonuses(pc),
+		"method_bonus": _life_method_bonus(pc),
 		"retaliation": 0,
 		"retaliation_5_locked": false,
 		"attacked_turn": false,

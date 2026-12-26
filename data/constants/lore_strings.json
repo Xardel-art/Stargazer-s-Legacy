@@ -48,6 +48,11 @@
       "max_chars": 6
     },
     {
+      "id": "tab_skills",
+      "text": "SKILLS",
+      "max_chars": 6
+    },
+    {
       "id": "tab_herbs",
       "text": "HERBS",
       "max_chars": 5
