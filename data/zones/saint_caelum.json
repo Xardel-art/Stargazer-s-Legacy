@@ -1,0 +1,90 @@
+{
+  "$schema": "schemas/zone.schema.json",
+  "id": "saint_caelum",
+  "display_name": "Parish of Saint-Caelum",
+  "phase": 1,
+  "kind": "hub",
+  "year_sc": 1017,
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "tile_size": {
+    "w": 64,
+    "h": 32
+  },
+  "tileset_id": "tilesets/aquarius",
+  "density": "D0",
+  "day_night": true,
+  "stealth_enabled": false,
+  "exits": [
+    {
+      "id": "south_situla",
+      "x": 11,
+      "y": 23,
+      "to": "zone:situla"
+    },
+    {
+      "id": "south_situla_b",
+      "x": 12,
+      "y": 23,
+      "to": "zone:situla"
+    },
+    {
+      "id": "east_woods",
+      "x": 23,
+      "y": 11,
+      "to": "zone:saint_caelum_woods"
+    },
+    {
+      "id": "east_woods_b",
+      "x": 23,
+      "y": 12,
+      "to": "zone:saint_caelum_woods"
+    }
+  ],
+  "rows": [
+    "ITITITITITITITITITITITIT",
+    "T,,,,,,,,,,,,,,,,,,,,,,I",
+    "I,,,,,,,,,,,,,,,,,,,,,,T",
+    "T,,,,,,,,,,,,,,,,,,,,,,I",
+    "I,,,,,,,,,,,,,,,,,,,,,,T",
+    "T,,,,,,,,,,,,,,,,,,,,,,I",
+    "I,,,,,,,,,,,,,,,,,,,,,,T",
+    "T,,,,,,,,,,,,,,,,,,,,,,I",
+    "I~~,,,,,,,,,,,,,,,,,,,,T",
+    "T~~,,,,,,,,,,,,,,,,,,,,I",
+    "I~~,,,,,........,,,,,,,T",
+    "T~~,,,,,........,,,,,,,d",
+    "I~~,,,,,........,,,,,,,d",
+    "T~~,,,,,........ddddd,,I",
+    "I~~,,,,,........ddddd,,T",
+    "T~~,,,,,........ddddd,,I",
+    "I~~,,,,,..dddd..ddddd,,T",
+    "T,,,,,,,,,dddd,,ddddd,,I",
+    "I,,,,,,,,,dddd,,,,,,,,,T",
+    "T,,,,,,,,,dddd,,,,,,,,,I",
+    "I,,,,,,,,,dddd,,,,,,,,,T",
+    "T,,,,,,,,,dddd,,,,,,,,,I",
+    "I,,,,,,,,,dddd,,,,,,,,,T",
+    "TITITITITITddITITITITITI"
+  ],
+  "spawn": {
+    "x": 12,
+    "y": 14
+  },
+  "blocked": [
+    "T",
+    "I",
+    "~"
+  ],
+  "elevation": {},
+  "tiles": {
+    "T": "timber",
+    "I": "willow",
+    "~": "water",
+    ".": "cobble",
+    ",": "grass",
+    "d": "dirt"
+  }
+}

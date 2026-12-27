@@ -42,11 +42,13 @@ static func area_for_zone(zone_id: String) -> Dictionary:
 	for row in areas():
 		if str(row.get("zone_id", "")) == zone_id:
 			return row
+	if zone_id.begins_with("saint_caelum"):
+		return area("saint_caelum")
 	return {}
 
 
 static func is_aquarius_zone(zone_id: String) -> bool:
-	return zone_id in ["situla", "sadalsuud", "reed_flats", "canal_road"] or is_interior(zone_id)
+	return zone_id in ["situla", "sadalsuud", "reed_flats", "canal_road", "saint_caelum", "saint_caelum_woods"] or is_interior(zone_id)
 
 
 static func is_interior(zone_id: String) -> bool:
@@ -58,6 +60,8 @@ static func is_interior(zone_id: String) -> bool:
 		"situla_tea_hearth",
 		"situla_herbalist_hut",
 		"situla_reedborn_shed",
+		"saint_caelum_chapel",
+		"saint_caelum_dormitory",
 	]
 
 
@@ -139,9 +143,24 @@ static func discovered(session: Dictionary, area_id: String) -> bool:
 
 
 static func can_fast_travel(session: Dictionary, area_id: String) -> bool:
-	if area(area_id).is_empty():
+	var row := area(area_id)
+	if row.is_empty() or not bool(row.get("playable", false)):
+		return false
+	if str(row.get("zone_id", "")) == "":
 		return false
 	return discovered(session, area_id)
+
+
+static func star_settlements() -> Array:
+	return map_doc().get("star_settlements", [])
+
+
+static func settlement_lore(area_id: String) -> String:
+	return str(map_doc().get("settlement_lore", {}).get(area_id, ""))
+
+
+static func road_sealed_note() -> String:
+	return "ROAD SEALED / COMING NEXT"
 
 
 static func resolution(session: Dictionary) -> String:

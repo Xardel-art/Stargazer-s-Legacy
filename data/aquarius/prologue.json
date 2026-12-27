@@ -1,0 +1,122 @@
+{
+  "$schema": "schemas/aquarius_prologue.schema.json",
+  "id": "saint_caelum_prologue",
+  "default_name": "ROWAN",
+  "name_choices": ["ROWAN", "ASH", "LENA", "TOMAS"],
+  "appearance_choices": ["REED CLOAK", "PARISH LINEN", "TRAVEL GREY"],
+  "trait_choices": [
+    {"id": "trait_far_sight", "label": "WATCH THE GATE"},
+    {"id": "trait_forged_body", "label": "CARRY THE WATER"},
+    {"id": "trait_mana_reader", "label": "LISTEN TO THE BELLS"},
+    {"id": "trait_wanderer", "label": "ASK ABOUT THE ROAD"}
+  ],
+  "leanings": [
+    {"id": "scriptorium", "label": "CHAPEL SCRIPTORIUM", "stat": "int", "line": "Ink on your fingers. Father Aldric only nods."},
+    {"id": "workshop", "label": "PARISH WORKSHOP", "stat": "str", "line": "The plane bites clean. Brother Garret checks the edge."},
+    {"id": "garden", "label": "HERB GARDEN", "stat": "con", "line": "Mint and damp soil. Sister-work, quiet and useful."},
+    {"id": "creek", "label": "WILLOW CREEK", "stat": "dex", "line": "Cinderella grins. You both come back with wet hems."}
+  ],
+  "weapons": ["sword", "dagger", "spear", "axe", "mace", "warhammer", "bow", "staff", "unarmed"],
+  "runes": ["fire", "shape", "ward"],
+  "combo": ["fire", "shape"],
+  "combo_id": "combo_fire_shape",
+  "quest_id": "ashes_of_the_scorched_moon",
+  "quest_name": "Ashes of the Scorched Moon",
+  "medallion_id": "item_scorched_moon_medallion",
+  "lines": {
+    "v1_aldric": [
+      "Father Aldric",
+      "There you are. The yard is warm enough.",
+      "Tell me the name you want kept."
+    ],
+    "v1_cinderella": [
+      "Cinderella",
+      "If they write it wrong, I will fix it.",
+      "Come on. Bread is still warm."
+    ],
+    "v2_choice": [
+      "Father Aldric",
+      "The afternoon is yours. Pick a chore, or do not.",
+      "Just be back before the bell."
+    ],
+    "v3_garret": [
+      "Brother Garret",
+      "Stance first. Then the strike. Every family, same courtesy.",
+      "After that, three runes. Then two together."
+    ],
+    "v4_aldric": [
+      "Father Aldric",
+      "Woodbox is low. The near copse will do.",
+      "Be back before the lamps. Supper waits."
+    ],
+    "v4_cinderella": [
+      "Cinderella",
+      "We carved the beam last spring. Still there.",
+      "One day I want the coast. Not today. Today, bread."
+    ],
+    "v4_milo": [
+      "Milo",
+      "Bring a straight stick. I need one for a boat."
+    ],
+    "v4_tessa": [
+      "Tessa",
+      "Do not stay out when the willows go dark."
+    ],
+    "aftermath": [
+      "The yard is wrong.",
+      "Smoke. A bench on its side. No voices.",
+      "Cinderella is not here."
+    ],
+    "medallion": [
+      "Father Aldric's hand is closed around brass.",
+      "A crescent over a cracked sun. The metal is blackened.",
+      "Ashes of the Scorched Moon begins."
+    ],
+    "situla_arrive": [
+      "Situla keeps its lamps.",
+      "Someone here may know the road south.",
+      "Ask, and listen."
+    ]
+  },
+  "npc": {
+    "aldric": {
+      "name": "Father Aldric",
+      "idle": ["The kettle is on. Sit if you like.", "Mind the step. It still dips."]
+    },
+    "garret": {
+      "name": "Brother Garret",
+      "idle": ["Feet under you. Then the cut.", "A dull edge is a slow lesson."]
+    },
+    "cinderella": {
+      "name": "Cinderella",
+      "idle": ["Kitchen bread, if you want it.", "Sadalsuud can wait. The coast can wait too."]
+    },
+    "milo": {
+      "name": "Milo",
+      "idle": ["I hid a marble by the well-stone.", "Tessa says I cheat. I do not."]
+    },
+    "tessa": {
+      "name": "Tessa",
+      "idle": ["The hens know your step.", "If Milo climbs the beam, tell Father."]
+    },
+    "shrine_keeper": {
+      "name": "Shrine-Keeper Olya",
+      "unknown": ["A parish token, perhaps. The brass is old.", "I would not wear it to market."],
+      "known": [
+        "That mark is not See work.",
+        "Crescent over a cracked sun. Pre-Tiamat lunar work.",
+        "See vaults in Skat. Archives in Sadachbia."
+      ]
+    },
+    "villager_motif": [
+      "Never seen that stamp.",
+      "Looks like old brass. Could be a buckle."
+    ]
+  },
+  "codex": [
+    "AUREATE SEE: PONTIFF, PALADINS, VAULT WARDENS, CRUSADERS, HOSPITALLERS",
+    "SAINT-CAELUM: HOSPITALLER PARISH OUTSIDE SITULA",
+    "MEDALLION: CRESCENT OVER CRACKED SUN",
+    "SKAT VAULTS AND SADACHBIA ARCHIVES MAY KNOW THE MARK"
+  ]
+}

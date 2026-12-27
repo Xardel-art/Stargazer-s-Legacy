@@ -1,0 +1,71 @@
+{
+  "$schema": "schemas/zone.schema.json",
+  "id": "saint_caelum_woods",
+  "display_name": "Willow-Weald Edge",
+  "phase": 1,
+  "kind": "exploration",
+  "year_sc": 1017,
+  "size": {
+    "w": 20,
+    "h": 20
+  },
+  "tile_size": {
+    "w": 64,
+    "h": 32
+  },
+  "tileset_id": "tilesets/aquarius",
+  "density": "D0",
+  "day_night": true,
+  "stealth_enabled": false,
+  "exits": [
+    {
+      "id": "west_parish",
+      "x": 0,
+      "y": 9,
+      "to": "zone:saint_caelum"
+    },
+    {
+      "id": "west_parish_b",
+      "x": 0,
+      "y": 10,
+      "to": "zone:saint_caelum"
+    }
+  ],
+  "rows": [
+    "IIIIIIIIIIIIIIIIIIII",
+    "I,,,,,T,,,,,,T,,,,,I",
+    "I,,,,T,,,,,,T,,,,,,I",
+    "I,,,T,,,,,,T,,,,,,TI",
+    "I,,T,,,,,,T,,,,,,T,I",
+    "I,T,,,,,,T,,,,,,T,,I",
+    "IT,,,,,,T,,,,,,T,,,I",
+    "I,,,,,,T,,,,,,T,,,,I",
+    "I,,,,,T,dddd,T,,,,,I",
+    "d,,,,T,,ddddT,,,,,,I",
+    "d,,,T,,,dddd,,,,,,TI",
+    "I,,T,,,,dddd,,,,,T,I",
+    "I,T,,,,,,T,,,,,,T,,I",
+    "IT,,,,,,T,,,,,,T,,,I",
+    "I,,,,,,T,,,,,,T,,,,I",
+    "I,,,,,T,,,,,,T,,,,,I",
+    "I,,,,T,,,,,,T,,,,,,I",
+    "I,,,T,,,,,,T,,,,,,TI",
+    "I,,T,,,,,,T,,,,,,T,I",
+    "IIIIIIIIIIIIIIIIIIII"
+  ],
+  "spawn": {
+    "x": 2,
+    "y": 10
+  },
+  "blocked": [
+    "T",
+    "I"
+  ],
+  "elevation": {},
+  "tiles": {
+    "T": "timber",
+    "I": "willow",
+    ",": "grass",
+    "d": "dirt"
+  }
+}

@@ -305,6 +305,20 @@
         "interior_return": {
           "type": "object"
         },
+        "prologue_stage": { "type": "string" },
+        "prologue_age": { "type": "integer" },
+        "prologue_name": { "type": "string" },
+        "prologue_look": { "type": "string" },
+        "prologue_leaning": { "type": "string" },
+        "prologue_weapons": { "type": "array", "items": { "type": "string" } },
+        "prologue_runes": { "type": "array", "items": { "type": "string" } },
+        "prologue_combo": { "type": "boolean" },
+        "parish_ruined": { "type": "boolean" },
+        "firewood_gathered": { "type": "boolean" },
+        "medallion_found": { "type": "boolean" },
+        "ashes_quest": { "type": "string" },
+        "cinderella_missing": { "type": "boolean" },
+        "skipped_prologue": { "type": "boolean" },
         "plants": {
           "type": "object",
           "additionalProperties": false,

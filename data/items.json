@@ -367,6 +367,30 @@
       "tags": [
         "manual"
       ]
+    },
+    {
+      "id": "item_scorched_moon_medallion",
+      "display_name": "Black Brass Medallion",
+      "short_name": "Black Medal",
+      "phase": 1,
+      "icon_id": "ui_icon_manual",
+      "slot": "material",
+      "stack": 1,
+      "effects": [],
+      "acquisition": {
+        "kind": "quest",
+        "drop_hooks": [
+          {
+            "source_type": "quest",
+            "source_id": "ashes_of_the_scorched_moon",
+            "weight": 1
+          }
+        ]
+      },
+      "tags": [
+        "quest",
+        "medallion"
+      ]
     }
   ],
   "shops": [

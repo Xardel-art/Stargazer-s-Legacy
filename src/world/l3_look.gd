@@ -58,5 +58,19 @@ static func npc_stem(role: String) -> String:
 			return "guard"
 		"villager":
 			return "villager"
+		"aldric", "aldric_fallen":
+			return "aldric"
+		"garret":
+			return "garret"
+		"cinderella":
+			return "cinderella"
+		"cinderella_child":
+			return "cinderella_child"
+		"milo":
+			return "milo"
+		"tessa":
+			return "tessa"
+		"shrine_keeper":
+			return "shrine_keeper"
 		_:
 			return ""
