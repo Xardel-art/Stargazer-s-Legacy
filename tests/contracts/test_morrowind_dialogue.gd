@@ -37,7 +37,7 @@ static func run(_balance: Dictionary) -> Array:
 		if str(row["id"]).begins_with("key_") or str(row["id"]).begins_with("topic_"):
 			keyword_hit = true
 	_ok(keyword_hit, "clickable topics", failed)
-	boot.press_key(KEY_ENTER)
+	boot.press_key(KEY_ESCAPE)
 	_ok(not boot._dialogue.open, "enter goodbye", failed)
 	boot.skip_to_situla(0)
 	boot._open_dialogue("shrine_keeper")

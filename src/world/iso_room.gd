@@ -31,6 +31,9 @@ var _host: Node2D
 var _sprite: Sprite2D
 var _marker: Sprite2D
 var _bounds := Rect2()
+var camera_follow := true
+var hover_cell := Vector2i(-1, -1)
+var hover_kind := ""
 
 
 func setup(zone: Dictionary) -> void:
@@ -58,6 +61,7 @@ func setup(zone: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	_update_day_night()
+	_update_occlusion(delta)
 	if Game.paused or Game.inventory_open:
 		return
 	# Base rate stays in balance.json. The settings pace is presentation only.
@@ -81,8 +85,12 @@ func _process(delta: float) -> void:
 		else:
 			_place(_step_t, _step_from, _step_to, _elev(_step_from) if _step_t < 0.5 else _elev(_step_to))
 	_update_marker()
-	var nxt := IsoMath.soft_follow(_camera.position, _host.position)
-	_camera.position = IsoMath.clamp_camera(nxt, _bounds, _view())
+	if camera_follow:
+		var nxt := IsoMath.soft_follow(_camera.position, _host.position)
+		_camera.position = IsoMath.clamp_camera(nxt, _bounds, _view())
+	else:
+		_edge_pan()
+		_camera.position = IsoMath.clamp_camera(_camera.position, _bounds, _view())
 
 
 func cell() -> Vector2i:
@@ -157,9 +165,9 @@ func place_markers(cells: Array) -> void:
 			sprite = Sprite2D.new()
 			L3Look.apply(sprite, stem, "s")
 		else:
-			var path := WorldLook.person_path(role)
+			var path := WorldLook.parish_prop_path(role)
 			if path == "" or not FileAccess.file_exists(path):
-				path = WorldLook.parish_prop_path(role)
+				path = WorldLook.person_path(role)
 			if path == "" or not FileAccess.file_exists(path):
 				path = L3Look.path("player", "s")
 			sprite = _sprite_tex(path, false)
@@ -352,7 +360,16 @@ func _marker_host(at: Vector2i, kind: String, role: String) -> Node2D:
 func queue_step(delta: Vector2i) -> void:
 	var next := _tile + delta
 	if _walkable(next):
+		camera_follow = true
 		_path = [next]
+
+
+func walk_to(goal: Vector2i) -> void:
+	if not _walkable(goal):
+		return
+	camera_follow = false
+	_path = _route(goal)
+	_stepping = false
 
 
 func on_click(virtual_position: Vector2) -> void:
@@ -362,6 +379,7 @@ func on_click(virtual_position: Vector2) -> void:
 	var goal := _pick_tile(world)
 	if not _walkable(goal):
 		return
+	camera_follow = false
 	_path = _route(goal)
 	_stepping = false
 
@@ -377,7 +395,94 @@ func _poll_keys() -> void:
 		return
 	var next := _tile + step
 	if _walkable(next):
+		camera_follow = true
 		_path = [next]
+
+
+func pan_by(delta: Vector2) -> void:
+	if _camera == null:
+		return
+	camera_follow = false
+	_camera.position = IsoMath.clamp_camera(_camera.position + delta, _bounds, _view())
+
+
+func recenter_camera() -> void:
+	camera_follow = true
+	if _camera != null and _host != null:
+		_camera.position = IsoMath.clamp_camera(_host.position, _bounds, _view())
+
+
+func set_hover(cell: Vector2i, kind: String) -> void:
+	hover_cell = cell
+	hover_kind = kind
+
+
+func building_alpha(role: String) -> float:
+	var actors := _actors()
+	if actors == null:
+		return 1.0
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) == "building" and str(child.get_meta("role", "")) == role:
+			for sub in child.get_children():
+				if sub is Sprite2D:
+					return (sub as Sprite2D).modulate.a
+	return 1.0
+
+
+func faded_building_count() -> int:
+	var count := 0
+	var actors := _actors()
+	if actors == null:
+		return 0
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) != "building":
+			continue
+		for sub in child.get_children():
+			if sub is Sprite2D and (sub as Sprite2D).modulate.a < 0.9:
+				count += 1
+	return count
+
+
+func force_occlusion() -> void:
+	_update_occlusion(1.0)
+
+
+func _edge_pan() -> void:
+	if _camera == null:
+		return
+	var mouse := get_viewport().get_mouse_position() if get_viewport() != null else Vector2(-1, -1)
+	# Edge pan is driven from boot pointer updates; keep a no-op fallback here.
+	if mouse.x < 0.0:
+		return
+
+
+func _update_occlusion(delta: float) -> void:
+	if _host == null:
+		return
+	var actors := _actors()
+	if actors == null:
+		return
+	var player_pos := _host.position
+	var blend := clampf(delta * 6.0, 0.0, 1.0)
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) != "building":
+			continue
+		var sprite: Sprite2D = null
+		for sub in child.get_children():
+			if sub is Sprite2D:
+				sprite = sub
+				break
+		if sprite == null or sprite.texture == null:
+			continue
+		var host := child as Node2D
+		if host == null:
+			continue
+		var behind := player_pos.y < host.position.y - 2.0
+		var half := float(sprite.texture.get_width()) * 0.5
+		var top := host.position.y - float(sprite.texture.get_height())
+		var overlaps := player_pos.x >= host.position.x - half and player_pos.x <= host.position.x + half and player_pos.y >= top and player_pos.y <= host.position.y + 8.0
+		var target := 0.35 if behind and overlaps else 1.0
+		sprite.modulate.a = lerpf(sprite.modulate.a, target, blend)
 
 
 func _begin_step(next: Vector2i) -> void:
@@ -490,6 +595,9 @@ func _update_marker() -> void:
 			_marker.modulate = Color.html(str(palette["power_speed"]))
 		_:
 			_marker.modulate = Color.WHITE
+	if hover_kind != "":
+		_marker.modulate = Color(0.95, 0.82, 0.38, 1)
+		_marker.visible = true
 
 
 func _sprite_tex(path: String, centered: bool) -> Sprite2D:

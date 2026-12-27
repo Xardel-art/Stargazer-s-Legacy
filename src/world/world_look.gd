@@ -190,7 +190,7 @@ static func parish_prop_path(role: String) -> String:
 		"hymnal":
 			return "res://assets/art/aquarius/props/parish_hymnal.png"
 		"willow_beam":
-			return "res://assets/art/aquarius/props/parish_hymnal.png"
+			return "res://assets/art/aquarius/props/parish_willow_beam.png"
 		"rune_fire", "rune_shape", "rune_ward":
 			return "res://assets/art/aquarius/props/parish_rune.png"
 		"bucket":
@@ -216,7 +216,7 @@ static func person_path(role: String) -> String:
 		"sluicewright", "cupbearer", "reedborn", "cisternkin", "warden", "customs", "villager", "guard", "aldric", "aldric_fallen", "garret", "garret_fallen", "cinderella", "cinderella_child", "milo", "milo_fallen", "tessa", "tessa_fallen", "shrine_keeper":
 			return L3Look.path(L3Look.npc_stem(role), "s")
 		_:
-			return "res://assets/art/characters/npc_greeter.png"
+			return ""
 
 
 static func foe_path(role: String, wide: bool = false) -> String:

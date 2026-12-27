@@ -5,12 +5,13 @@ extends Control
 
 var open := false
 var hover_id := ""
-var name_text := "ROWAN"
+var name_text := ""
 var hair_style := "SHORT"
 var hair_color := "INK"
 var skin := "WARM"
 var tunic := "PARISH LINEN"
 var typing := true
+var name_dirty := false
 
 const PANEL := Rect2i(32, 16, 704, 400)
 
@@ -32,11 +33,14 @@ func open_panel() -> void:
 	open = true
 	visible = true
 	typing = true
+	name_text = ""
+	name_dirty = false
 	Game.inventory_open = true
 	if not Game.session.is_empty():
 		var world: Dictionary = Game.session.get("world", {})
 		if str(world.get("prologue_name", "")) != "":
-			name_text = str(world.get("prologue_name", name_text))
+			name_text = str(world.get("prologue_name", ""))
+			name_dirty = true
 		hair_style = str(world.get("prologue_hair_style", hair_style))
 		hair_color = str(world.get("prologue_hair_color", hair_color))
 		skin = str(world.get("prologue_skin", skin))
@@ -101,19 +105,53 @@ func click_at(point: Vector2) -> String:
 func handle_key(key: Key) -> String:
 	if not open:
 		return ""
-	if key == KEY_ENTER:
+	if key == KEY_ESCAPE:
+		return ""
+	if key == KEY_ENTER or key == KEY_KP_ENTER:
 		return "confirm"
-	if key == KEY_BACKSPACE:
+	if key == KEY_BACKSPACE or key == KEY_DELETE:
+		name_dirty = true
 		if name_text.length() > 0:
 			name_text = name_text.substr(0, name_text.length() - 1)
 		queue_redraw()
 		return "typed"
+	if key == KEY_SPACE:
+		return _type_char(" ")
+	if key == KEY_APOSTROPHE:
+		return _type_char("'")
+	if key == KEY_MINUS:
+		return _type_char("-")
 	var ch := _key_char(key)
-	if ch != "" and name_text.length() < 12:
-		name_text += ch
-		queue_redraw()
-		return "typed"
+	if ch != "":
+		return _type_char(ch)
 	return "held"
+
+
+func handle_event(event: InputEventKey) -> String:
+	if not open or event == null or not event.pressed or event.echo:
+		return ""
+	if event.keycode == KEY_ESCAPE:
+		return ""
+	if event.keycode == KEY_ENTER or event.keycode == KEY_KP_ENTER:
+		return "confirm"
+	if event.keycode == KEY_BACKSPACE or event.keycode == KEY_DELETE:
+		return handle_key(KEY_BACKSPACE)
+	var uni := event.unicode
+	if uni >= 32:
+		var ch := _fold_char(char(uni))
+		if ch != "":
+			return _type_char(ch)
+	return handle_key(event.keycode if event.keycode != KEY_NONE else event.physical_keycode)
+
+
+func _type_char(ch: String) -> String:
+	if not name_dirty:
+		name_text = ""
+		name_dirty = true
+	if name_text.length() < 16:
+		name_text += ch
+	queue_redraw()
+	return "typed"
 
 
 func hit_id(point: Vector2) -> String:
@@ -154,7 +192,8 @@ func _draw() -> void:
 	_label(PANEL.position.x + 24, PANEL.position.y + 36, "NAME", _col("brass"))
 	draw_rect(Rect2(PANEL.position.x + 24, PANEL.position.y + 56, 240, 24), Color(0.12, 0.11, 0.10, 1), true)
 	draw_rect(Rect2(PANEL.position.x + 24, PANEL.position.y + 56, 240, 24), _col("brass_hi") if typing else _col("brass"), false)
-	_label(PANEL.position.x + 32, PANEL.position.y + 61, name_text + ("_" if typing else ""), _col("brass_hi"))
+	var shown := name_text if name_text != "" else "ENTER NAME..."
+	_label(PANEL.position.x + 32, PANEL.position.y + 61, shown + ("_" if typing else ""), _col("brass_hi") if name_text != "" else _col("brass"))
 	_draw_preview()
 	_label(PANEL.position.x + 292, PANEL.position.y + 36, "HAIRCUT", _col("brass"))
 	_draw_choices(PrologueRules.doc().get("hair_styles", []), hair_style, "style_", PANEL.position.x + 292, PANEL.position.y + 56, false, 168)
@@ -200,6 +239,23 @@ func _button(rect: Rect2, label: String, hot: bool) -> void:
 func _key_char(key: Key) -> String:
 	if key >= KEY_A and key <= KEY_Z:
 		return char(key)
+	return ""
+
+
+func _fold_char(raw: String) -> String:
+	var ch := raw.to_upper()
+	var folded := {
+		"Á": "A", "À": "A", "Â": "A", "Ä": "A",
+		"É": "E", "È": "E", "Ê": "E", "Ë": "E",
+		"Í": "I", "Ì": "I", "Î": "I", "Ï": "I",
+		"Ó": "O", "Ò": "O", "Ô": "O", "Ö": "O",
+		"Ú": "U", "Ù": "U", "Û": "U", "Ü": "U",
+		"Ñ": "N", "Ç": "C",
+	}
+	if folded.has(ch):
+		ch = str(folded[ch])
+	if ch == " " or ch == "'" or ch == "-" or (ch >= "A" and ch <= "Z"):
+		return ch
 	return ""
 
 

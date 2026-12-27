@@ -47,6 +47,9 @@ var _schedules: NpcScheduleController
 var _journal
 var _dialogue
 var _create
+var _pending_use := ""
+var _pending_cell := Vector2i(-1, -1)
+var _hover_hint := ""
 
 
 func _ready() -> void:
@@ -110,6 +113,7 @@ func boot_now() -> void:
 	_viewport.pointer_moved.connect(_on_overlay_pointer)
 	_viewport.pointer_released.connect(_on_release)
 	_viewport.wheel.connect(_on_wheel)
+	_viewport.pan_drag.connect(_on_pan_drag)
 	_schedules = NpcScheduleController.new()
 	_schedules.setup(self)
 	add_child(_schedules)
@@ -157,8 +161,14 @@ func pointer_up(_virtual_position: Vector2) -> void:
 func press_key(key: Key) -> void:
 	var event := InputEventKey.new()
 	event.keycode = key
+	event.physical_keycode = key
 	event.pressed = true
 	event.echo = false
+	if key >= KEY_A and key <= KEY_Z:
+		event.unicode = key
+	_input(event)
+	if _create != null and _create.open and key != KEY_ESCAPE:
+		return
 	_unhandled_input(event)
 
 
@@ -169,6 +179,8 @@ func _on_pointer(virtual_position: Vector2) -> void:
 			_fight.hover_at(_room.tile_from_virtual(virtual_position))
 			if _board != null:
 				_board.hover = _room.tile_from_virtual(virtual_position)
+	if _room != null and (_chrome == null or str(_chrome.mode) == ""):
+		_update_hover(virtual_position)
 	if _chrome == null or str(_chrome.mode) == "":
 		return
 	_chrome.hover_id = _chrome.hit_id(virtual_position)
@@ -221,6 +233,8 @@ func _on_click(virtual_position: Vector2) -> void:
 		return
 	if Game.mode == "combat" and _fight != null:
 		_combat_click(virtual_position)
+		return
+	if _click_world(virtual_position):
 		return
 	_room.on_click(virtual_position)
 
@@ -358,21 +372,14 @@ func arrive(cell: Vector2i) -> void:
 	if Game.session.is_empty() or _room == null or Game.mode == "combat":
 		return
 	_mark("beat_walk")
-	if _apply_building_door(cell):
-		return
 	if _apply_exit(cell):
 		return
 	var enc := _encounter_at(cell)
 	if enc != "":
 		_start_fight(enc)
 		return
-	if _talk_live_npc_at(cell):
-		return
-	if _talk_parish_at(cell):
-		return
-	if _use_parish_prop(cell):
-		return
-	_apply_char(_room.char_at(cell), cell)
+	if _pending_use != "":
+		_resolve_pending()
 
 
 func show_inventory(tab: int) -> void:
@@ -512,6 +519,16 @@ func _rebuild_from_session() -> void:
 	_enter_zone(str(Game.session["location"]["zone_id"]), false)
 
 
+func _input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo:
+		if _create != null and _create.open:
+			var result := str(_create.handle_event(event))
+			if result == "confirm":
+				_confirm_creation_look()
+			if result != "" and get_viewport() != null:
+				get_viewport().set_input_as_handled()
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_echo():
 		return
@@ -548,6 +565,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _journal != null and _journal.open:
 		_journal.handle_key(key)
+		return
+	if _create != null and _create.open:
+		if _create.handle_key(key) == "confirm":
+			_confirm_creation_look()
 		return
 	if key == KEY_J and not Game.session.is_empty():
 		_toggle_journal()
@@ -629,8 +650,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not Game.session.is_empty():
 			Game.session["world"]["tracker_hidden"] = not bool(Game.session["world"].get("tracker_hidden", false))
 		return
-	if key == KEY_E and Game.mode != "combat":
+	if (key == KEY_E or key == KEY_SPACE or key == KEY_ENTER) and Game.mode != "combat":
 		_interact()
+		return
+	if key == KEY_HOME:
+		if _room != null:
+			_room.recenter_camera()
 		return
 	if key == KEY_F:
 		if event.shift_pressed:
@@ -817,7 +842,7 @@ func _interact() -> void:
 		return
 	var origin := _room.cell()
 	var spots: Array = [origin]
-	for delta in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i(-1, -1), Vector2i(1, 1)]:
+	for delta in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
 		spots.append(origin + delta)
 	for spot in spots:
 		if _apply_building_door(spot):
@@ -902,6 +927,13 @@ func _apply_exit(cell: Vector2i) -> bool:
 			var zone_id := dest.trim_prefix("zone:")
 			if str(exit_row.get("id", "")) == "retreat_to_outer":
 				Game.session = WorldRules.retreat_heart(Game.session)
+			if str(Game.session["location"]["zone_id"]) == "saint_caelum" and zone_id == "situla":
+				if PrologueRules.in_prologue(Game.session) or (PrologueRules.stage(Game.session) == "aftermath" and not PrologueRules.has_medallion(Game.session)):
+					_open_dialogue("aldric")
+					if _dialogue != null and _dialogue.open:
+						_dialogue.transcript.append({"speaker": "Father Aldric", "text": "Not yet. Stay with the parish until the day's work is done, and we will talk about the south road after."})
+						_dialogue.queue_redraw()
+					return true
 			if zone_id == "saint_caelum" and PrologueRules.stage(Game.session) == "woods" and PrologueRules.firewood_ready(Game.session):
 				PrologueRules.begin_aftermath(Game.session)
 			_enter_zone(zone_id, true)
@@ -1347,6 +1379,12 @@ func _on_wheel(up: bool) -> void:
 		return
 	if _map != null and _map.visible:
 		_map.on_wheel(up)
+		return
+	if _dialogue != null and _dialogue.open:
+		_dialogue.topic_scroll = maxi(0, _dialogue.topic_scroll + (-1 if up else 1))
+		return
+	if _journal != null and _journal.open:
+		_journal.list_scroll = maxi(0, _journal.list_scroll + (-1 if up else 1))
 
 
 func _is_section_key(event: InputEventKey) -> bool:
@@ -1537,11 +1575,21 @@ func _open_char_create() -> void:
 func _confirm_creation_look() -> void:
 	if _create == null or Game.session.is_empty():
 		return
-	PrologueRules.apply_creation(Game.session, _create.name_text, _create.hair_style, _create.hair_color, _create.skin, _create.tunic)
+	var chosen_name := str(_create.name_text).strip_edges()
+	if chosen_name == "":
+		chosen_name = str(PrologueRules.doc().get("default_name", "ROWAN"))
+	PrologueRules.apply_creation(Game.session, chosen_name, _create.hair_style, _create.hair_color, _create.skin, _create.tunic)
 	_create.close_panel()
 	if _room != null:
 		_room.warp_to(_room.cell())
-	_open_dialogue("aldric", PrologueRules.stage_lines("v1_aldric"))
+	var chosen := str(Game.session["world"].get("prologue_name", "ROWAN"))
+	_open_dialogue("aldric")
+	if _dialogue != null and _dialogue.open:
+		_dialogue.transcript.append({
+			"speaker": "Father Aldric",
+			"text": "Welcome, %s. The parish book has your name now. Look around the yard, meet the others, and help if you see a kindness that needs doing." % chosen,
+		})
+		_dialogue.queue_redraw()
 
 
 func _on_overlay_pointer(virtual_position: Vector2) -> void:
@@ -1557,6 +1605,9 @@ func _resolve_service(service_id: String) -> void:
 	if Game.session.is_empty():
 		return
 	match service_id:
+		"kindness_hint":
+			_dialogue.transcript.append({"speaker": "Father Aldric", "text": "If you want to help, gather the prayer-slates on the chapel path, or bring Cinderella the warm loaf from the kitchen bench."})
+			_dialogue.queue_redraw()
 		"trait_talk":
 			_close_dialogue()
 			var traits: Array = []
@@ -2517,19 +2568,118 @@ func _after_zone_enter(zone_id: String) -> void:
 	if Game.session.is_empty():
 		return
 	PrologueRules.ensure(Game.session)
-	if zone_id == "saint_caelum" and PrologueRules.stage(Game.session) == "v2" and not QuestRules.has_step(Game.session, "parish_chores.water"):
-		_open_dialogue("aldric", ["Father Aldric", "Three chores first. Well, chapel, garden.", "Then the afternoon is yours."])
-	elif zone_id == "saint_caelum" and PrologueRules.stage(Game.session) == "v4" and Game.session["world"].get("v4_spoken", []).is_empty():
-		_open_dialogue("cinderella", PrologueRules.stage_lines("v4_cinderella"))
-	elif zone_id == "saint_caelum" and PrologueRules.parish_ruined(Game.session) and not PrologueRules.has_medallion(Game.session):
+	if zone_id == "saint_caelum" and PrologueRules.parish_ruined(Game.session) and not PrologueRules.has_medallion(Game.session):
 		set_clock_minutes(1140)
 		_open_dialogue("aldric", PrologueRules.stage_lines("aftermath"))
+	elif zone_id == "saint_caelum_woods" and PrologueRules.stage(Game.session) == "v4":
+		PrologueRules.send_for_firewood(Game.session)
+		_place_people(zone_id)
 	elif zone_id == "saint_caelum_woods" and PrologueRules.stage(Game.session) == "woods":
-		_open_dialogue("cinderella", ["Willow shade. Dry branches.", "Gather three or four bundles, then walk home."])
+		pass
 	elif zone_id == "situla" and PrologueRules.has_medallion(Game.session):
 		QuestRules.mark(Game.session, "ashes_of_the_scorched_moon.situla", "Situla keeps its lamps.")
 		if PrologueRules.stage(Game.session) != "situla":
 			Game.session["world"]["prologue_stage"] = "situla"
+
+
+func _on_pan_drag(delta: Vector2) -> void:
+	if _room != null and not Game.paused:
+		_room.pan_by(delta)
+
+
+func _update_hover(virtual_position: Vector2) -> void:
+	if _room == null:
+		return
+	var cell := _room.tile_from_virtual(virtual_position)
+	var kind := ""
+	if not AquariusRules.building_at_door(str(Game.zone_id), cell).is_empty():
+		kind = "door"
+	elif _marker_role_at(cell) != "":
+		kind = "npc"
+	elif _schedules != null and not _schedules.npc_at(cell).is_empty():
+		kind = "npc"
+	_room.set_hover(cell, kind)
+	_hover_hint = kind
+
+
+func _click_world(virtual_position: Vector2) -> bool:
+	if _room == null or Game.session.is_empty():
+		return false
+	var cell := _room.tile_from_virtual(virtual_position)
+	var zone_id := str(Game.session["location"]["zone_id"])
+	var door := AquariusRules.building_at_door(zone_id, cell)
+	if not door.is_empty() or (AquariusRules.is_interior(zone_id) and _room.char_at(cell) == "X"):
+		_pending_use = "door"
+		_pending_cell = cell
+		if _room.cell() == cell or _adjacent(_room.cell(), cell):
+			_resolve_pending()
+		else:
+			_room.walk_to(cell)
+		return true
+	var role := _marker_role_at(cell)
+	var live := {}
+	if _schedules != null:
+		live = _schedules.npc_at(cell)
+	if role != "" or not live.is_empty():
+		_pending_use = "talk"
+		_pending_cell = cell
+		if _adjacent(_room.cell(), cell) or _room.cell() == cell:
+			_resolve_pending()
+		else:
+			_room.walk_to(_stand_near(cell))
+		return true
+	_pending_use = ""
+	return false
+
+
+func _adjacent(a: Vector2i, b: Vector2i) -> bool:
+	return absi(a.x - b.x) <= 1 and absi(a.y - b.y) <= 1
+
+
+func _stand_near(cell: Vector2i) -> Vector2i:
+	if _room == null:
+		return cell
+	if _room.can_walk(cell):
+		return cell
+	var best := _room.cell()
+	var best_d := 999
+	for delta in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
+		var at: Vector2i = cell + delta
+		if not _room.can_walk(at):
+			continue
+		var dist := absi(at.x - _room.cell().x) + absi(at.y - _room.cell().y)
+		if dist < best_d:
+			best_d = dist
+			best = at
+	return best
+
+
+func _resolve_pending() -> void:
+	var kind := _pending_use
+	var cell := _pending_cell
+	_pending_use = ""
+	if kind == "door":
+		_apply_building_door(cell)
+	elif kind == "talk":
+		if _talk_live_npc_at(cell):
+			return
+		if _talk_parish_at(cell):
+			return
+		_use_parish_prop(cell)
+
+
+func enter_door_for_test(cell: Vector2i) -> void:
+	if _room != null:
+		_room.warp_to(cell)
+	_apply_building_door(cell)
+
+
+func talk_at_for_test(cell: Vector2i) -> void:
+	if _room != null:
+		_room.warp_to(cell)
+	if _talk_live_npc_at(cell):
+		return
+	_talk_parish_at(cell)
 
 
 func prologue_advance_for_test() -> void:

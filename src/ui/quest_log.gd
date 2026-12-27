@@ -101,26 +101,41 @@ func targets() -> Array:
 	var out: Array = []
 	if not open:
 		return out
+	for row in list_layout():
+		if str(row.get("id", "")) != "":
+			out.append(row)
+	return out
+
+
+func list_layout() -> Array:
+	var out: Array = []
 	out.append({"id": "close", "rect": Rect2(PANEL.position.x + PANEL.size.x - 40, PANEL.position.y + 8, 28, 22)})
 	var snap := _snap()
-	var rows: Array = []
-	for quest in snap.get("active", []):
-		rows.append(quest)
-	for quest in snap.get("completed", []):
-		rows.append(quest)
-	var y := PANEL.position.y + 64
+	var y := PANEL.position.y + 48
+	out.append({"id": "", "kind": "header", "label": "ACTIVE", "rect": Rect2(PANEL.position.x + 16, y, 200, 16)})
+	y += 18
 	var shown := 0
-	for i in rows.size():
+	var active: Array = snap.get("active", [])
+	for i in active.size():
 		if i < list_scroll:
 			continue
-		if shown >= 12:
+		if shown >= 6:
 			break
-		var quest: Dictionary = rows[i]
-		out.append({"id": "quest_%s" % str(quest.get("id", "")), "rect": Rect2(PANEL.position.x + 16, y, 228, 22)})
+		var quest: Dictionary = active[i]
+		out.append({"id": "quest_%s" % str(quest.get("id", "")), "kind": "quest", "quest": quest, "active": true, "rect": Rect2(PANEL.position.x + 16, y, 228, 22)})
 		y += 24
 		shown += 1
-	out.append({"id": "scroll_up", "rect": Rect2(PANEL.position.x + 220, PANEL.position.y + 40, 20, 18)})
-	out.append({"id": "scroll_down", "rect": Rect2(PANEL.position.x + 220, PANEL.position.y + PANEL.size.y - 36, 20, 18)})
+	out.append({"id": "", "kind": "header", "label": "COMPLETED", "rect": Rect2(PANEL.position.x + 16, y + 4, 200, 16)})
+	y += 24
+	for quest in snap.get("completed", []):
+		if shown >= 11:
+			break
+		out.append({"id": "quest_%s" % str(quest.get("id", "")), "kind": "quest", "quest": quest, "active": false, "rect": Rect2(PANEL.position.x + 16, y, 228, 22)})
+		y += 24
+		shown += 1
+	if active.size() + (snap.get("completed", []) as Array).size() > 8:
+		out.append({"id": "scroll_up", "kind": "scroll", "label": "-", "rect": Rect2(PANEL.position.x + 220, PANEL.position.y + 40, 20, 18)})
+		out.append({"id": "scroll_down", "kind": "scroll", "label": "+", "rect": Rect2(PANEL.position.x + 220, PANEL.position.y + PANEL.size.y - 36, 20, 18)})
 	return out
 
 
@@ -137,33 +152,15 @@ func _draw() -> void:
 		_small(PANEL.position.x + 16, PANEL.position.y + 30, header_lines[0], _col("brass"))
 	_label(PANEL.position.x + PANEL.size.x - 36, PANEL.position.y + 12, "[X]", _col("brass_hi"))
 	draw_rect(Rect2(PANEL.position.x + 252, PANEL.position.y + 52, 1, PANEL.size.y - 68), _col("brass"), true)
-	_label(PANEL.position.x + 16, PANEL.position.y + 48, "ACTIVE", _col("brass_hi"))
-	var y := PANEL.position.y + 64
-	var rows: Array = []
-	for quest in snap.get("active", []):
-		rows.append(quest)
-	var completed_header_drawn := false
-	var shown := 0
-	for i in rows.size():
-		if i < list_scroll:
-			continue
-		if shown >= 8:
-			break
-		_quest_row(PANEL.position.x + 16, y, rows[i], true)
-		y += 24
-		shown += 1
-	if y < PANEL.position.y + 280:
-		_label(PANEL.position.x + 16, y + 4, "COMPLETED", _col("brass_hi"))
-		y += 22
-		completed_header_drawn = true
-		for quest in snap.get("completed", []):
-			if shown >= 12:
-				break
-			_quest_row(PANEL.position.x + 16, y, quest, false)
-			y += 24
-			shown += 1
-	if not completed_header_drawn:
-		pass
+	for row in list_layout():
+		var rect: Rect2 = row["rect"]
+		var kind := str(row.get("kind", ""))
+		if kind == "header":
+			_label(int(rect.position.x), int(rect.position.y), str(row.get("label", "")), _col("brass_hi"))
+		elif kind == "quest":
+			_quest_row(int(rect.position.x), int(rect.position.y), row.get("quest", {}), bool(row.get("active", false)))
+		elif kind == "scroll":
+			_label(int(rect.position.x), int(rect.position.y), str(row.get("label", "")), _col("brass_hi"))
 	_draw_detail(snap)
 	_label(PANEL.position.x + 16, PANEL.position.y + PANEL.size.y - 22, "J OR ESC CLOSE", _col("brass"))
 

@@ -30,148 +30,149 @@
       "name": "Father Aldric",
       "role": "Hospitaller priest",
       "disposition": 72,
-      "greeting": "There you are. {Saint-Caelum} keeps a warm yard today. Ask me of the {Aureate See}, or of {Cinderella} if the kitchen is calling.",
+      "greeting": "There you are. It's a peaceful day in {Saint-Caelum}. Ask me about the {Aureate See} if you're curious, or go find {Cinderella} if you're hungry.",
       "topics": {
-        "saint_caelum": "This parish sits outside {Situla}. Hospitaller work, not a fortress. We keep the bell, the bread, and the names.",
-        "cinderella": "{Cinderella} minds the younger ones and the kitchen bench. She talks of the coast when the bread is rising.",
-        "father_aldric": "I keep the book. If you want a name written true, say it plain.",
-        "aureate_see": "The {Aureate See} sends {Crusaders} when the roads sour. We are the quiet end of that chain.",
-        "crusaders": "{Crusaders} ride for the See. They do not linger for parish soup unless the winter is hard.",
-        "situla": "{Situla} is the canal village south. Honest water, tired locks.",
-        "sadalsuud": "{Sadalsuud} holds the master sluice. Farther than a child's afternoon.",
-        "latest_rumors": "A rider asked after old brass on the north road. I told him we mend kettles, not relics.",
-        "little_advice": "Keep your hands busy and your questions kinder than your temper.",
-        "prayer_slates": "The {prayer-slates} wander after chapel. Gather them if you see them on the path.",
+        "saint_caelum": "{Saint-Caelum} is a small Hospitaller parish just outside {Situla}. We keep the bell, the bread, and the names in the book.",
+        "cinderella": "{Cinderella} looks after the younger children and the kitchen bench. When the bread is rising, she talks about seeing the coast.",
+        "father_aldric": "I keep the parish book. If you want your name written truly, say it plainly and I will write it down.",
+        "aureate_see": "The {Aureate See} sends {Crusaders} when the roads turn sour. This parish is the quiet end of that long chain.",
+        "crusaders": "The {Crusaders} ride for the See. They rarely linger for parish soup unless the winter has been hard.",
+        "situla": "{Situla} is the canal village to the south. The water there is honest, and the locks have been tired for a long time.",
+        "sadalsuud": "{Sadalsuud} holds the master sluice. That is farther than a child's afternoon can reach.",
+        "latest_rumors": "A rider asked after old brass on the north road. I told him we mend kettles here, not relics.",
+        "little_advice": "Keep your hands busy, and keep your questions kinder than your temper.",
+        "prayer_slates": "The {prayer-slates} wander after chapel. If you see them on the path, please gather them up.",
         "warm_loaf": "If the {warm loaf} is cooling on the bench, {Cinderella} will want it before the crust hardens.",
-        "parish_well": "The {parish well} still draws sweet. Carry a bucket to the kitchen trough when the day asks it.",
-        "herb_garden": "The {herb garden} wants weeding more than speeches.",
-        "firewood": "When the {firewood} runs low, the near copse will do. Be back before the lamps.",
-        "blackened_medallion": "I have not seen such a stamp in the parish book.",
-        "milo": "{Milo} hides marbles by the well-stone. Harmless, mostly.",
-        "tessa": "{Tessa} watches the hens and tells me when {Milo} climbs the beam.",
-        "willow_creek": "The {willow creek} is close enough for wet hems and far enough for quiet.",
+        "parish_well": "The {parish well} still draws sweet water. When the day asks it, carry a bucket to the kitchen trough.",
+        "herb_garden": "The {herb garden} needs weeding more than it needs speeches.",
+        "firewood": "When the {firewood} runs low, the near copse will do. Be back before we light the lamps.",
+        "blackened_medallion": "I have not seen a stamp like that in the parish book.",
+        "milo": "{Milo} hides marbles by the well-stone. It is harmless, mostly.",
+        "tessa": "{Tessa} watches the hens, and she tells me when {Milo} climbs the beam.",
+        "willow_creek": "The {willow creek} is close enough for wet hems and far enough for a quiet hour.",
         "runes": "{Brother Garret} teaches the first {runes} when a child is ready to hold them.",
-        "brother_garret": "{Brother Garret} keeps the yard. Stance first, then the strike."
+        "brother_garret": "{Brother Garret} keeps the yard. He wants your feet planted before you swing."
       }
     },
     "cinderella": {
       "name": "Cinderella",
       "role": "Parish ward",
       "disposition": 80,
-      "greeting": "If they write your name wrong, I will fix it. There is {bread} if you want it. Have you seen {Father Aldric}?",
+      "greeting": "If anyone writes your name wrong, let me know and I'll fix it. There's still {warm loaf} in the kitchen if you want some—and have you seen {Father Aldric}?",
       "topics": {
-        "saint_caelum": "{Saint-Caelum} is small. That is why everyone notices a missing slate.",
-        "cinderella": "I am here. Ask something useful.",
-        "father_aldric": "{Father Aldric} pretends not to hear us on the beam. He hears everything.",
-        "warm_loaf": "The {warm loaf} should still be on the kitchen bench. Bring it if your hands are free.",
-        "prayer_slates": "{Milo} kicks the {prayer-slates} when he is bored. Pick them up if you like being useful.",
-        "willow_creek": "The {willow creek} is ours for an hour if the chores are done. Stones skip better after rain.",
-        "situla": "{Situla} has lamps and canal smell. I want the coast more.",
-        "sadalsuud": "{Sadalsuud} can wait. The coast can wait too.",
-        "latest_rumors": "Tessa says a cart went north with no lantern. Probably nothing.",
-        "little_advice": "Eat while the bread is warm. Questions keep.",
-        "firewood": "If they send you for {firewood}, take the near path. Do not stay when the willows go dark.",
-        "blackened_medallion": "I would not wear strange brass. Not after a fire.",
-        "milo": "{Milo} cheats at marbles and denies it.",
-        "tessa": "{Tessa} is right more often than she is loud.",
-        "brother_garret": "{Brother Garret} shouts less when your feet are under you."
+        "saint_caelum": "{Saint-Caelum} is small enough that everyone notices a missing slate.",
+        "cinderella": "I am right here. Ask me something useful, and I will answer.",
+        "father_aldric": "{Father Aldric} pretends not to hear us on the beam, but he hears everything.",
+        "warm_loaf": "The {warm loaf} should still be on the kitchen bench. Bring it over if your hands are free.",
+        "prayer_slates": "{Milo} kicks the {prayer-slates} when he is bored. Pick them up if you feel like being useful.",
+        "willow_creek": "The {willow creek} is ours for an hour once the chores are done. Stones skip better after rain.",
+        "situla": "{Situla} has lamps and the smell of the canal. I still want the coast more.",
+        "sadalsuud": "{Sadalsuud} can wait, and the coast can wait a little longer too.",
+        "latest_rumors": "Tessa swears she saw a cart heading north last night without a lantern. It's probably nothing, though.",
+        "little_advice": "Eat your bread while it's still warm. Your questions can wait.",
+        "firewood": "If they send you out for {firewood}, stick to the near path. Don't linger out there once the willows get dark.",
+        "blackened_medallion": "I wouldn't wear a strange piece of brass like that—especially not after a fire.",
+        "milo": "{Milo} cheats at marbles every single time and still denies it to your face.",
+        "tessa": "{Tessa} doesn't shout as much as the rest of us, but she's usually right.",
+        "brother_garret": "{Brother Garret} actually shouts a lot less once you learn to keep your feet steady."
       }
     },
     "cinderella_child": {
       "name": "Cinderella",
       "role": "Parish child",
       "disposition": 78,
-      "greeting": "Come on. {Bread} is still warm. Did {Father Aldric} ask your name yet?",
+      "greeting": "Come on, the {warm loaf} is still warm! Did {Father Aldric} ask you for your name yet?",
       "topics": {
-        "saint_caelum": "This is {Saint-Caelum}. The bell is louder than it looks.",
-        "father_aldric": "{Father Aldric} writes names carefully.",
-        "warm_loaf": "The {warm loaf} is on the bench. I saved you the end if you fetch it.",
-        "prayer_slates": "Help me with the {prayer-slates}? They slid off the chapel step.",
-        "milo": "{Milo} hid a marble again.",
-        "tessa": "{Tessa} says I talk too much.",
-        "little_advice": "Stay where the yard can see you.",
-        "latest_rumors": "A hen got into the chapel. That is the rumor."
+        "saint_caelum": "This is {Saint-Caelum}. The chapel bell is a lot louder than it looks.",
+        "father_aldric": "{Father Aldric} writes everyone's names down very carefully so he never forgets them.",
+        "warm_loaf": "The {warm loaf} is sitting on the kitchen bench. If you go fetch it, I'll let you have the crusty end.",
+        "prayer_slates": "Will you help me gather the {prayer-slates}? They slid right off the chapel steps.",
+        "milo": "{Milo} went and hid another marble somewhere in the yard.",
+        "tessa": "{Tessa} says I talk too much, which isn't even fair.",
+        "little_advice": "Stay in the yard where everyone can see you, or Father Aldric will worry.",
+        "latest_rumors": "One of the hens wandered straight into the chapel this morning. That's the biggest news around here."
       }
     },
     "garret": {
       "name": "Brother Garret",
       "role": "Yard brother",
       "disposition": 64,
-      "greeting": "Feet under you. Then the cut. Ask of the yard, or of {runes} if {Father Aldric} sent you.",
+      "greeting": "Get your feet under you first, then worry about the cut. Ask me about the yard, or about {runes} if {Father Aldric} sent you over.",
       "topics": {
-        "saint_caelum": "{Saint-Caelum} needs a steady yard more than a pretty one.",
-        "brother_garret": "I keep the dummy honest.",
-        "runes": "Three {runes} first: Fire, Shape, Ward. Then two together.",
-        "little_advice": "A dull edge is a slow lesson. Oil the steel.",
-        "latest_rumors": "Road talk can wait until the stance is clean.",
-        "firewood": "Carry {firewood} like a spear: close, not dragging.",
-        "cinderella": "{Cinderella} watches the yard and pretends she is only passing.",
-        "father_aldric": "{Father Aldric} wants courtesy in the cut. I agree.",
-        "blackened_medallion": "Brass does not stop a blade. Still, show it to someone who reads marks."
+        "saint_caelum": "{Saint-Caelum} doesn't need a fancy training yard—just a steady one.",
+        "brother_garret": "I look after the yard and make sure the training dummy earns its keep.",
+        "runes": "We start with three {runes}: Fire, Shape, and Ward. Once you can hold those cleanly, we work on combining two at a time.",
+        "little_advice": "A dull edge just slows you down and teaches bad habits. Take the time to oil your steel.",
+        "latest_rumors": "Rumors from the road can wait until your stance stops wobbling.",
+        "firewood": "Carry {firewood} tight against your chest like a spear, not dragging at your sides.",
+        "cinderella": "{Cinderella} always lingers to watch the yard while pretending she's just passing through.",
+        "father_aldric": "{Father Aldric} believes even a sword stroke should have courtesy in it, and I agree with him.",
+        "blackened_medallion": "A bit of brass won't stop a blade, but you should still show it to someone who knows how to read old marks."
       }
     },
     "milo": {
       "name": "Milo",
       "role": "Parish child",
       "disposition": 70,
-      "greeting": "I hid a marble by the well-stone. {Tessa} says I cheat. I do not. Have you seen {Cinderella}?",
+      "greeting": "I hid my lucky marble by the well-stone. {Tessa} says I cheat, which isn't true! Have you seen {Cinderella}?",
       "topics": {
-        "saint_caelum": "{Saint-Caelum} has the best well-stone for marbles.",
-        "tessa": "{Tessa} tells {Father Aldric} everything.",
-        "cinderella": "{Cinderella} saved me bread yesterday.",
-        "parish_well": "The {parish well} rope is rough. I still climb the stones.",
-        "latest_rumors": "I heard a wolf on the Situla road. Maybe a dog.",
-        "little_advice": "Keep a straight stick. Boats need one.",
-        "firewood": "Bring a straight stick with the {firewood}.",
-        "prayer_slates": "I did not kick the {prayer-slates}. Much."
+        "saint_caelum": "{Saint-Caelum} has the best flat stone by the well for playing marbles.",
+        "tessa": "{Tessa} runs straight to {Father Aldric} about every little thing I do.",
+        "father_aldric": "{Father Aldric} is fair, even when {Tessa} tells him I hid another marble.",
+        "cinderella": "{Cinderella} saved me an extra heel of bread yesterday when I missed lunch.",
+        "parish_well": "The rope on the {parish well} is rough on your hands, though I still like climbing the stones.",
+        "latest_rumors": "I think I heard a wolf out on the Situla road last night. Or maybe it was just a stray dog.",
+        "little_advice": "Always hang onto a good straight stick. You never know when you'll need one for a toy boat.",
+        "firewood": "If you're going out for {firewood}, grab me a straight stick too, alright?",
+        "prayer_slates": "I didn't kick the {prayer-slates} on purpose. Well, not very hard."
       }
     },
     "tessa": {
       "name": "Tessa",
       "role": "Parish child",
       "disposition": 74,
-      "greeting": "The hens know your step. If {Milo} climbs the beam, tell {Father Aldric}.",
+      "greeting": "Even the hens recognize your footsteps now. If you see {Milo} climbing the roof beam, please tell {Father Aldric}.",
       "topics": {
-        "saint_caelum": "{Saint-Caelum} is safer inside the lamps.",
-        "milo": "{Milo} climbs when no one is looking.",
-        "cinderella": "{Cinderella} hums when the bread is almost done.",
-        "father_aldric": "{Father Aldric} leaves the kettle on for late walkers.",
-        "latest_rumors": "Do not stay out when the willows go dark.",
-        "little_advice": "Count the hens before dusk.",
-        "willow_creek": "The {willow creek} is pretty. It is also easy to lose the path.",
-        "firewood": "If they send you for {firewood}, come back before supper."
+        "saint_caelum": "{Saint-Caelum} feels a lot safer once the yard lamps are lit.",
+        "milo": "{Milo} always waits until nobody is looking before he starts climbing things.",
+        "cinderella": "{Cinderella} always hums to herself when the bread is almost done baking.",
+        "father_aldric": "{Father Aldric} leaves the kettle warm on the stove in case anyone gets back late.",
+        "latest_rumors": "Don't stay out in the woods once the willows start getting dark.",
+        "little_advice": "Always count the hens before dusk, or one of them will wander off.",
+        "willow_creek": "The {willow creek} is pretty in the afternoon, but it's easy to lose the path once the light fades.",
+        "firewood": "If they send you out for {firewood}, please come straight back before supper."
       }
     },
     "shrine_keeper": {
       "name": "Shrine-Keeper Olya",
       "role": "Situla shrine",
       "disposition": 58,
-      "greeting": "Situla's shrine keeps quiet hours. Ask of {Situla}, or show me what you carry.",
+      "greeting": "The shrine in {Situla} keeps quiet hours. Ask me about the village, or show me what you are carrying.",
       "topics": {
-        "situla": "{Situla} still shares what water it has.",
+        "situla": "{Situla} still shares what water it has, even when the locks run thin.",
         "saint_caelum": "{Saint-Caelum} is the Hospitaller parish north of the canal.",
-        "sadalsuud": "{Sadalsuud} keeps louder shrines. Ours listens.",
-        "blackened_medallion": "A parish token, perhaps. The brass is old. I would not wear it to market.",
-        "aureate_see": "The {Aureate See} stamps its own brass. This is not that stamp.",
-        "skat": "See vaults in {Skat} keep older metal than market stalls.",
-        "sadachbia": "Archives in {Sadachbia} may know a crescent over a cracked sun.",
+        "sadalsuud": "{Sadalsuud} keeps louder shrines than ours. This one listens.",
+        "blackened_medallion": "That may be an old parish token, and the brass is older than it looks. I would not wear it to market.",
+        "aureate_see": "The {Aureate See} stamps its own brass. This mark is not that stamp.",
+        "skat": "The See keeps vaults in {Skat} for metal older than the market stalls.",
+        "sadachbia": "The archives in {Sadachbia} may know a crescent over a cracked sun.",
         "latest_rumors": "Canal talk says the parish road smelled of smoke.",
         "little_advice": "Ask plainly. Shrines dislike riddles.",
-        "crusaders": "{Crusaders} rarely stop at a delta shrine unless the road is closed."
+        "crusaders": "The {Crusaders} rarely stop at a delta shrine unless the road is closed."
       }
     },
     "villager": {
       "name": "Situla Villager",
       "role": "Canal folk",
       "disposition": 50,
-      "greeting": "Mind the canal edge, traveller. {Situla} still shares what water it has. Ask if you need {little advice}.",
+      "greeting": "Mind the canal edge, traveller. {Situla} still shares what water it has. Ask me if you need {little advice}.",
       "topics": {
-        "situla": "{Situla} lives by the locks and the well.",
+        "situla": "{Situla} lives by the locks and the village well.",
         "saint_caelum": "{Saint-Caelum} is the parish up the north path.",
         "latest_rumors": "Someone said the parish bell did not ring at dusk.",
         "little_advice": "Stay on the lit stones after dark.",
-        "blackened_medallion": "Never seen that stamp. Looks like old brass. Could be a buckle.",
-        "sadalsuud": "{Sadalsuud} is up-canal, if the road is open.",
+        "blackened_medallion": "I have never seen that stamp. It looks like old brass, and it could be a buckle.",
+        "sadalsuud": "{Sadalsuud} is up the canal, if the road is open.",
         "firewood": "Everyone needs {firewood} before a wet night."
       }
     },
@@ -179,28 +180,28 @@
       "name": "Master Bren",
       "role": "Sluicewright Guild",
       "disposition": 55,
-      "greeting": "The lower locks are losing pressure. Ask of {Situla} water, or of the road to {Sadalsuud}.",
+      "greeting": "The lower locks are losing pressure. Ask me about {Situla} water, or about the road to {Sadalsuud}.",
       "topics": {
-        "situla": "{Situla} mills turn only if the locks hold.",
-        "sadalsuud": "{Sadalsuud} keeps the master sluice.",
-        "latest_rumors": "Raiders like a dry bypass. Watch the flats.",
-        "little_advice": "Do not lean on a brass valve.",
-        "blackened_medallion": "Not guild brass. Too old, and the stamp is wrong.",
-        "saint_caelum": "The parish buys lamp oil from us. Quiet folk."
+        "situla": "The mills in {Situla} turn only if the locks hold their head.",
+        "sadalsuud": "{Sadalsuud} keeps the master sluice for the whole basin.",
+        "latest_rumors": "Raiders like a dry bypass, so watch the flats.",
+        "little_advice": "Do not lean on a brass valve while it is under pressure.",
+        "blackened_medallion": "That is not guild brass. It is too old, and the stamp is wrong.",
+        "saint_caelum": "The parish buys lamp oil from us. They are quiet folk."
       }
     },
     "cupbearer": {
       "name": "Sister Mera",
       "role": "Cupbearer Guild",
       "disposition": 68,
-      "greeting": "The well draws brackish and low. Sit. Let me tend that scrape. Ask of {Situla} if you are new.",
+      "greeting": "The well draws brackish and low. Sit down and let me tend that scrape. Ask me about {Situla} if you are new here.",
       "topics": {
-        "situla": "{Situla} children wait on a clean cup.",
-        "latest_rumors": "A rider asked after a burned parish. I hope it is talk.",
+        "situla": "The children of {Situla} wait on a clean cup.",
+        "latest_rumors": "A rider asked after a burned parish. I hope it is only talk.",
         "little_advice": "Drink before you argue with a lock.",
-        "blackened_medallion": "I would wash my hands after holding that. Old brass, unhappy stamp.",
+        "blackened_medallion": "I would wash my hands after holding that. The brass is old, and the stamp is unhappy.",
         "saint_caelum": "{Saint-Caelum} sent us mint last spring.",
-        "cinderella": "A parish girl used to bring mint. Auburn hair."
+        "cinderella": "A parish girl used to bring mint. She had auburn hair."
       }
     },
     "reedborn": {
@@ -209,12 +210,12 @@
       "disposition": 52,
       "greeting": "The ferry knows every reed path. I marked Reed-Flats and {Sadalsuud} for you.",
       "topics": {
-        "situla": "{Situla} pays in coin and gossip.",
+        "situla": "{Situla} pays in coin and in gossip.",
         "sadalsuud": "{Sadalsuud} is a long pole from here.",
-        "latest_rumors": "East bank smoke is never only fog.",
+        "latest_rumors": "Smoke on the east bank is never only fog.",
         "little_advice": "Watch the mud-rib if you pole a loaded skiff.",
-        "blackened_medallion": "Reedborn do not stamp brass. Ask the shrine.",
-        "saint_caelum": "North path. Willows first, then the parish."
+        "blackened_medallion": "Reedborn do not stamp brass. Ask the shrine-keeper.",
+        "saint_caelum": "Take the north path. You will see the willows first, and then the parish."
       }
     },
     "cisternkin": {
@@ -228,7 +229,7 @@
         "latest_rumors": "Parish smoke is a See matter, not a lock matter.",
         "little_advice": "Read the old rights before you open a valve.",
         "blackened_medallion": "That mark is not Kin work. Take it to the shrine-keeper.",
-        "aureate_see": "The {Aureate See} writes treaties. We keep water."
+        "aureate_see": "The {Aureate See} writes treaties. We keep the water."
       }
     },
     "warden": {
@@ -237,24 +238,24 @@
       "disposition": 44,
       "greeting": "The Master Sluice stays behind me. State your business at the High Gate.",
       "topics": {
-        "sadalsuud": "{Sadalsuud} holds this arch.",
-        "situla": "{Situla} feels every failed lock.",
-        "latest_rumors": "Lower locks failed. Choose carefully.",
+        "sadalsuud": "{Sadalsuud} holds this arch, and I keep it.",
+        "situla": "{Situla} feels every lock that fails.",
+        "latest_rumors": "The lower locks failed. Choose carefully.",
         "little_advice": "Do not touch the Master Sluice.",
-        "blackened_medallion": "Show that to a priest, not a gate."
+        "blackened_medallion": "Show that mark to a priest, not to a gate warden."
       }
     },
     "customs": {
       "name": "Passage Clerk",
       "role": "Treaty of Passage",
       "disposition": 50,
-      "greeting": "Welcome to {Sadalsuud} Lower Basin. Twelve kingdoms keep the treaty here.",
+      "greeting": "Welcome to the Lower Basin of {Sadalsuud}. Twelve kingdoms keep the treaty here.",
       "topics": {
         "sadalsuud": "{Sadalsuud} is the capital basin.",
-        "situla": "{Situla} is a treaty port down-canal.",
+        "situla": "{Situla} is a treaty port down the canal.",
         "latest_rumors": "Dry locks make short tempers.",
         "little_advice": "Keep your stamp dry.",
-        "blackened_medallion": "No customs stamp I know. Old work."
+        "blackened_medallion": "That is no customs stamp I know. It is older work."
       }
     }
   }

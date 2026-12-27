@@ -50,7 +50,7 @@ static func greeting(session: Dictionary, role: String) -> String:
 	var row := npc(role)
 	var text := str(row.get("greeting", "Well met."))
 	if PrologueRules.has_medallion(session) and role in ["villager", "cupbearer", "sluicewright", "reedborn", "cisternkin", "shrine_keeper"]:
-		text = "%s You carry blackened brass. Ask of the {blackened medallion} if you wish." % text
+		text = "%s You are carrying a piece of blackened brass. Ask me about the {blackened medallion} if you want to know more." % text
 	discover_from_text(session, role, text)
 	return text
 
@@ -86,7 +86,7 @@ static func answer(session: Dictionary, role: String, topic_id: String) -> Strin
 	var text := str(topics.get(topic_id, "I have nothing to say on that."))
 	if topic_id == "blackened_medallion" and PrologueRules.has_medallion(session):
 		if role == "shrine_keeper":
-			text = "That mark is not {Aureate See} work. Crescent over a cracked sun. See vaults in {Skat}. Archives in {Sadachbia}."
+			text = "That mark is not {Aureate See} work. It shows a crescent over a cracked sun. The See keeps vaults in {Skat}, and the archives in {Sadachbia} may know the stamp."
 			QuestRules.mark(session, "ashes_of_the_scorched_moon.shrine", "Shrine-Keeper Olya named Skat and Sadachbia.")
 		elif role in ["villager", "cupbearer", "sluicewright", "reedborn", "cisternkin"]:
 			text = str(topics.get(topic_id, text))
@@ -103,7 +103,7 @@ static func discover_from_text(session: Dictionary, role: String, text: String) 
 			_push_unique(session["world"]["dialogue_topics"], topic_id)
 	# Always surface a few greeting topics the NPC knows.
 	for topic_id in npc(role).get("topics", {}).keys():
-		if str(topic_id) in ["saint_caelum", "situla", "latest_rumors", "little_advice", "sadalsuud"]:
+		if str(topic_id) in ["saint_caelum", "situla", "latest_rumors", "little_advice", "sadalsuud", "cinderella", "father_aldric", "firewood", "prayer_slates", "warm_loaf"]:
 			_push_unique(session["world"]["dialogue_topics"], str(topic_id))
 
 
@@ -126,17 +126,20 @@ static func visible_topics(session: Dictionary, role: String) -> Array:
 static func services(session: Dictionary, role: String) -> Array:
 	var out: Array = []
 	var stage := PrologueRules.stage(session)
-	if role in ["aldric"] and stage == "v1" and bool(session["world"].get("kindness_done", false)):
-		out.append({"id": "trait_talk", "label": "Ask what sort of child you are"})
+	if role in ["aldric"] and stage == "v1":
+		if bool(session["world"].get("kindness_done", false)):
+			out.append({"id": "trait_talk", "label": "Ask about yourself"})
+		else:
+			out.append({"id": "kindness_hint", "label": "Ask how to help"})
 	if role == "aldric" and stage == "v2" and PrologueRules.chores_complete(session):
-		out.append({"id": "leaning", "label": "Choose the afternoon"})
+		out.append({"id": "leaning", "label": "Choose afternoon"})
 	if role == "aldric" and stage == "v4":
-		out.append({"id": "firewood", "label": "Take the woodpath"})
+		out.append({"id": "firewood", "label": "Take woodpath"})
 	if role == "garret" and stage == "v3":
 		out.append({"id": "spar", "label": "Spar / Practice"})
-		out.append({"id": "train", "label": "Train Skill"})
+		out.append({"id": "train", "label": "Train skill"})
 	if role == "cinderella" and stage == "v2":
-		out.append({"id": "willow", "label": "Walk to the willow edge"})
+		out.append({"id": "willow", "label": "Walk to willow"})
 	if PrologueRules.has_medallion(session) and role in ["shrine_keeper", "villager", "cupbearer", "sluicewright", "reedborn", "cisternkin"]:
 		out.append({"id": "show_medallion", "label": "Show Medallion"})
 	if role in ["sluicewright", "cupbearer"]:

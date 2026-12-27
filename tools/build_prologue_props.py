@@ -169,6 +169,31 @@ def trough() -> list[list[tuple[int, int, int, int]]]:
     return img
 
 
+def dummy() -> list[list[tuple[int, int, int, int]]]:
+    img = blank(28, 52)
+    fill(img, 12, 28, 16, 50, WOOD_D)
+    fill(img, 6, 46, 22, 50, WOOD_M)
+    fill(img, 8, 10, 20, 30, CREAM)
+    fill(img, 10, 14, 18, 18, BROWN)
+    fill(img, 4, 16, 8, 20, CREAM)
+    fill(img, 20, 16, 24, 20, CREAM)
+    fill(img, 11, 4, 17, 12, CREAM)
+    put(img, 12, 8, WOOD_D)
+    put(img, 16, 8, WOOD_D)
+    outline_opaque(img)
+    return img
+
+
+def willow_beam() -> list[list[tuple[int, int, int, int]]]:
+    img = blank(36, 18)
+    fill(img, 2, 8, 34, 14, WOOD_M)
+    fill(img, 4, 6, 32, 10, WOOD_L)
+    fill(img, 10, 7, 12, 12, WOOD_D)
+    fill(img, 18, 7, 20, 12, WOOD_D)
+    outline_opaque(img)
+    return img
+
+
 def rune_stone() -> list[list[tuple[int, int, int, int]]]:
     img = blank(16, 18)
     fill(img, 3, 4, 12, 15, STONE)
@@ -191,6 +216,8 @@ def main() -> None:
     write_png(PROP / "parish_well.png", well())
     write_png(PROP / "parish_trough.png", trough())
     write_png(PROP / "parish_rune.png", rune_stone())
+    write_png(PROP / "parish_dummy.png", dummy())
+    write_png(PROP / "parish_willow_beam.png", willow_beam())
     print("wrote prologue props")
 
 

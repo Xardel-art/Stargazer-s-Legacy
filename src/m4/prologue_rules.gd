@@ -357,7 +357,7 @@ static func world_markers(session: Dictionary, zone_id: String) -> Array:
 		if str(session["world"].get("carrying", "")) != "loaf":
 			out.append({"x": 7, "y": 14, "role": "loaf"})
 	if zone_id == "saint_caelum" and stage == "v2":
-		out.append({"x": 6, "y": 10, "role": "well"})
+		out.append({"x": 9, "y": 10, "role": "well"})
 		out.append({"x": 8, "y": 14, "role": "trough"})
 		if not bool(session["world"].get("chore_herbs", false)):
 			out.append({"x": 18, "y": 18, "role": "herbs"})
@@ -441,7 +441,6 @@ static func aftermath_marks(session: Dictionary) -> Array:
 		{"x": 17, "y": 15, "role": "garret_fallen"},
 		{"x": 10, "y": 15, "role": "milo_fallen"},
 		{"x": 13, "y": 15, "role": "tessa_fallen"},
-		{"x": 15, "y": 14, "role": "shroud"},
 	]
 
 

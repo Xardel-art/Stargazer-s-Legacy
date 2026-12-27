@@ -483,18 +483,31 @@ func _objective_tracker() -> void:
 	if lines.is_empty():
 		return
 	var width := 280
-	var height := 16 + mini(2, lines.size()) * 12
+	var wrapped: PackedStringArray = []
+	for i in mini(2, lines.size()):
+		var text := str(lines[i])
+		var max_chars := maxi(8, int((width - 16) / PixelFont.ADVANCE))
+		var current := ""
+		for word in text.split(" ", false):
+			var trial := str(word) if current == "" else "%s %s" % [current, word]
+			if trial.length() <= max_chars:
+				current = trial
+			else:
+				if current != "":
+					wrapped.append(current)
+				current = str(word)
+		if current != "":
+			wrapped.append(current)
+	if wrapped.size() > 3:
+		wrapped = wrapped.slice(0, 3)
+	var height := 10 + wrapped.size() * 12
 	var x := 476
 	var y := 100
 	draw_rect(Rect2(x, y, width, height), Color(0.08, 0.07, 0.09, 0.82), true)
 	draw_rect(Rect2(x, y, width, height), Color(0.72, 0.58, 0.28, 1), false)
 	var row_y := y + 4
-	for i in mini(2, lines.size()):
-		var text := str(lines[i])
-		var max_chars := maxi(8, int((width - 16) / PixelFont.ADVANCE))
-		if text.length() > max_chars:
-			text = text.substr(0, max_chars)
-		PixelFont.draw(self, Vector2i(x + 8, row_y), text, Color(0.9, 0.84, 0.68, 1) if i == 0 else Color(0.72, 0.62, 0.40, 1), 1)
+	for i in wrapped.size():
+		PixelFont.draw(self, Vector2i(x + 8, row_y), wrapped[i], Color(0.9, 0.84, 0.68, 1) if i == 0 else Color(0.72, 0.62, 0.40, 1), 1)
 		row_y += 12
 
 

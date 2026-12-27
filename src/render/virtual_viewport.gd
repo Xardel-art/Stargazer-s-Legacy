@@ -9,6 +9,8 @@ signal pointer_left
 signal pointer_pressed(virtual_position: Vector2)
 signal pointer_released(virtual_position: Vector2)
 signal wheel(up: bool)
+signal pan_drag(delta: Vector2)
+signal pan_ended
 
 var world: Node2D
 var hud_layer: CanvasLayer
@@ -16,6 +18,8 @@ var scale := 2
 var _sub: SubViewport
 var _display: TextureRect
 var _root: Control
+var _panning := false
+var _pan_last := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -97,6 +101,10 @@ func _on_gui(event: InputEvent) -> void:
 	var inside := local.x >= 0.0 and local.y >= 0.0 and local.x < _display.size.x and local.y < _display.size.y
 	var virtual := to_virtual(mouse.position, _display.position, scale)
 	if event is InputEventMouseMotion:
+		if _panning and inside and scale > 0:
+			pan_drag.emit(_pan_last - virtual)
+			_pan_last = virtual
+			return
 		if inside and scale > 0:
 			pointer_moved.emit(virtual)
 		else:
@@ -111,7 +119,17 @@ func _on_gui(event: InputEvent) -> void:
 	if button.button_index == MOUSE_BUTTON_WHEEL_DOWN and button.pressed and inside:
 		wheel.emit(false)
 		return
+	if button.button_index == MOUSE_BUTTON_RIGHT or button.button_index == MOUSE_BUTTON_MIDDLE:
+		if button.pressed and inside:
+			_panning = true
+			_pan_last = virtual
+		elif not button.pressed:
+			_panning = false
+			pan_ended.emit()
+		return
 	if button.button_index != MOUSE_BUTTON_LEFT:
+		return
+	if _panning:
 		return
 	if not inside:
 		virtual = Vector2(-1, -1)

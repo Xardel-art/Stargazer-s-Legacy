@@ -9,6 +9,8 @@ var hover_id := ""
 var transcript: Array = []
 var scroll := 0
 var topic_scroll := 0
+var _hot_topic := ""
+var _topic_i := 0
 
 const PANEL := Rect2i(20, 18, 728, 396)
 
@@ -44,11 +46,10 @@ func start(npc_role: String, extra_lines: Array = []) -> void:
 	if greet == "Well met." and not extra_lines.is_empty():
 		greet = _plain_join(extra_lines)
 	transcript.append({"speaker": str(row.get("name", role)), "text": greet})
-	for line in extra_lines:
-		var text := str(line)
-		if text != "" and text != str(row.get("name", "")) and text != greet:
-			transcript.append({"speaker": str(row.get("name", role)), "text": text})
-			DialogueRules.discover_from_text(Game.session, role, text)
+	var topics: Array = DialogueRules.visible_topics(Game.session, role)
+	if not topics.is_empty():
+		_hot_topic = str(topics[0].get("id", ""))
+		_topic_i = 0
 	queue_redraw()
 
 
@@ -81,6 +82,12 @@ func click_at(point: Vector2) -> String:
 	if id.begins_with("key_"):
 		ask(id.trim_prefix("key_"))
 		return id
+	if id == "topic_up":
+		topic_scroll = maxi(0, topic_scroll - 1)
+		return id
+	if id == "topic_down":
+		topic_scroll += 1
+		return id
 	if id.begins_with("svc_"):
 		return id
 	if id == "scroll_up":
@@ -95,15 +102,29 @@ func click_at(point: Vector2) -> String:
 func handle_key(key: Key) -> String:
 	if not open:
 		return ""
-	if key == KEY_ESCAPE or key == KEY_ENTER or key == KEY_SPACE:
+	if key == KEY_ESCAPE:
 		close_talk()
 		return "close"
 	if key == KEY_UP:
 		scroll = maxi(0, scroll - 1)
+		topic_scroll = maxi(0, topic_scroll - 1)
 		return "scroll"
 	if key == KEY_DOWN:
 		scroll += 1
+		topic_scroll += 1
 		return "scroll"
+	if key == KEY_TAB or key == KEY_RIGHT:
+		_cycle_topic(1)
+		return "topic"
+	if key == KEY_LEFT:
+		_cycle_topic(-1)
+		return "topic"
+	if key == KEY_ENTER or key == KEY_SPACE or key == KEY_E:
+		if _hot_topic != "":
+			ask(_hot_topic)
+			return "topic"
+		close_talk()
+		return "close"
 	return "held"
 
 
@@ -139,23 +160,9 @@ func targets() -> Array:
 		return out
 	out.append({"id": "close", "rect": Rect2(PANEL.position.x + PANEL.size.x - 40, PANEL.position.y + 8, 28, 22)})
 	out.append({"id": "goodbye", "rect": Rect2(PANEL.position.x + PANEL.size.x - 132, PANEL.position.y + PANEL.size.y - 36, 112, 24)})
-	var split := _split_x()
-	var services: Array = DialogueRules.services(Game.session, role) if not Game.session.is_empty() else []
-	var y := PANEL.position.y + 52
-	for svc in services:
-		out.append({"id": "svc_%s" % str(svc.get("id", "")), "rect": Rect2(split + 12, y, 220, 22)})
-		y += 24
-	y += 8
-	var topics: Array = DialogueRules.visible_topics(Game.session, role) if not Game.session.is_empty() else []
-	var shown := 0
-	for i in topics.size():
-		if i < topic_scroll:
-			continue
-		if shown >= 9:
-			break
-		out.append({"id": "topic_%s" % str(topics[i].get("id", "")), "rect": Rect2(split + 12, y, 220, 20)})
-		y += 22
-		shown += 1
+	for row in sidebar_layout():
+		if str(row.get("id", "")) != "":
+			out.append(row)
 	_keyword_targets(out)
 	return out
 
@@ -204,12 +211,14 @@ func _draw_transcript() -> void:
 func _draw_marked(x: int, y: int, text: String, width: int, max_y: int) -> int:
 	var cursor_x := x
 	var line_h := 16
-	for span in DialogueRules.markup_spans(text):
+	var spans: Array = DialogueRules.markup_spans(text)
+	for si in spans.size():
+		var span: Dictionary = spans[si]
 		var topic := str(span.get("topic", ""))
 		var chunk := str(span.get("text", ""))
 		var words: PackedStringArray = chunk.split(" ", false) if topic == "" else PackedStringArray([chunk])
-		for word in words:
-			var draw := str(word)
+		for wi in words.size():
+			var draw := str(words[wi])
 			var w := PixelFont.width(draw)
 			if cursor_x + w > x + width:
 				cursor_x = x
@@ -223,40 +232,69 @@ func _draw_marked(x: int, y: int, text: String, width: int, max_y: int) -> int:
 			_label(cursor_x, y, draw, color)
 			if topic != "":
 				draw_rect(Rect2(cursor_x, y + 13, w, 1), color, true)
-			cursor_x += w + PixelFont.width(" ")
-		if topic == "":
-			pass
+			cursor_x += w
+			if _needs_space_after(spans, si, wi, words.size()):
+				cursor_x += PixelFont.width(" ")
 	return y + line_h
 
 
-func _draw_sidebar(split: int) -> void:
-	_label(split + 12, PANEL.position.y + 48, "TOPICS", _col("brass_hi"))
+func sidebar_layout() -> Array:
+	var out: Array = []
+	var split := _split_x()
+	var width := PANEL.position.x + PANEL.size.x - split - 24
 	var services: Array = DialogueRules.services(Game.session, role) if not Game.session.is_empty() else []
 	var y := PANEL.position.y + 52
 	if not services.is_empty():
-		_label(split + 12, y, "SERVICES", _col("brass_hi"))
+		out.append({"id": "", "kind": "header", "label": "SERVICES", "rect": Rect2(split + 12, y, width, 16)})
 		y += 18
 		for svc in services:
-			var id := "svc_%s" % str(svc.get("id", ""))
-			_button(Rect2(split + 12, y, 220, 22), str(svc.get("label", "")).to_upper(), hover_id == id)
+			out.append({
+				"id": "svc_%s" % str(svc.get("id", "")),
+				"kind": "service",
+				"label": str(svc.get("label", "")).to_upper(),
+				"rect": Rect2(split + 12, y, width, 22),
+			})
 			y += 24
-		y += 6
-		_label(split + 12, y, "TOPICS", _col("brass_hi"))
-		y += 18
+		y += 8
+	out.append({"id": "", "kind": "header", "label": "TOPICS", "rect": Rect2(split + 12, y, width, 16)})
+	y += 20
 	var topics: Array = DialogueRules.visible_topics(Game.session, role) if not Game.session.is_empty() else []
 	var shown := 0
 	for i in topics.size():
 		if i < topic_scroll:
 			continue
-		if shown >= 9:
+		if shown >= 8:
 			break
-		var id := "topic_%s" % str(topics[i].get("id", ""))
-		var hot := hover_id == id
-		if hot:
-			draw_rect(Rect2(split + 12, y, 220, 20), Color(0.18, 0.16, 0.14, 1), true)
-		_label(split + 16, y + 3, str(topics[i].get("label", "")).to_upper(), _col("brass_hi") if hot else _col("brass"))
+		out.append({
+			"id": "topic_%s" % str(topics[i].get("id", "")),
+			"kind": "topic",
+			"label": str(topics[i].get("label", "")).to_upper(),
+			"rect": Rect2(split + 12, y, width, 20),
+		})
 		y += 22
 		shown += 1
+	if topics.size() > 8:
+		out.append({"id": "topic_up", "kind": "scroll", "label": "-", "rect": Rect2(split + width - 8, PANEL.position.y + 52, 18, 16)})
+		out.append({"id": "topic_down", "kind": "scroll", "label": "+", "rect": Rect2(split + width - 8, PANEL.position.y + PANEL.size.y - 56, 18, 16)})
+	return out
+
+
+func _draw_sidebar(split: int) -> void:
+	for row in sidebar_layout():
+		var rect: Rect2 = row["rect"]
+		var kind := str(row.get("kind", ""))
+		var id := str(row.get("id", ""))
+		if kind == "header":
+			_label(int(rect.position.x), int(rect.position.y), str(row.get("label", "")), _col("brass_hi"))
+		elif kind == "service":
+			_button(rect, str(row.get("label", "")), hover_id == id)
+		elif kind == "scroll":
+			_label(int(rect.position.x), int(rect.position.y), str(row.get("label", "")), _col("brass_hi"))
+		else:
+			var hot := hover_id == id or _hot_topic == id.trim_prefix("topic_")
+			if hot:
+				draw_rect(rect, Color(0.18, 0.16, 0.14, 1), true)
+			_label(int(rect.position.x) + 4, int(rect.position.y) + 3, str(row.get("label", "")), _col("brass_hi") if hot else _col("brass"))
 
 
 func _keyword_targets(out: Array) -> void:
@@ -273,20 +311,51 @@ func _keyword_targets(out: Array) -> void:
 			break
 		y += 16
 		var cursor_x := x
-		for span in DialogueRules.markup_spans(str(entry.get("text", ""))):
+		var spans: Array = DialogueRules.markup_spans(str(entry.get("text", "")))
+		for si in spans.size():
+			var span: Dictionary = spans[si]
 			var topic := str(span.get("topic", ""))
 			var chunk := str(span.get("text", ""))
 			var words: PackedStringArray = chunk.split(" ", false) if topic == "" else PackedStringArray([chunk])
-			for word in words:
-				var w := PixelFont.width(str(word))
+			for wi in words.size():
+				var w := PixelFont.width(str(words[wi]))
 				if cursor_x + w > x + width:
 					cursor_x = x
 					y += 16
 				if topic != "":
 					out.append({"id": "key_%s" % topic, "rect": Rect2(cursor_x, y, w, 16)})
-				cursor_x += w + PixelFont.width(" ")
+				cursor_x += w
+				if _needs_space_after(spans, si, wi, words.size()):
+					cursor_x += PixelFont.width(" ")
 		y += 26
 		index += 1
+
+
+func _needs_space_after(spans: Array, span_i: int, word_i: int, word_count: int) -> bool:
+	if word_i < word_count - 1:
+		return true
+	if span_i >= spans.size() - 1:
+		return false
+	var nxt := str(spans[span_i + 1].get("text", "")).strip_edges()
+	if nxt == "":
+		return false
+	return nxt.substr(0, 1) not in [",", ".", "!", "?", ";", ":"]
+
+
+func _sidebar_topics_y() -> int:
+	var services: Array = DialogueRules.services(Game.session, role) if not Game.session.is_empty() else []
+	if services.is_empty():
+		return PANEL.position.y + 72
+	return PANEL.position.y + 70 + services.size() * 24 + 28
+
+
+func _cycle_topic(delta: int) -> void:
+	var topics: Array = DialogueRules.visible_topics(Game.session, role) if not Game.session.is_empty() else []
+	if topics.is_empty():
+		return
+	_topic_i = posmod(_topic_i + delta, topics.size())
+	_hot_topic = str(topics[_topic_i].get("id", ""))
+	queue_redraw()
 
 
 func _split_x() -> int:
@@ -304,7 +373,10 @@ func _plain_join(lines: Array) -> String:
 
 func _button(rect: Rect2, label: String, hot: bool) -> void:
 	PixelChrome.panel(self, Rect2i(int(rect.position.x), int(rect.position.y), int(rect.size.x), int(rect.size.y)), DataIndex.art["palette"], hot)
-	_label(int(rect.position.x) + 8, int(rect.position.y) + 5, label, _col("brass_hi") if hot else _col("brass"))
+	var shown := label
+	if PixelFont.width(shown) > int(rect.size.x) - 16:
+		shown = shown.substr(0, maxi(4, int((rect.size.x - 16) / PixelFont.ADVANCE)))
+	PixelFont.draw(self, Vector2i(int(rect.position.x) + 8, int(rect.position.y) + 6), shown, _col("brass_hi") if hot else _col("brass"), 1)
 
 
 func _label(x: int, y: int, text: String, color: Color) -> void:
