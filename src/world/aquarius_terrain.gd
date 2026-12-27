@@ -198,6 +198,10 @@ func _damp_at(classes: PackedInt32Array, mx: float, my: float, zone_id: String) 
 		var wx := mx - 18.5
 		var wy := my - 14.5
 		damp = maxf(damp, 1.0 - clampf(sqrt(wx * wx + wy * wy) / 2.8, 0.0, 1.0))
+	if zone_id == "saint_caelum":
+		var cx := mx - 2.0
+		var cy := my - 12.0
+		damp = maxf(damp, 1.0 - clampf(sqrt(cx * cx + cy * cy) / 3.2, 0.0, 1.0))
 	return damp * (0.7 + 0.3 * _noise(mx, my, 63))
 
 
@@ -339,6 +343,8 @@ func _path_center(zone_id: String, x: int, y: int, kind: String) -> bool:
 		if y >= 13 and y <= 15 and x >= 15 and x <= 22:
 			return true
 	if kind == "cobble" and zone_id == "canal_road" and x >= 9 and x <= 11:
+		return true
+	if zone_id == "saint_caelum" and kind in ["cobble", "dirt"] and x >= 10 and x <= 13:
 		return true
 	return false
 

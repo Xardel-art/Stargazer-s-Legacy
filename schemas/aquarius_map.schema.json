@@ -10,6 +10,12 @@
     "dev_auto_mark_all_areas": { "type": "boolean" },
     "areas": { "type": "array" },
     "kingdom_pins": { "type": "array" },
-    "continent_pins": { "type": "array" }
+    "continent_pins": { "type": "array" },
+    "star_settlements": { "type": "array" },
+    "constellation_edges": { "type": "array" },
+    "water_streams": { "type": "array" },
+    "biomes": { "type": "array" },
+    "dungeons": { "type": "array" },
+    "settlement_lore": { "type": "object" }
   }
 }

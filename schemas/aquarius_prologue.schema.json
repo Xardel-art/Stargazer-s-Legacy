@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aquarius_prologue.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "weapons", "runes", "combo", "quest_id", "medallion_id", "lines", "npc"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string" },
+    "default_name": { "type": "string" },
+    "name_choices": { "type": "array" },
+    "appearance_choices": { "type": "array" },
+    "trait_choices": { "type": "array" },
+    "leanings": { "type": "array" },
+    "weapons": { "type": "array" },
+    "runes": { "type": "array" },
+    "combo": { "type": "array" },
+    "combo_id": { "type": "string" },
+    "quest_id": { "type": "string" },
+    "quest_name": { "type": "string" },
+    "medallion_id": { "type": "string" },
+    "lines": { "type": "object" },
+    "npc": { "type": "object" },
+    "codex": { "type": "array" }
+  }
+}

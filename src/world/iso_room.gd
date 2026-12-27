@@ -158,11 +158,18 @@ func place_markers(cells: Array) -> void:
 			L3Look.apply(sprite, stem, "s")
 		else:
 			var path := WorldLook.person_path(role)
-			if not FileAccess.file_exists(path):
+			if path == "" or not FileAccess.file_exists(path):
+				path = WorldLook.parish_prop_path(role)
+			if path == "" or not FileAccess.file_exists(path):
 				path = L3Look.path("player", "s")
 			sprite = _sprite_tex(path, false)
 			if sprite.texture != null:
 				sprite.position = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
+		if role in ["milo", "tessa", "cinderella_child"]:
+			sprite.scale = Vector2(0.78, 0.78)
+		if role == "aldric_fallen":
+			sprite.modulate = Color(0.55, 0.5, 0.48, 1)
+			sprite.rotation_degrees = 78
 		var shade := _contact_shadow_sprite(14.0)
 		shade.z_index = -3
 		host.add_child(shade)

@@ -132,6 +132,8 @@ func _creation_targets(out: Array) -> void:
 		out.append({"id": "preset_%d" % i, "rect": Rect2(360, y, 340, 24), "label": "%d %s" % [i + 1, str(presets[i]["display_name"])], "hot": i == tab and not custom})
 		y += 24
 	out.append({"id": "customize", "rect": Rect2(360, y + 8, 300, 24), "label": "5 %s" % _ui("customize"), "hot": custom})
+	out.append({"id": "begin_prologue", "rect": Rect2(360, y + 40, 340, 24), "label": "BEGIN AT SAINT-CAELUM  AGE 6", "hot": true})
+	out.append({"id": "skip_situla", "rect": Rect2(360, y + 68, 340, 24), "label": "SKIP TO SITULA  POST-PROLOGUE", "hot": false})
 	if not custom:
 		return
 	var species_name := ""
@@ -145,6 +147,8 @@ func _creation_targets(out: Array) -> void:
 		out.append({"id": "plus_%d" % (i - 1), "rect": Rect2(584, stat_y, 32, 24), "label": "+", "hot": false})
 		stat_y += 24
 	out.append({"id": "confirm", "rect": Rect2(360, stat_y + 4, 180, 24), "label": "[CONFIRM]", "hot": false})
+	out.append({"id": "begin_prologue", "rect": Rect2(360, stat_y + 32, 340, 24), "label": "BEGIN AT SAINT-CAELUM  AGE 6", "hot": true})
+	out.append({"id": "skip_situla", "rect": Rect2(360, stat_y + 56, 340, 24), "label": "SKIP TO SITULA  POST-PROLOGUE", "hot": false})
 
 
 func _inventory_targets(out: Array, combat: bool) -> void:

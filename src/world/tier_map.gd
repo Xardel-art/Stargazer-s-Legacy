@@ -1,7 +1,7 @@
 class_name TierMap
 extends Control
 
-## Three-tier M map: local area, Aquarius kingdom, human continent.
+## Zoomable M map: local area, then the Aquarius constellation chart.
 
 signal closed
 signal travel_requested(area_id: String)
@@ -27,6 +27,7 @@ func open_for(session: Dictionary, zone_id: String) -> void:
 	_zone_id = zone_id
 	tier = 1
 	note = ""
+	hover_id = ""
 	visible = true
 	AquariusRules.ensure(_session)
 	queue_redraw()
@@ -38,7 +39,7 @@ func close_map() -> void:
 
 
 func zoom(delta: int) -> void:
-	tier = clampi(tier + delta, 1, 3)
+	tier = clampi(tier + delta, 1, 2)
 	note = ""
 	queue_redraw()
 
@@ -63,6 +64,13 @@ func on_wheel(up: bool) -> void:
 		zoom(-1 if up else 1)
 
 
+func set_pointer(point: Vector2) -> void:
+	if not visible:
+		return
+	hover_id = hit_id(point)
+	queue_redraw()
+
+
 func hit_id(point: Vector2) -> String:
 	for row in targets():
 		var rect: Rect2 = row["rect"]
@@ -84,22 +92,17 @@ func click_at(point: Vector2) -> void:
 		zoom(-1)
 		return
 	if id.begins_with("area_"):
-		var area_id := id.trim_prefix("area_")
-		if AquariusRules.can_fast_travel(_session, area_id):
-			travel_requested.emit(area_id)
-		else:
-			note = "UNDISCOVERED"
+		_click_area(id.trim_prefix("area_"))
+		return
+	if id.begins_with("dungeon_"):
+		var dungeon := _dungeon(id.trim_prefix("dungeon_"))
+		note = str(dungeon.get("lore", "UNCHARTED"))
+		if bool(dungeon.get("locked", false)):
+			note = "???  " + AquariusRules.road_sealed_note()
 		queue_redraw()
 		return
-	if id.begins_with("kingdom_"):
-		var kingdom_id := id.trim_prefix("kingdom_")
-		var row := AquariusRules.kingdom(kingdom_id)
-		if bool(row.get("playable", false)):
-			tier = 2
-			note = ""
-		else:
-			note = "%s COMING SOON" % str(row.get("name", kingdom_id)).to_upper()
-			kingdom_blocked.emit(kingdom_id)
+	if id.begins_with("biome_"):
+		note = str(_biome(id.trim_prefix("biome_")).get("lore", ""))
 		queue_redraw()
 
 
@@ -110,12 +113,33 @@ func targets() -> Array:
 	out.append({"id": "zoom_out", "rect": Rect2(52, 392, 32, 24)})
 	if tier == 2:
 		for pin in AquariusRules.map_doc().get("kingdom_pins", []):
-			var area := AquariusRules.area(str(pin["id"]))
-			out.append({"id": "area_%s" % str(pin["id"]), "rect": Rect2(float(area.get("kingdom_x", 0)) - 10, float(area.get("kingdom_y", 0)) - 10, 20, 20)})
-	elif tier == 3:
-		for pin in AquariusRules.map_doc().get("continent_pins", []):
-			out.append({"id": "kingdom_%s" % str(pin["id"]), "rect": Rect2(float(pin["x"]) - 10, float(pin["y"]) - 10, 20, 20)})
+			var at := _area_pos(str(pin["id"]))
+			out.append({"id": "area_%s" % str(pin["id"]), "rect": Rect2(at.x - 12, at.y - 12, 24, 24)})
+		for dungeon in AquariusRules.map_doc().get("dungeons", []):
+			var dat := _chart(float(dungeon.get("nx", 0.5)), float(dungeon.get("ny", 0.5)))
+			out.append({"id": "dungeon_%s" % str(dungeon["id"]), "rect": Rect2(dat.x - 10, dat.y - 10, 20, 20)})
+		for biome in AquariusRules.map_doc().get("biomes", []):
+			var bat := _chart(float(biome.get("nx", 0.5)), float(biome.get("ny", 0.5)))
+			out.append({"id": "biome_%s" % str(biome["id"]), "rect": Rect2(bat.x - 28, bat.y - 8, 56, 16)})
 	return out
+
+
+func _click_area(area_id: String) -> void:
+	var row := AquariusRules.area(area_id)
+	note = AquariusRules.settlement_lore(area_id)
+	if row.is_empty():
+		note = AquariusRules.road_sealed_note()
+		queue_redraw()
+		return
+	if not bool(row.get("playable", false)) or str(row.get("zone_id", "")) == "":
+		note = "%s  %s" % [AquariusRules.settlement_lore(area_id), AquariusRules.road_sealed_note()]
+		queue_redraw()
+		return
+	if AquariusRules.can_fast_travel(_session, area_id):
+		travel_requested.emit(area_id)
+	else:
+		note = "UNDISCOVERED"
+	queue_redraw()
 
 
 func _process(_delta: float) -> void:
@@ -128,30 +152,24 @@ func _draw() -> void:
 		return
 	draw_rect(Rect2(0, 0, 768, 432), Color(0.07, 0.06, 0.05, 0.94), true)
 	PixelChrome.panel(self, Rect2i(8, 8, 752, 416), DataIndex.art["palette"], false)
-	match tier:
-		1:
-			_draw_local()
-		2:
-			_draw_kingdom()
-		_:
-			_draw_continent()
+	if tier == 1:
+		_draw_local()
+	else:
+		_draw_kingdom()
 	_label(20, 16, _title(), _col("brass_hi"))
 	_label(20, 396, "+", _col("brass_hi"))
 	_label(56, 396, "-", _col("brass_hi"))
 	_label(96, 396, "WHEEL OR +/-  M CLOSE", _col("brass"))
 	_label(700, 16, "[X]", _col("brass_hi"))
 	if note != "":
-		_label(280, 396, note, _col("brass_hi"))
+		_label(20, 372, note.substr(0, 62), _col("brass_hi"))
+	_draw_hover()
 
 
 func _title() -> String:
-	match tier:
-		1:
-			return "LOCAL  %s" % _zone_name()
-		2:
-			return "AQUARIUS KINGDOM"
-		_:
-			return "HUMAN CONTINENT"
+	if tier == 1:
+		return "LOCAL  %s" % _zone_name()
+	return "AQUARIUS KINGDOM"
 
 
 func _zone_name() -> String:
@@ -192,38 +210,141 @@ func _draw_local_marks(zone: Dictionary, origin: Vector2, tw: float, th: float) 
 
 
 func _draw_kingdom() -> void:
-	_label(20, 40, "TIER 2  SITULA TO SADALSUUD", _col("brass"))
-	draw_rect(Rect2(80, 70, 420, 280), Color(0.16, 0.22, 0.2, 1), true)
-	draw_rect(Rect2(120, 250, 220, 36), Color(0.18, 0.42, 0.5, 1), true)
-	draw_line(Vector2(180, 292), Vector2(248, 96), _col("brass"), 2.0)
-	draw_line(Vector2(180, 292), Vector2(312, 268), _col("brass"), 2.0)
+	_label(20, 40, "STAR CHART  NINE SETTLEMENTS", _col("brass"))
+	draw_rect(Rect2(36, 58, 536, 308), Color(0.42, 0.34, 0.22, 1), true)
+	draw_rect(Rect2(42, 64, 524, 296), Color(0.55, 0.46, 0.30, 1), true)
+	_wash(0.70, 0.44, 78, Color(0.28, 0.40, 0.28, 0.55))
+	_wash(0.78, 0.62, 70, Color(0.24, 0.34, 0.30, 0.50))
+	_wash(0.18, 0.68, 62, Color(0.46, 0.30, 0.22, 0.50))
+	_wash(0.86, 0.56, 58, Color(0.26, 0.38, 0.40, 0.50))
+	_draw_streams()
+	_draw_edges()
+	for dungeon in AquariusRules.map_doc().get("dungeons", []):
+		var dat := _chart(float(dungeon.get("nx", 0.5)), float(dungeon.get("ny", 0.5)))
+		draw_rect(Rect2(dat.x - 4, dat.y - 4, 8, 8), Color(0.28, 0.16, 0.12, 1), true)
+		_label(int(dat.x) + 8, int(dat.y) - 6, "???" if bool(dungeon.get("locked", false)) else "DEN", Color(0.28, 0.16, 0.12, 1))
 	for pin in AquariusRules.map_doc().get("kingdom_pins", []):
-		var area := AquariusRules.area(str(pin["id"]))
-		var at := Vector2(float(area.get("kingdom_x", 0)), float(area.get("kingdom_y", 0)))
-		var known := AquariusRules.discovered(_session, str(pin["id"]))
-		draw_circle(at, 6, _col("brass_hi") if known else Color(0.3, 0.3, 0.3, 1))
-		_label(int(at.x) + 10, int(at.y) - 8, str(pin.get("label", pin["id"])), _col("brass_hi") if known else _col("brass"))
-	_label(520, 80, "CLICK A PIN TO TRAVEL", _col("brass"))
-	_label(520, 104, "VISITED OR MARKED", _col("brass"))
+		var area_id := str(pin["id"])
+		var at := _area_pos(area_id)
+		var row := AquariusRules.area(area_id)
+		var playable := bool(row.get("playable", false))
+		var known := playable and AquariusRules.discovered(_session, area_id)
+		var star := area_id in AquariusRules.star_settlements()
+		draw_circle(at, 7 if star else 5, _col("brass_hi") if known or not playable else Color(0.3, 0.3, 0.3, 1))
+		if star:
+			draw_circle(at, 3, Color(0.92, 0.82, 0.48, 1))
+		var label := str(pin.get("label", area_id))
+		var lx := int(at.x) + 10
+		var ly := int(at.y) - 8
+		if area_id == "sadalmelik":
+			lx -= 70
+			ly -= 14
+		if area_id == "sadachbia":
+			lx += 8
+			ly -= 14
+		if area_id == "situla":
+			lx -= 10
+			ly -= 16
+		if area_id == "saint_caelum":
+			lx -= 78
+			ly += 16
+		if area_id == "hydor":
+			lx += 12
+			ly -= 12
+		if area_id == "ancha":
+			lx -= 48
+			ly += 14
+		if area_id == "bunda":
+			ly += 10
+		if area_id == "sadalsuud":
+			lx -= 68
+			ly -= 6
+		if area_id == "albali":
+			ly += 8
+		_label(lx, ly, label, _col("brass_hi") if playable else Color(0.38, 0.30, 0.18, 1))
+	_label(584, 72, "AQUARIUS", _col("brass_hi"))
+	_label(584, 92, "PARCHMENT CHART", _col("brass"))
+	_label(584, 120, "GOLD LINES ARE", _col("brass"))
+	_label(584, 136, "ROADS AND LOCKS", _col("brass"))
+	_label(584, 164, "PALE CURVES ARE", _col("brass"))
+	_label(584, 180, "THE WATER JAR", _col("brass"))
+	_label(584, 208, "FAINT STARS ARE", _col("brass"))
+	_label(584, 224, "ROAD SEALED", _col("brass"))
+	_label(584, 252, "DUNGEON MARKS", _col("brass"))
+	_label(584, 268, "SIT AS DARK CUBES", _col("brass"))
+	_label(584, 300, "HOVER FOR LORE", _col("brass"))
+	_label(584, 318, "WILLOW WEALD", Color(0.55, 0.62, 0.42, 1))
+	_label(584, 332, "CEDAR CROWN", Color(0.50, 0.58, 0.52, 1))
+	_label(584, 346, "BRASS VEIN", Color(0.62, 0.46, 0.34, 1))
+	_label(584, 360, "REED FLATS", Color(0.46, 0.58, 0.60, 1))
 
 
-func _draw_continent() -> void:
-	_label(20, 40, "TIER 3  TWELVE KINGDOMS", _col("brass"))
-	var land := PackedVector2Array([
-		Vector2(360, 36), Vector2(470, 48), Vector2(560, 90), Vector2(620, 150),
-		Vector2(640, 230), Vector2(600, 300), Vector2(520, 350), Vector2(400, 390),
-		Vector2(280, 372), Vector2(180, 340), Vector2(120, 270), Vector2(110, 190),
-		Vector2(150, 120), Vector2(230, 70), Vector2(310, 44),
-	])
-	draw_colored_polygon(land, Color(0.28, 0.4, 0.28, 1))
-	draw_polyline(land + PackedVector2Array([land[0]]), Color(0.78, 0.7, 0.42, 1), 2.0)
-	for pin in AquariusRules.map_doc().get("continent_pins", []):
-		var kingdom := AquariusRules.kingdom(str(pin["id"]))
-		var at := Vector2(float(pin["x"]), float(pin["y"]))
-		var playable := bool(kingdom.get("playable", false))
-		draw_circle(at, 5, _col("brass_hi") if playable else Color(0.55, 0.5, 0.4, 1))
-		_label(int(at.x) + 8, int(at.y) - 6, str(kingdom.get("name", pin["id"])).to_upper(), _col("brass_hi") if playable else _col("brass"))
-	_label(20, 372, "AQUARIUS OPEN   OTHERS COMING SOON", _col("brass"))
+func _draw_edges() -> void:
+	for edge in AquariusRules.map_doc().get("constellation_edges", []):
+		if typeof(edge) != TYPE_ARRAY or edge.size() < 2:
+			continue
+		var a := _area_pos(str(edge[0]))
+		var b := _area_pos(str(edge[1]))
+		draw_line(a, b, Color(0.78, 0.64, 0.32, 0.85), 1.5)
+
+
+func _draw_streams() -> void:
+	for stream in AquariusRules.map_doc().get("water_streams", []):
+		if typeof(stream) != TYPE_ARRAY or stream.size() < 2:
+			continue
+		var pts := PackedVector2Array()
+		for area_id in stream:
+			pts.append(_area_pos(str(area_id)))
+		if pts.size() >= 2:
+			draw_polyline(pts, Color(0.42, 0.62, 0.70, 0.7), 2.0)
+
+
+func _draw_hover() -> void:
+	if hover_id == "":
+		return
+	var text := ""
+	if hover_id.begins_with("area_"):
+		var area_id := hover_id.trim_prefix("area_")
+		text = AquariusRules.settlement_lore(area_id)
+		var row := AquariusRules.area(area_id)
+		if not bool(row.get("playable", true)):
+			text = "%s  %s" % [text, AquariusRules.road_sealed_note()]
+	elif hover_id.begins_with("dungeon_"):
+		var dungeon := _dungeon(hover_id.trim_prefix("dungeon_"))
+		text = str(dungeon.get("name", "")) + "  " + str(dungeon.get("lore", ""))
+	elif hover_id.begins_with("biome_"):
+		text = str(_biome(hover_id.trim_prefix("biome_")).get("lore", ""))
+	if text != "":
+		_label(20, 356, text.substr(0, 70), _col("brass"))
+
+
+func _wash(nx: float, ny: float, radius: float, color: Color) -> void:
+	draw_circle(_chart(nx, ny), radius, color)
+
+
+func _chart(nx: float, ny: float) -> Vector2:
+	return Vector2(56.0 + nx * 500.0, 64.0 + ny * 300.0)
+
+
+func _area_pos(area_id: String) -> Vector2:
+	var row := AquariusRules.area(area_id)
+	if row.has("nx") and row.has("ny"):
+		return _chart(float(row["nx"]), float(row["ny"]))
+	return Vector2(float(row.get("kingdom_x", 0)), float(row.get("kingdom_y", 0)))
+
+
+func _dungeon(dungeon_id: String) -> Dictionary:
+	for row in AquariusRules.map_doc().get("dungeons", []):
+		if str(row.get("id", "")) == dungeon_id:
+			return row
+	return {}
+
+
+func _biome(biome_id: String) -> Dictionary:
+	for row in AquariusRules.map_doc().get("biomes", []):
+		if str(row.get("id", "")) == biome_id:
+			return row
+	return {}
 
 
 func _glyph_color(ch: String, kind: String) -> Color:

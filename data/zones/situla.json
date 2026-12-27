@@ -35,6 +35,18 @@
       "x": 39,
       "y": 13,
       "to": "zone:reed_flats"
+    },
+    {
+      "id": "south_saint_caelum",
+      "x": 18,
+      "y": 39,
+      "to": "zone:saint_caelum"
+    },
+    {
+      "id": "south_saint_caelum_b",
+      "x": 19,
+      "y": 39,
+      "to": "zone:saint_caelum"
     }
   ],
   "rows": [
@@ -76,8 +88,8 @@
     "x,,,,,,,,,,,ddddd,,,T,,,,,T,,,,,,,,,,,,x",
     "xI,,,,,,,R,,,,,,,,,,,,,,,,,,,,,,,,,,,,,x",
     "x,,,,,,,,,,I,,,,,,,,,,,,,,,,,,,,,,,,,,,x",
-    "x,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,x",
-    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    "x,,,,,,,,,,,,,,,,,dd,,,,,,,,,,,,,,,,,,,x",
+    "xxxxxxxxxxxxxxxxxxddxxxxxxxxxxxxxxxxxxxx"
   ],
   "spawn": {
     "x": 18,

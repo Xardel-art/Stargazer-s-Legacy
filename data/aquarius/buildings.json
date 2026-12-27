@@ -131,6 +131,32 @@
       "return_x": 8,
       "return_y": 21,
       "footprint": [[6,16],[7,16],[8,16],[9,16],[10,16],[6,17],[7,17],[8,17],[9,17],[10,17],[6,18],[7,18],[8,18],[9,18],[10,18],[6,19],[7,19],[8,19],[9,19],[10,19]]
+    },
+    {
+      "id": "saint_caelum_chapel",
+      "exterior_zone": "saint_caelum",
+      "sprite": "res://assets/art/aquarius/buildings/saint_caelum_chapel_large.png",
+      "x": 12,
+      "y": 6,
+      "door_x": 12,
+      "door_y": 8,
+      "interior_zone": "saint_caelum_chapel",
+      "return_x": 12,
+      "return_y": 9,
+      "footprint": [[10,4],[11,4],[12,4],[13,4],[14,4],[10,5],[11,5],[12,5],[13,5],[14,5],[10,6],[11,6],[12,6],[13,6],[14,6],[10,7],[11,7],[12,7],[13,7],[14,7],[10,8],[11,8],[13,8],[14,8]]
+    },
+    {
+      "id": "saint_caelum_dormitory",
+      "exterior_zone": "saint_caelum",
+      "sprite": "res://assets/art/aquarius/buildings/saint_caelum_dormitory_large.png",
+      "x": 6,
+      "y": 12,
+      "door_x": 6,
+      "door_y": 13,
+      "interior_zone": "saint_caelum_dormitory",
+      "return_x": 6,
+      "return_y": 14,
+      "footprint": [[4,10],[5,10],[6,10],[7,10],[8,10],[4,11],[5,11],[6,11],[7,11],[8,11],[4,12],[5,12],[6,12],[7,12],[8,12],[4,13],[5,13],[7,13],[8,13]]
     }
   ]
 }

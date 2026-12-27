@@ -163,6 +163,24 @@ static func landmark_path(zone_id: String, kind: String, x: int) -> String:
 	return ""
 
 
+static func parish_prop_path(role: String) -> String:
+	match role:
+		"smoke":
+			return "res://assets/art/aquarius/props/parish_smoke.png"
+		"bench":
+			return "res://assets/art/aquarius/props/parish_bench_overturned.png"
+		"shroud":
+			return "res://assets/art/aquarius/props/parish_shroud.png"
+		"dummy":
+			return "res://assets/art/aquarius/props/parish_dummy.png"
+		"firewood":
+			return "res://assets/art/aquarius/props/parish_firewood.png"
+		"medallion":
+			return "res://assets/art/aquarius/props/parish_medallion.png"
+		_:
+			return ""
+
+
 static func person_path(role: String) -> String:
 	match role:
 		"greeter":
@@ -177,7 +195,7 @@ static func person_path(role: String) -> String:
 			return "res://assets/art/characters/npc_innkeeper.png"
 		"shrine":
 			return "res://assets/art/characters/npc_shrine.png"
-		"sluicewright", "cupbearer", "reedborn", "cisternkin", "warden", "customs", "villager", "guard":
+		"sluicewright", "cupbearer", "reedborn", "cisternkin", "warden", "customs", "villager", "guard", "aldric", "aldric_fallen", "garret", "cinderella", "cinderella_child", "milo", "tessa", "shrine_keeper":
 			return L3Look.path(L3Look.npc_stem(role), "s")
 		_:
 			return "res://assets/art/characters/npc_greeter.png"
