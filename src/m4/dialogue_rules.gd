@@ -50,7 +50,7 @@ static func greeting(session: Dictionary, role: String) -> String:
 	var row := npc(role)
 	var text := str(row.get("greeting", "Well met."))
 	if PrologueRules.has_medallion(session) and role in ["villager", "cupbearer", "sluicewright", "reedborn", "cisternkin", "shrine_keeper"]:
-		text = "%s You are carrying a piece of blackened brass. Ask me about the {blackened medallion} if you want to know more." % text
+		text = "%s Wait—that's blackened brass you're carrying. Show me the {blackened medallion} if you want to ask about it." % text
 	discover_from_text(session, role, text)
 	return text
 
@@ -128,18 +128,18 @@ static func services(session: Dictionary, role: String) -> Array:
 	var stage := PrologueRules.stage(session)
 	if role in ["aldric"] and stage == "v1":
 		if bool(session["world"].get("kindness_done", false)):
-			out.append({"id": "trait_talk", "label": "Ask about yourself"})
+			out.append({"id": "trait_talk", "label": "Talk about yourself"})
 		else:
 			out.append({"id": "kindness_hint", "label": "Ask how to help"})
 	if role == "aldric" and stage == "v2" and PrologueRules.chores_complete(session):
 		out.append({"id": "leaning", "label": "Choose afternoon"})
 	if role == "aldric" and stage == "v4":
-		out.append({"id": "firewood", "label": "Take woodpath"})
+		out.append({"id": "firewood", "label": "Go gather firewood"})
 	if role == "garret" and stage == "v3":
 		out.append({"id": "spar", "label": "Spar / Practice"})
 		out.append({"id": "train", "label": "Train skill"})
 	if role == "cinderella" and stage == "v2":
-		out.append({"id": "willow", "label": "Walk to willow"})
+		out.append({"id": "willow", "label": "Walk to Willow Creek"})
 	if PrologueRules.has_medallion(session) and role in ["shrine_keeper", "villager", "cupbearer", "sluicewright", "reedborn", "cisternkin"]:
 		out.append({"id": "show_medallion", "label": "Show Medallion"})
 	if role in ["sluicewright", "cupbearer"]:

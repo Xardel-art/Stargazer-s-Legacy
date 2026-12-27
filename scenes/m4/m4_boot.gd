@@ -454,6 +454,8 @@ func _begin(state: Dictionary) -> void:
 
 func _begin_prologue(state: Dictionary) -> void:
 	PrologueRules.begin(state)
+	if typeof(state.get("party")) == TYPE_ARRAY and not state["party"].is_empty():
+		_refill_mana(state["party"][0])
 	_begin(state)
 
 

@@ -2,27 +2,105 @@
   "$schema": "schemas/aquarius_prologue.schema.json",
   "id": "saint_caelum_prologue",
   "default_name": "ROWAN",
-  "name_choices": ["ROWAN", "ASH", "LENA", "TOMAS"],
-  "appearance_choices": ["REED CLOAK", "PARISH LINEN", "TRAVEL GREY"],
-  "hair_styles": ["SHORT", "CROP", "TIED", "LONG"],
-  "hair_colors": ["INK", "CHESTNUT", "AUBURN", "FLAX"],
-  "skin_tones": ["FAIR", "WARM", "OLIVE", "DEEP"],
-  "tunic_palettes": ["PARISH LINEN", "REED CLOAK", "TRAVEL GREY", "NAVY WOOL"],
+  "name_choices": [
+    "ROWAN",
+    "ASH",
+    "LENA",
+    "TOMAS"
+  ],
+  "appearance_choices": [
+    "REED CLOAK",
+    "PARISH LINEN",
+    "TRAVEL GREY"
+  ],
+  "hair_styles": [
+    "SHORT",
+    "CROP",
+    "TIED",
+    "LONG"
+  ],
+  "hair_colors": [
+    "INK",
+    "CHESTNUT",
+    "AUBURN",
+    "FLAX"
+  ],
+  "skin_tones": [
+    "FAIR",
+    "WARM",
+    "OLIVE",
+    "DEEP"
+  ],
+  "tunic_palettes": [
+    "PARISH LINEN",
+    "REED CLOAK",
+    "TRAVEL GREY",
+    "NAVY WOOL"
+  ],
   "trait_choices": [
-    {"id": "trait_far_sight", "label": "WATCH THE GATE"},
-    {"id": "trait_forged_body", "label": "CARRY THE WATER"},
-    {"id": "trait_mana_reader", "label": "LISTEN TO THE BELLS"},
-    {"id": "trait_wanderer", "label": "ASK ABOUT THE ROAD"}
+    {
+      "id": "trait_far_sight",
+      "label": "WATCH THE GATE"
+    },
+    {
+      "id": "trait_forged_body",
+      "label": "CARRY THE WATER"
+    },
+    {
+      "id": "trait_mana_reader",
+      "label": "LISTEN TO THE BELLS"
+    },
+    {
+      "id": "trait_wanderer",
+      "label": "ASK ABOUT THE ROAD"
+    }
   ],
   "leanings": [
-    {"id": "scriptorium", "label": "CHAPEL SCRIPTORIUM", "stat": "int", "line": "Your fingers end up stained with ink, and Father Aldric gives you a quiet nod of approval."},
-    {"id": "workshop", "label": "PARISH WORKSHOP", "stat": "str", "line": "You shave the wood cleanly with the plane while Brother Garret checks the blade's edge."},
-    {"id": "garden", "label": "HERB GARDEN", "stat": "con", "line": "Your hands smell of mint and damp soil. It is quiet work, and it feels good to be useful."},
-    {"id": "creek", "label": "WILLOW CREEK", "stat": "dex", "line": "Cinderella laughs as you skip stones across the water, and you both head back with soaked hems."}
+    {
+      "id": "scriptorium",
+      "label": "CHAPEL SCRIPTORIUM",
+      "stat": "int",
+      "line": "Your fingers end up stained with ink, and Father Aldric gives you a quiet nod of approval."
+    },
+    {
+      "id": "workshop",
+      "label": "PARISH WORKSHOP",
+      "stat": "str",
+      "line": "You shave the wood cleanly with the plane while Brother Garret checks the blade's edge."
+    },
+    {
+      "id": "garden",
+      "label": "HERB GARDEN",
+      "stat": "con",
+      "line": "Your hands smell of mint and damp soil. It is quiet work, and it feels good to be useful."
+    },
+    {
+      "id": "creek",
+      "label": "WILLOW CREEK",
+      "stat": "dex",
+      "line": "Cinderella laughs as you skip stones across the water, and you both head back with soaked hems."
+    }
   ],
-  "weapons": ["sword", "dagger", "spear", "axe", "mace", "warhammer", "bow", "staff", "unarmed"],
-  "runes": ["fire", "shape", "ward"],
-  "combo": ["fire", "shape"],
+  "weapons": [
+    "sword",
+    "dagger",
+    "spear",
+    "axe",
+    "mace",
+    "warhammer",
+    "bow",
+    "staff",
+    "unarmed"
+  ],
+  "runes": [
+    "fire",
+    "shape",
+    "ward"
+  ],
+  "combo": [
+    "fire",
+    "shape"
+  ],
   "combo_id": "combo_fire_shape",
   "quest_id": "ashes_of_the_scorched_moon",
   "quest_name": "Ashes of the Scorched Moon",
@@ -57,7 +135,7 @@
     ],
     "v4_cinderella": [
       "Cinderella",
-      "Remember when we carved our initials into that beam last spring? They're still there.",
+      "Remember when we carved our initials into that beam? They're still there.",
       "One of these days I'm going to see the coast. Not today, though—today I still have bread to bake."
     ],
     "v4_milo": [
@@ -91,36 +169,54 @@
   "npc": {
     "aldric": {
       "name": "Father Aldric",
-      "idle": ["The kettle is on, so sit down and rest if you like.", "Watch that chapel step—it still dips on the left side."]
+      "idle": [
+        "The kettle is on, so sit down and rest if you like.",
+        "Watch that chapel step—it still dips on the left side."
+      ]
     },
     "garret": {
       "name": "Brother Garret",
-      "idle": ["Keep your feet under you before you commit to a swing.", "A dull blade only teaches you bad habits."]
+      "idle": [
+        "Keep your feet under you before you commit to a swing.",
+        "A dull blade only teaches you bad habits."
+      ]
     },
     "cinderella": {
       "name": "Cinderella",
-      "idle": ["There's fresh bread in the kitchen if you're hungry.", "Sadalsuud and the coast can wait a little longer."]
+      "idle": [
+        "There's fresh bread in the kitchen if you're hungry.",
+        "Sadalsuud and the coast can wait a little longer."
+      ]
     },
     "milo": {
       "name": "Milo",
-      "idle": ["I hid my best marble by the well-stone so nobody takes it.", "Tessa keeps saying I cheat at marbles, and I definitely don't."]
+      "idle": [
+        "I hid my best marble by the well-stone so nobody takes it.",
+        "Tessa keeps saying I cheat at marbles, and I definitely don't."
+      ]
     },
     "tessa": {
       "name": "Tessa",
-      "idle": ["The hens already recognize your footsteps.", "If you catch Milo climbing the roof beam again, tell Father Aldric."]
+      "idle": [
+        "The hens already recognize your footsteps.",
+        "If you catch Milo climbing the roof beam again, tell Father Aldric."
+      ]
     },
     "shrine_keeper": {
       "name": "Shrine-Keeper Olya",
-      "unknown": ["That may be an old parish token, and the brass is older than it looks.", "I would not wear a piece like that to market."],
+      "unknown": [
+        "That may be an old parish token, and the brass is older than it looks.",
+        "I would not wear a piece like that to market."
+      ],
       "known": [
         "That mark is not work of the Aureate See.",
-        "It shows a crescent over a cracked sun, which is older lunar work from before Tiamat.",
+        "It shows a crescent over a cracked sun—older lunar work from before the Tiamat calendar.",
         "The See keeps vaults in Skat, and the archives in Sadachbia may know the stamp."
       ]
     },
     "villager_motif": [
       "I have never seen that stamp before.",
-      "It looks like old brass, and it could even be a buckle."
+      "It looks like old brass—maybe an old belt buckle?"
     ]
   },
   "codex": [

@@ -22,6 +22,7 @@ static func run(_balance: Dictionary) -> Array:
 	boot._confirm_creation_look()
 	boot._open_dialogue("aldric")
 	_ok(boot._dialogue != null and boot._dialogue.open, "dialogue open", failed)
+	boot._dialogue.finish_typewriter()
 	_ok(str(boot._chrome.mode) == "talk", "talk mode", failed)
 	var ids: Array = []
 	for row in boot._dialogue.targets():
@@ -31,6 +32,7 @@ static func run(_balance: Dictionary) -> Array:
 	var topics: Array = DialogueRules.visible_topics(Game.session, "aldric")
 	_ok(topics.size() >= 1, "discovered topics", failed)
 	boot._dialogue.ask("saint_caelum")
+	boot._dialogue.finish_typewriter()
 	_ok(boot._dialogue.transcript.size() >= 3, "topic answer appended", failed)
 	var keyword_hit := false
 	for row in boot._dialogue.targets():
@@ -41,6 +43,7 @@ static func run(_balance: Dictionary) -> Array:
 	_ok(not boot._dialogue.open, "enter goodbye", failed)
 	boot.skip_to_situla(0)
 	boot._open_dialogue("shrine_keeper")
+	boot._dialogue.finish_typewriter()
 	_ok(boot._dialogue.open, "shrine talk", failed)
 	var services: Array = DialogueRules.services(Game.session, "shrine_keeper")
 	var show := false

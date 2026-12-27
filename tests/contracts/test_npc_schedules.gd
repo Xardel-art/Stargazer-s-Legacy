@@ -90,7 +90,7 @@ static func run(_balance: Dictionary) -> Array:
 	_ok(str(quest_lines[1]).contains("Raiders"), "quest beats schedule", failed)
 	session["world"]["drying_locks"] = "none"
 	var evening: Array = ScheduleRules.dialogue_for("npc_situla_bren", 1080, session)
-	_ok(str(evening[1]).contains("Wheel can rest"), "evening schedule line", failed)
+	_ok(str(evening[1]).to_lower().contains("wheel can rest"), "evening schedule line", failed)
 	var idle: Array = ScheduleRules.dialogue_for("npc_situla_bren", 600, session)
 	_ok(str(idle[1]).contains("lower locks"), "work idle line", failed)
 	var halda: Array = ScheduleRules.dialogue_for("npc_situla_halda", 600, session)

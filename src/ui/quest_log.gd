@@ -9,7 +9,7 @@ var selected_id := ""
 var list_scroll := 0
 var detail_scroll := 0
 
-const PANEL := Rect2i(24, 20, 720, 392)
+const PANEL := Rect2i(24, 88, 720, 332)
 
 
 func _ready() -> void:
@@ -143,14 +143,17 @@ func _draw() -> void:
 	if not open:
 		return
 	draw_rect(Rect2(0, 0, 768, 432), Color(0.05, 0.04, 0.05, 0.55), true)
-	PixelChrome.panel(self, PANEL, DataIndex.art["palette"], false)
+	UiKit.draw_quest_frame(self, Rect2(PANEL))
+	draw_rect(Rect2(PANEL.position.x + 18, PANEL.position.y + 46, PANEL.size.x - 36, PANEL.size.y - 64), Color(0.07, 0.06, 0.07, 0.84), true)
 	var snap := _snap()
-	_label(PANEL.position.x + 16, PANEL.position.y + 12, "QUEST LOG", _col("brass_hi"))
+	_label(PANEL.position.x + 20, PANEL.position.y + 16, "QUEST LOG", _col("brass_hi"))
 	var header := str(snap.get("header", "")).to_upper()
 	var header_lines := PixelFont.wrap(header, 640)
 	if header_lines.size() > 0:
-		_small(PANEL.position.x + 16, PANEL.position.y + 30, header_lines[0], _col("brass"))
-	_label(PANEL.position.x + PANEL.size.x - 36, PANEL.position.y + 12, "[X]", _col("brass_hi"))
+		_small(PANEL.position.x + 20, PANEL.position.y + 32, header_lines[0], _col("brass"))
+	var close_rect := Rect2(PANEL.position.x + PANEL.size.x - 44, PANEL.position.y + 10, 28, 22)
+	UiKit.draw_button(self, close_rect, "hover" if hover_id == "close" else "normal")
+	_label(PANEL.position.x + PANEL.size.x - 38, PANEL.position.y + 14, "[X]", _col("brass_hi"))
 	draw_rect(Rect2(PANEL.position.x + 252, PANEL.position.y + 52, 1, PANEL.size.y - 68), _col("brass"), true)
 	for row in list_layout():
 		var rect: Rect2 = row["rect"]
@@ -169,7 +172,7 @@ func _quest_row(x: int, y: int, quest: Dictionary, active: bool) -> void:
 	var id := str(quest.get("id", ""))
 	var hot := selected_id == id or hover_id == "quest_%s" % id
 	if hot:
-		draw_rect(Rect2(x, y, 228, 22), Color(0.18, 0.16, 0.14, 1), true)
+		UiKit.draw_button(self, Rect2(x, y, 228, 22), "hover" if hover_id == "quest_%s" % id else "pressed")
 	var prefix := "> " if hot else "  "
 	var mark := "" if active else " +"
 	var title := prefix + str(quest.get("name", "")).to_upper() + mark

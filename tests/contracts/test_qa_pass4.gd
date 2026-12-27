@@ -42,10 +42,12 @@ static func _test_dialogue_autoscroll(failed: Array) -> void:
 	_ready_parish(boot)
 	boot._open_dialogue("aldric")
 	_ok(boot._dialogue != null and boot._dialogue.open, "dialogue open", failed)
+	boot._dialogue.finish_typewriter()
 	_ok(int(boot._dialogue.scroll) == 0, "greeting starts at top", failed)
 	var topics := ["saint_caelum", "cinderella", "aureate_see", "crusaders", "situla", "sadalsuud", "latest_rumors", "little_advice"]
 	for topic_id in topics:
 		boot._dialogue.ask(str(topic_id))
+		boot._dialogue.finish_typewriter()
 	_ok(boot._dialogue.transcript.size() >= 9, "transcript overflowed", failed)
 	_ok(int(boot._dialogue.scroll) > 0, "scroll advanced to latest", failed)
 	_ok(boot._dialogue.latest_visible(), "latest response visible", failed)
