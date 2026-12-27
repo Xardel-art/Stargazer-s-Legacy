@@ -12,8 +12,15 @@ static func stem_for(npc_id: String, role: String) -> String:
 	return ScheduleRules.stem_for(npc_id, role)
 
 
-static func apply(sprite: Sprite2D, npc_id: String, role: String, facing: String) -> void:
+static func apply(sprite: Sprite2D, npc_id: String, role: String, facing: String, walking: bool = false, step_t: float = 0.0) -> void:
 	if sprite == null:
+		return
+	var cast_id := Cast96.id_for_npc(npc_id, role)
+	if cast_id != "" and Cast96.apply(sprite, cast_id, facing, walking, step_t):
+		if npc_id == "npc_situla_pip":
+			sprite.scale = Vector2(0.78, 0.78)
+		else:
+			sprite.scale = Vector2.ONE
 		return
 	var stem := stem_for(npc_id, role)
 	var tex := texture_for(npc_id, stem, facing)

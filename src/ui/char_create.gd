@@ -213,7 +213,7 @@ func _draw_preview() -> void:
 	_label(box.position.x + 12, box.position.y + 10, "L3 PREVIEW", _col("brass"))
 	var tex := PlayerLook.preview(preview_session())
 	if tex != null:
-		var scale := 3
+		var scale := 2 if tex.get_width() >= 96 else 3
 		var w := tex.get_width() * scale
 		var h := tex.get_height() * scale
 		var at := Vector2(box.position.x + int((box.size.x - w) / 2.0), box.position.y + 40)

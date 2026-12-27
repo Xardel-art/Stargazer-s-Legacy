@@ -195,7 +195,7 @@ func place_markers(cells: Array) -> void:
 			if sprite.texture != null:
 				sprite.position = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
 		sprite.name = "Sprite"
-		if role in ["milo", "tessa", "cinderella_child"]:
+		if role in ["milo", "tessa", "cinderella_child"] and not Cast96.has_id(Cast96.id_for_role(role)):
 			sprite.scale = Vector2(0.78, 0.78)
 		if role.ends_with("_fallen"):
 			sprite.modulate = Color(0.78, 0.72, 0.68, 1)
@@ -581,9 +581,7 @@ func _place(t: float, a: Vector2i, b: Vector2i, elevation: int) -> void:
 	var my := lerpf(float(a.y), float(b.y), t)
 	var foot := IsoMath.project(mx, my, elevation, _origin, Balance.data)
 	_host.position = Vector2(roundf(foot.x), roundf(foot.y))
-	PlayerLook.apply(_sprite, Game.session, _facing)
-	if _sprite != null:
-		_sprite.offset = FigureAnim.bob_offset(_stepping, t)
+	PlayerLook.apply(_sprite, Game.session, _facing, _stepping, t)
 	_bob_npcs()
 
 
@@ -1279,5 +1277,5 @@ func _bob_npcs() -> void:
 		var facing := str(child.get_meta("facing", "se"))
 		var stem := L3Look.npc_stem(str(child.get_meta("role", "")))
 		if stem != "":
-			L3Look.apply(sprite, stem, facing)
-		sprite.offset = FigureAnim.bob_offset(false, 0.0)
+			L3Look.apply(sprite, stem, facing, false, 0.0)
+		sprite.offset = Vector2.ZERO

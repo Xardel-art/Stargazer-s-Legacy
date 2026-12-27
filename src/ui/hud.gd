@@ -108,13 +108,17 @@ func _vitals(vm: Dictionary, layout: Dictionary) -> void:
 	PixelFont.draw(self, Vector2i(label_x, int(label_ys[1])), mana_label, _c("brass_hi"))
 	var hp_value_x := label_x + PixelFont.width(hp_label) + 8
 	var mana_value_x := label_x + PixelFont.width(mana_label) + 8
-	PixelFont.draw(self, Vector2i(hp_value_x, int(label_ys[0]) + 2), "%d/%d" % [int(hp["current"]), int(hp["max"])], _c("brass"), 1)
-	PixelFont.draw(self, Vector2i(mana_value_x, int(label_ys[1]) + 2), "%d/%d" % [int(mana["current"]), int(mana["max"])], _c("brass"), 1)
-	var bar := Rect2(int(layout["bar_x"]), int(bar_ys[0]), int(layout["bar_w"]), int(layout["bar_h"]))
+	var hp_text := "%d/%d" % [int(hp["current"]), int(hp["max"])]
+	var mana_text := "%d/%d" % [int(mana["current"]), int(mana["max"])]
+	PixelFont.draw(self, Vector2i(hp_value_x, int(label_ys[0]) + 2), hp_text, _c("brass"), 1)
+	PixelFont.draw(self, Vector2i(mana_value_x, int(label_ys[1]) + 2), mana_text, _c("brass"), 1)
+	var text_end := maxi(hp_value_x + PixelFont.width(hp_text, 1), mana_value_x + PixelFont.width(mana_text, 1))
+	var bar_x := maxi(int(layout["bar_x"]), text_end + 8)
+	var bar := Rect2(bar_x, int(bar_ys[0]), int(layout["bar_w"]), int(layout["bar_h"]))
 	var hp_frac := 0.0 if int(hp["max"]) <= 0 else float(hp["current"]) / float(hp["max"])
 	_bar(bar, hp_frac, _c("hp"), _c("hp_dark"), [])
 	var mana_frac := 0.0 if int(mana["max"]) <= 0 else float(mana["current"]) / float(mana["max"])
-	_bar(Rect2(int(layout["bar_x"]), int(bar_ys[1]), int(layout["bar_w"]), int(layout["bar_h"])), mana_frac, _c("cyan"), _c("slate_mid"), [])
+	_bar(Rect2(bar_x, int(bar_ys[1]), int(layout["bar_w"]), int(layout["bar_h"])), mana_frac, _c("cyan"), _c("slate_mid"), [])
 	_retaliation_pips(layout)
 
 

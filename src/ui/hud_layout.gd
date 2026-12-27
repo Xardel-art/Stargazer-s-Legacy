@@ -47,7 +47,7 @@ static func anchor(layout: Dictionary, id: String) -> Rect2i:
 
 static func _compact() -> Dictionary:
 	return {
-		"vitals": Rect2i(4, 4, 248, 88),
+		"vitals": Rect2i(4, 4, 268, 88),
 		"hp": Rect2i(4, 4, 232, 24),
 		"strain": Rect2i(4, 28, 232, 20),
 		"stream": Rect2i(4, 48, 232, 28),
@@ -57,7 +57,7 @@ static func _compact() -> Dictionary:
 		"vial": Rect2i(0, 0, 0, 0),
 		"clock": Rect2i(314, 348, 140, 22),
 		"slots": _slots(96, 30, 6, 398),
-		"bar_x": 112,
+		"bar_x": 128,
 		"bar_w": 112,
 		"bar_h": 6,
 		"bar_ys": [14, 40, 66],
@@ -71,7 +71,7 @@ static func _compact() -> Dictionary:
 
 static func _roomy() -> Dictionary:
 	return {
-		"vitals": Rect2i(12, 12, 300, 112),
+		"vitals": Rect2i(12, 12, 320, 112),
 		"hp": Rect2i(12, 12, 292, 28),
 		"strain": Rect2i(12, 40, 292, 28),
 		"stream": Rect2i(12, 68, 292, 44),
@@ -81,7 +81,7 @@ static func _roomy() -> Dictionary:
 		"vial": Rect2i(0, 0, 0, 0),
 		"clock": Rect2i(304, 344, 160, 24),
 		"slots": _slots(80, 48, 8, 376),
-		"bar_x": 136,
+		"bar_x": 156,
 		"bar_w": 152,
 		"bar_h": 8,
 		"bar_ys": [18, 48, 78],

@@ -40,4 +40,4 @@ static func bob_offset(stepping: bool, step_t: float) -> Vector2:
 static func walk_frame(stepping: bool, step_t: float) -> int:
 	if not stepping:
 		return 0
-	return 1 if step_t >= 0.5 else 0
+	return clampi(int(floor(clampf(step_t, 0.0, 0.999) * 4.0)), 0, 3)

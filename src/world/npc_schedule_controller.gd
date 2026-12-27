@@ -292,7 +292,7 @@ func _tick_walk(actor: Dictionary, delta: float, npc_id: String) -> void:
 		var t := clampf(float(actor["t"]), 0.0, 1.0)
 		var foot := IsoMath.project(lerpf(float(from_tile.x), float(nxt.x), t), lerpf(float(from_tile.y), float(nxt.y), t), 0, _boot._room.board_origin(), Balance.data)
 		host.position = Vector2(roundf(foot.x), roundf(foot.y))
-		_apply_look(actor, IsoMath.facing_from_delta(nxt - from_tile))
+		_apply_look(actor, IsoMath.facing_from_delta(nxt - from_tile), true, t)
 	var moved := maxf(0.0, minf(float(actor["t"]), 1.0) - prev_t)
 	actor["window_time"] = float(actor.get("window_time", 0.0)) + delta
 	actor["window_disp"] = float(actor.get("window_disp", 0.0)) + moved
@@ -518,14 +518,14 @@ func _place_host(actor: Dictionary) -> void:
 	host.position = Vector2(roundf(foot.x), roundf(foot.y))
 
 
-func _apply_look(actor: Dictionary, facing: String) -> void:
+func _apply_look(actor: Dictionary, facing: String, walking: bool = false, step_t: float = 0.0) -> void:
 	var host: Node2D = actor.get("host")
 	if host == null or not is_instance_valid(host):
 		return
 	var sprite := host.get_node_or_null("Sprite") as Sprite2D
 	if sprite == null:
 		return
-	NpcLook.apply(sprite, str(actor.get("npc_id", "")), str(actor.get("role", "")), facing)
+	NpcLook.apply(sprite, str(actor.get("npc_id", "")), str(actor.get("role", "")), facing, walking, step_t)
 
 
 func _set_zzz(actor: Dictionary, on: bool) -> void:
