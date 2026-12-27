@@ -31,9 +31,10 @@ var _host: Node2D
 var _sprite: Sprite2D
 var _marker: Sprite2D
 var _bounds := Rect2()
-var camera_follow := true
+var camera_follow := false
 var hover_cell := Vector2i(-1, -1)
 var hover_kind := ""
+var _pointer := Vector2(-1, -1)
 
 
 func setup(zone: Dictionary) -> void:
@@ -54,7 +55,7 @@ func setup(zone: Dictionary) -> void:
 	_tiles_per_second = Formulas.exploration_tiles_per_second(Balance.data) * GameSettings.walk_pace()
 	_build()
 	_place(1.0, _tile, _tile, _elev(_tile))
-	_camera.position = IsoMath.clamp_camera(_foot(_tile, _elev(_tile)), _bounds, _view())
+	_camera.position = IsoMath.clamp_camera(_foot(_tile, _elev(_tile)), _camera_bounds(), _view())
 	if is_inside_tree():
 		_camera.make_current()
 
@@ -85,12 +86,12 @@ func _process(delta: float) -> void:
 		else:
 			_place(_step_t, _step_from, _step_to, _elev(_step_from) if _step_t < 0.5 else _elev(_step_to))
 	_update_marker()
+	_edge_pan(delta)
 	if camera_follow:
 		var nxt := IsoMath.soft_follow(_camera.position, _host.position)
-		_camera.position = IsoMath.clamp_camera(nxt, _bounds, _view())
+		_camera.position = IsoMath.clamp_camera(nxt, _camera_bounds(), _view())
 	else:
-		_edge_pan()
-		_camera.position = IsoMath.clamp_camera(_camera.position, _bounds, _view())
+		_camera.position = IsoMath.clamp_camera(_camera.position, _camera_bounds(), _view())
 
 
 func cell() -> Vector2i:
@@ -146,7 +147,7 @@ func warp_to(at: Vector2i) -> void:
 	_tile = at
 	_place(1.0, at, at, _elev(at))
 	if _camera != null:
-		_camera.position = IsoMath.clamp_camera(_foot(at, _elev(at)), _bounds, _view())
+		_camera.position = IsoMath.clamp_camera(_foot(at, _elev(at)), _camera_bounds(), _view())
 
 
 func char_at(at: Vector2i) -> String:
@@ -410,13 +411,32 @@ func pan_by(delta: Vector2) -> void:
 	if _camera == null:
 		return
 	camera_follow = false
-	_camera.position = IsoMath.clamp_camera(_camera.position + delta, _bounds, _view())
+	_camera.position = IsoMath.clamp_camera(_camera.position + delta, _camera_bounds(), _view())
 
 
 func recenter_camera() -> void:
-	camera_follow = true
 	if _camera != null and _host != null:
-		_camera.position = IsoMath.clamp_camera(_host.position, _bounds, _view())
+		_camera.position = IsoMath.clamp_camera(_host.position, _camera_bounds(), _view())
+
+
+func note_pointer(virtual_position: Vector2) -> void:
+	_pointer = virtual_position
+
+
+func camera_center() -> Vector2:
+	if _camera == null:
+		return Vector2.ZERO
+	return _camera.position
+
+
+func apply_edge_pan(delta: float) -> void:
+	_edge_pan(delta)
+	if _camera != null:
+		_camera.position = IsoMath.clamp_camera(_camera.position, _camera_bounds(), _view())
+
+
+func _camera_bounds() -> Rect2:
+	return _bounds.grow(48.0)
 
 
 func set_hover(cell: Vector2i, kind: String) -> void:
@@ -454,13 +474,29 @@ func force_occlusion() -> void:
 	_update_occlusion(1.0)
 
 
-func _edge_pan() -> void:
-	if _camera == null:
+func _edge_pan(delta: float) -> void:
+	if _camera == null or delta <= 0.0:
 		return
-	var mouse := get_viewport().get_mouse_position() if get_viewport() != null else Vector2(-1, -1)
-	# Edge pan is driven from boot pointer updates; keep a no-op fallback here.
-	if mouse.x < 0.0:
+	if Game.paused or Game.inventory_open:
 		return
+	var view := _view()
+	if _pointer.x < 0.0 or _pointer.y < 0.0 or _pointer.x > view.x or _pointer.y > view.y:
+		return
+	var margin := 20.0
+	var dir := Vector2.ZERO
+	if _pointer.x <= margin:
+		dir.x -= 1.0
+	elif _pointer.x >= view.x - margin:
+		dir.x += 1.0
+	if _pointer.y <= margin:
+		dir.y -= 1.0
+	elif _pointer.y >= view.y - margin:
+		dir.y += 1.0
+	if dir == Vector2.ZERO:
+		return
+	camera_follow = false
+	var speed := 220.0
+	_camera.position += dir.normalized() * speed * delta
 
 
 func _update_occlusion(delta: float) -> void:

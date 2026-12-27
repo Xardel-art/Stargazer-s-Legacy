@@ -34,7 +34,11 @@ def parish() -> None:
                 chars.append("d")
             elif 8 <= x <= 15 and 10 <= y <= 16:
                 chars.append(".")
+            elif 16 <= x <= 22 and 10 <= y <= 12:
+                chars.append("d")
             elif 16 <= x <= 20 and 13 <= y <= 17:
+                chars.append("d")
+            elif 10 <= x <= 16 and y == 16:
                 chars.append("d")
             elif 5 <= x <= 8 and 15 <= y <= 18:
                 chars.append(",")
@@ -125,10 +129,10 @@ def woods() -> None:
                 chars.append("d")
             elif x == 0 or y == 0 or x == w - 1 or y == h - 1:
                 chars.append("I")
-            elif 8 <= x <= 11 and 8 <= y <= 11:
+            elif 3 <= x <= 16 and 8 <= y <= 12:
                 chars.append("d")
-            elif (x + y) % 7 == 0:
-                chars.append("T")
+            elif 6 <= x <= 11 and y == 13:
+                chars.append("d")
             else:
                 chars.append(",")
         rows.append("".join(chars))

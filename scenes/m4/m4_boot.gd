@@ -50,6 +50,7 @@ var _create
 var _pending_use := ""
 var _pending_cell := Vector2i(-1, -1)
 var _hover_hint := ""
+var _pointer := Vector2.ZERO
 
 
 func _ready() -> void:
@@ -173,6 +174,9 @@ func press_key(key: Key) -> void:
 
 
 func _on_pointer(virtual_position: Vector2) -> void:
+	_pointer = virtual_position
+	if _room != null:
+		_room.note_pointer(virtual_position)
 	if _combat_menu != null and Game.mode == "combat":
 		_combat_menu.hover_id = _combat_menu.hit_id(virtual_position)
 		if _fight != null and _room != null:
@@ -1380,7 +1384,7 @@ func _on_wheel(up: bool) -> void:
 		_map.on_wheel(up)
 		return
 	if _dialogue != null and _dialogue.open:
-		_dialogue.topic_scroll = maxi(0, _dialogue.topic_scroll + (-1 if up else 1))
+		_dialogue.handle_wheel(up, _pointer)
 		return
 	if _journal != null and _journal.open:
 		_journal.list_scroll = maxi(0, _journal.list_scroll + (-1 if up else 1))
@@ -1607,8 +1611,7 @@ func _resolve_service(service_id: String) -> void:
 		return
 	match service_id:
 		"kindness_hint":
-			_dialogue.transcript.append({"speaker": "Father Aldric", "text": "If you want to help, gather the prayer-slates on the chapel path, or bring Cinderella the warm loaf from the kitchen bench."})
-			_dialogue.queue_redraw()
+			_dialogue.append_line("Father Aldric", "If you want to help, gather the prayer-slates on the chapel path, or bring Cinderella the warm loaf from the kitchen bench.")
 		"trait_talk":
 			_close_dialogue()
 			var traits: Array = []
@@ -2607,8 +2610,25 @@ func _after_zone_enter(zone_id: String) -> void:
 
 
 func _on_pan_drag(delta: Vector2) -> void:
-	if _room != null and not Game.paused:
-		_room.pan_by(delta)
+	if _room == null or Game.paused:
+		return
+	if _modal_blocks_camera():
+		return
+	_room.pan_by(delta)
+
+
+func _modal_blocks_camera() -> bool:
+	if _journal != null and _journal.open:
+		return true
+	if _dialogue != null and _dialogue.open:
+		return true
+	if _create != null and _create.open:
+		return true
+	if _map != null and _map.visible:
+		return true
+	if _chrome != null and str(_chrome.mode) != "":
+		return true
+	return false
 
 
 func _update_hover(virtual_position: Vector2) -> void:

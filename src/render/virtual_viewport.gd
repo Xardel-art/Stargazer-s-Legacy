@@ -20,6 +20,10 @@ var _display: TextureRect
 var _root: Control
 var _panning := false
 var _pan_last := Vector2.ZERO
+var _left_down := false
+var _left_start := Vector2.ZERO
+var _left_panning := false
+const LEFT_DRAG_PX := 6.0
 
 
 func _ready() -> void:
@@ -101,14 +105,17 @@ func _on_gui(event: InputEvent) -> void:
 	var inside := local.x >= 0.0 and local.y >= 0.0 and local.x < _display.size.x and local.y < _display.size.y
 	var virtual := to_virtual(mouse.position, _display.position, scale)
 	if event is InputEventMouseMotion:
-		if _panning and inside and scale > 0:
-			pan_drag.emit(_pan_last - virtual)
-			_pan_last = virtual
-			return
 		if inside and scale > 0:
 			pointer_moved.emit(virtual)
 		else:
 			pointer_left.emit()
+		if _left_down and not _left_panning and inside and virtual.distance_to(_left_start) > LEFT_DRAG_PX:
+			_left_panning = true
+			_panning = true
+			_pan_last = virtual
+		if _panning and inside and scale > 0:
+			pan_drag.emit(_pan_last - virtual)
+			_pan_last = virtual
 		return
 	if scale <= 0 or not (event is InputEventMouseButton):
 		return
@@ -129,15 +136,22 @@ func _on_gui(event: InputEvent) -> void:
 		return
 	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
-	if _panning:
-		return
 	if not inside:
 		virtual = Vector2(-1, -1)
 	if button.pressed:
 		if not inside:
 			return
+		_left_down = true
+		_left_panning = false
+		_left_start = virtual
 		pointer_moved.emit(virtual)
 		pointer_pressed.emit(virtual)
-		clicked.emit(virtual)
 	else:
+		if _left_panning:
+			_panning = false
+			pan_ended.emit()
+		elif _left_down and inside:
+			clicked.emit(virtual)
+		_left_down = false
+		_left_panning = false
 		pointer_released.emit(virtual)

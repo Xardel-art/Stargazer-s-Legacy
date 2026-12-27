@@ -91,10 +91,10 @@ func click_at(point: Vector2) -> String:
 	if id.begins_with("svc_"):
 		return id
 	if id == "scroll_up":
-		scroll = maxi(0, scroll - 1)
+		scroll = clampi(scroll - 1, 0, max_scroll())
 		return id
 	if id == "scroll_down":
-		scroll += 1
+		scroll = clampi(scroll + 1, 0, max_scroll())
 		return id
 	return "panel" if PANEL.has_point(Vector2i(int(point.x), int(point.y))) else ""
 
@@ -106,12 +106,13 @@ func handle_key(key: Key) -> String:
 		close_talk()
 		return "close"
 	if key == KEY_UP:
-		scroll = maxi(0, scroll - 1)
+		scroll = clampi(scroll - 1, 0, max_scroll())
 		topic_scroll = maxi(0, topic_scroll - 1)
 		return "scroll"
 	if key == KEY_DOWN:
-		scroll += 1
-		topic_scroll += 1
+		scroll = clampi(scroll + 1, 0, max_scroll())
+		var topics: Array = DialogueRules.visible_topics(Game.session, role) if not Game.session.is_empty() else []
+		topic_scroll = clampi(topic_scroll + 1, 0, maxi(0, topics.size() - 8))
 		return "scroll"
 	if key == KEY_TAB or key == KEY_RIGHT:
 		_cycle_topic(1)
@@ -134,8 +135,54 @@ func ask(topic_id: String) -> void:
 	var text := DialogueRules.answer(Game.session, role, topic_id)
 	transcript.append({"speaker": "YOU", "text": DialogueRules.topic_label(topic_id)})
 	transcript.append({"speaker": str(DialogueRules.npc(role).get("name", role)), "text": text})
-	scroll = maxi(0, transcript.size() - 6)
+	scroll_to_latest()
 	queue_redraw()
+
+
+func append_line(speaker: String, text: String) -> void:
+	transcript.append({"speaker": speaker, "text": text})
+	scroll_to_latest()
+	queue_redraw()
+
+
+func scroll_to_latest() -> void:
+	scroll = 0
+	var guard := 0
+	while scroll < transcript.size() - 1 and not _latest_visible() and guard < 64:
+		scroll += 1
+		guard += 1
+	scroll = clampi(scroll, 0, max_scroll())
+
+
+func max_scroll() -> int:
+	if transcript.is_empty():
+		return 0
+	var saved := scroll
+	var best := 0
+	for i in transcript.size():
+		scroll = i
+		if _latest_visible():
+			best = i
+			break
+		best = i
+	scroll = saved
+	return best
+
+
+func handle_wheel(up: bool, point: Vector2) -> void:
+	if not open:
+		return
+	if point.x >= float(_split_x()):
+		var topics: Array = DialogueRules.visible_topics(Game.session, role) if not Game.session.is_empty() else []
+		var max_topic := maxi(0, topics.size() - 8)
+		topic_scroll = clampi(topic_scroll + (-1 if up else 1), 0, max_topic)
+	else:
+		scroll = clampi(scroll + (-1 if up else 1), 0, max_scroll())
+	queue_redraw()
+
+
+func latest_visible() -> bool:
+	return _latest_visible()
 
 
 func target_center(id: String) -> Vector2:
@@ -329,6 +376,50 @@ func _keyword_targets(out: Array) -> void:
 					cursor_x += PixelFont.width(" ")
 		y += 26
 		index += 1
+
+
+func _latest_visible() -> bool:
+	if transcript.is_empty():
+		return true
+	var y := PANEL.position.y + 52
+	var max_y := PANEL.position.y + PANEL.size.y - 28
+	var width := _split_x() - PANEL.position.x - 28
+	var index := 0
+	for entry in transcript:
+		if index < scroll:
+			index += 1
+			continue
+		if y > max_y - 16:
+			return false
+		y += 16
+		y = _measure_marked(y, str(entry.get("text", "")), width, max_y)
+		y += 10
+		if index == transcript.size() - 1:
+			return y - 10 <= max_y
+		index += 1
+	return false
+
+
+func _measure_marked(y: int, text: String, width: int, max_y: int) -> int:
+	var cursor_x := 0
+	var line_h := 16
+	var spans: Array = DialogueRules.markup_spans(text)
+	for si in spans.size():
+		var span: Dictionary = spans[si]
+		var topic := str(span.get("topic", ""))
+		var chunk := str(span.get("text", ""))
+		var words: PackedStringArray = chunk.split(" ", false) if topic == "" else PackedStringArray([chunk])
+		for wi in words.size():
+			var w := PixelFont.width(str(words[wi]))
+			if cursor_x + w > width:
+				cursor_x = 0
+				y += line_h
+			if y > max_y:
+				return y
+			cursor_x += w
+			if _needs_space_after(spans, si, wi, words.size()):
+				cursor_x += PixelFont.width(" ")
+	return y + line_h
 
 
 func _needs_space_after(spans: Array, span_i: int, word_i: int, word_count: int) -> bool:
