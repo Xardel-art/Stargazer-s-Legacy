@@ -1,0 +1,73 @@
+{
+  "$schema": "schemas/aquarius_quests.schema.json",
+  "id": "aquarius_quests",
+  "quests": [
+    {
+      "id": "parish_arrival",
+      "name": "A Name for the Parish Book",
+      "kind": "main",
+      "summary": "Age 6 at Saint-Caelum. Give Father Aldric a name, meet the yard, and help with one small kindness.",
+      "steps": [
+        {"id": "create", "objective": "Tell Father Aldric the name you want kept.", "who": "Father Aldric", "where": "Parish courtyard", "journal": "The yard is warm. A name is waiting to be written."},
+        {"id": "meet_yard", "objective": "Talk to Cinderella, Milo, and Tessa in the courtyard.", "who": "Cinderella, Milo, Tessa", "where": "Parish courtyard", "journal": "The other children already know the stones better than you."},
+        {"id": "kindness", "objective": "Gather the scattered prayer-slates, or bring Cinderella the warm loaf.", "who": "Cinderella", "where": "Chapel path or kitchen bench", "journal": "A small kindness is still work worth doing."},
+        {"id": "trait", "objective": "Answer Father Aldric and Cinderella about the sort of child you are.", "who": "Father Aldric", "where": "Parish courtyard", "journal": "They watch what you notice, not what you boast."}
+      ]
+    },
+    {
+      "id": "parish_chores",
+      "name": "Parish Chores",
+      "kind": "main",
+      "summary": "Age 11. Draw water, tidy the chapel, and tend the herb garden before choosing an afternoon leaning.",
+      "steps": [
+        {"id": "water", "objective": "Draw a bucket at the parish well and carry it to the kitchen trough.", "who": "Kitchen trough", "where": "Parish well, then kitchen", "journal": "The well rope still burns the palms."},
+        {"id": "chapel", "objective": "Tidy the chapel pews and stack the hymnals.", "who": "Chapel", "where": "Saint-Caelum Chapel", "journal": "Dust sits in the hymnals until someone minds them."},
+        {"id": "herbs", "objective": "Weed and harvest herbs in the garden beds.", "who": "Herb garden", "where": "East garden", "journal": "Mint and damp soil. Quiet work."},
+        {"id": "leaning", "objective": "Tell Father Aldric where you will spend the afternoon.", "who": "Father Aldric", "where": "Parish courtyard", "journal": "Scriptorium, workshop, garden, or willow creek."}
+      ]
+    },
+    {
+      "id": "willow_secret",
+      "name": "Willow Edge",
+      "kind": "side",
+      "summary": "An optional quiet hour with Cinderella at the willow creek: skip stones, or carve initials on the bell-beam.",
+      "steps": [
+        {"id": "willow", "objective": "Meet Cinderella at the willow edge and share the quiet hour.", "who": "Cinderella", "where": "Willow-Weald Edge", "journal": "Wet hems, a skipped stone, initials in old wood."}
+      ]
+    },
+    {
+      "id": "garret_yard",
+      "name": "Brother Garret's Yard",
+      "kind": "main",
+      "summary": "Age 15. Test every weapon family, hold three foundational runes, and join two of them.",
+      "steps": [
+        {"id": "weapons", "objective": "Equip and strike with every weapon family at the dummy.", "who": "Brother Garret", "where": "Sparring dummy", "journal": "Stance first. Then the strike. Every family, same courtesy."},
+        {"id": "runes", "objective": "Channel the inner core and cast Fire, Shape, and Ward.", "who": "Brother Garret", "where": "Rune stones by the yard", "journal": "Three foundational runes. Hold them clean."},
+        {"id": "combo", "objective": "Combine Fire and Shape into one working fireball.", "who": "Brother Garret", "where": "Sparring yard", "journal": "Two runes. One fireball."}
+      ]
+    },
+    {
+      "id": "firewood_errand",
+      "name": "The Firewood Errand",
+      "kind": "main",
+      "summary": "Age 18 at dusk. Say the ordinary goodbyes, gather firewood at the willow edge, and walk home.",
+      "steps": [
+        {"id": "farewells", "objective": "Speak with Father Aldric, Brother Garret, Milo, Tessa, and Cinderella.", "who": "Parish household", "where": "Saint-Caelum", "journal": "Supper waits. The woodbox is low."},
+        {"id": "gather", "objective": "Gather three or four firewood bundles from fallen branches.", "who": "Willow woods", "where": "Willow-Weald Edge", "journal": "Dry branches under willow shade."},
+        {"id": "return", "objective": "Walk the firewood back to Saint-Caelum before the lamps.", "who": "Parish gate", "where": "Road home", "journal": "The parish road grows darker toward dusk."}
+      ]
+    },
+    {
+      "id": "ashes_of_the_scorched_moon",
+      "name": "Ashes of the Scorched Moon",
+      "kind": "main",
+      "summary": "The parish is burned. Recover the blackened-brass medallion and ask Situla what the mark means.",
+      "steps": [
+        {"id": "search", "objective": "Search the ruined chapel for Father Aldric.", "who": "Father Aldric", "where": "Saint-Caelum Chapel", "journal": "Smoke. A bench on its side. Cinderella is not here."},
+        {"id": "medallion", "objective": "Take the blackened-brass medallion from Father Aldric's hand.", "who": "Father Aldric", "where": "Chapel floor", "journal": "A crescent over a cracked sun. The metal is blackened."},
+        {"id": "situla", "objective": "Take the south road to Situla and ask about the medallion.", "who": "Situla villagers", "where": "Situla", "journal": "Someone in Situla may know the road south."},
+        {"id": "shrine", "objective": "Show the medallion to Shrine-Keeper Olya.", "who": "Shrine-Keeper Olya", "where": "Situla shrine", "journal": "See vaults in Skat. Archives in Sadachbia."}
+      ]
+    }
+  ]
+}

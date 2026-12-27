@@ -77,6 +77,7 @@ func _draw() -> void:
 	_toast(str(vm.get("toast", "")))
 	_era(vm)
 	_event_log()
+	_objective_tracker()
 
 
 func _toast(text: String) -> void:
@@ -119,8 +120,8 @@ func _era(vm: Dictionary) -> void:
 
 
 func _gold(rect: Rect2i, amount: int) -> void:
-	_coin(Vector2i(rect.position.x + 6, rect.position.y + 4))
-	PixelFont.draw(self, Vector2i(rect.position.x + 26, rect.position.y + 4), str(amount), _c("gold"))
+	_coin(Vector2i(rect.position.x + 8, rect.position.y + 6))
+	PixelFont.draw(self, Vector2i(rect.position.x + 28, rect.position.y + 6), str(amount), _c("gold"))
 
 
 func _portraits(vm: Dictionary, layout: Dictionary) -> void:
@@ -265,12 +266,12 @@ func _tooltip(vm: Dictionary, layout: Dictionary, hover: String) -> void:
 	var y := anchor.position.y - height - 2
 	if y < 2:
 		y = anchor.position.y + anchor.size.y + 2
-	if x + width > 382:
-		x = 382 - width
-	if x < 2:
-		x = 2
-	if y + height > 214:
-		y = 214 - height
+	if x + width > 764:
+		x = 764 - width
+	if x < 4:
+		x = 4
+	if y + height > 428:
+		y = 428 - height
 	_panel(Rect2i(x, y, width, height))
 	var text_y := y + 3
 	for line in wrapped:
@@ -442,28 +443,72 @@ func _event_log() -> void:
 	var lines: Array = Game.event_log
 	var expanded := bool(Game.log_expanded)
 	var visible := 12 if expanded else 6
-	var width := 248 if expanded else 196
+	var width := 268 if expanded else 220
 	var scale := 1
-	var line_h := 9
-	var height := 14 + visible * line_h
-	var x := 8
-	var y := 432 - height - 8
+	var line_h := 10
+	var height := 18 + visible * line_h
+	var x := 12
+	var y := 432 - height - 12
 	draw_rect(Rect2(x, y, width, height), Color(0.08, 0.07, 0.09, 0.88), true)
 	draw_rect(Rect2(x, y, width, height), Color(0.72, 0.58, 0.28, 1), false)
-	PixelFont.draw(self, Vector2i(x + 5, y + 3), "LOG" if not expanded else "LOG  ESC CLOSE", Color(0.86, 0.72, 0.38, 1), scale)
+	draw_rect(Rect2(x + width - 8, y + 16, 4, height - 22), Color(0.28, 0.24, 0.18, 1), true)
+	var thumb_h := maxi(10, int((height - 22) * float(visible) / float(maxi(visible, lines.size()))))
+	var thumb_y := y + 16
+	if lines.size() > visible:
+		var max_scroll := lines.size() - visible
+		thumb_y += int((height - 22 - thumb_h) * float(Game.log_scroll) / float(maxi(1, max_scroll)))
+	draw_rect(Rect2(x + width - 8, thumb_y, 4, thumb_h), Color(0.86, 0.72, 0.38, 1), true)
+	PixelFont.draw(self, Vector2i(x + 8, y + 4), "LOG" if not expanded else "LOG  ESC CLOSE", Color(0.86, 0.72, 0.38, 1), scale)
 	if lines.is_empty():
-		PixelFont.draw(self, Vector2i(x + 5, y + 13), "NO EVENTS YET", Color(0.62, 0.54, 0.36, 1), scale)
+		PixelFont.draw(self, Vector2i(x + 8, y + 16), "NO EVENTS YET", Color(0.62, 0.54, 0.36, 1), scale)
 		return
 	var end := lines.size() - int(Game.log_scroll)
 	var start := maxi(0, end - visible)
-	var row_y := y + 13
+	var row_y := y + 16
 	var max_chars := maxi(8, int((width - 12) / PixelFont.ADVANCE))
 	for i in range(start, end):
 		var text := str(lines[i])
 		if text.length() > max_chars:
 			text = text.substr(0, max_chars)
-		PixelFont.draw(self, Vector2i(x + 5, row_y), text, Color(0.9, 0.84, 0.68, 1), scale)
+		PixelFont.draw(self, Vector2i(x + 8, row_y), text, Color(0.9, 0.84, 0.68, 1), scale)
 		row_y += line_h
+
+
+func _objective_tracker() -> void:
+	if Game.session.is_empty() or Game.paused or Game.inventory_open or Game.mode == "combat":
+		return
+	if bool(Game.session.get("world", {}).get("tracker_hidden", false)):
+		return
+	var lines: Array = QuestRules.tracker_lines(Game.session)
+	if lines.is_empty():
+		return
+	var width := 280
+	var wrapped: PackedStringArray = []
+	for i in mini(2, lines.size()):
+		var text := str(lines[i])
+		var max_chars := maxi(8, int((width - 16) / PixelFont.ADVANCE))
+		var current := ""
+		for word in text.split(" ", false):
+			var trial := str(word) if current == "" else "%s %s" % [current, word]
+			if trial.length() <= max_chars:
+				current = trial
+			else:
+				if current != "":
+					wrapped.append(current)
+				current = str(word)
+		if current != "":
+			wrapped.append(current)
+	if wrapped.size() > 3:
+		wrapped = wrapped.slice(0, 3)
+	var height := 10 + wrapped.size() * 12
+	var x := 476
+	var y := 100
+	draw_rect(Rect2(x, y, width, height), Color(0.08, 0.07, 0.09, 0.82), true)
+	draw_rect(Rect2(x, y, width, height), Color(0.72, 0.58, 0.28, 1), false)
+	var row_y := y + 4
+	for i in wrapped.size():
+		PixelFont.draw(self, Vector2i(x + 8, row_y), wrapped[i], Color(0.9, 0.84, 0.68, 1) if i == 0 else Color(0.72, 0.62, 0.40, 1), 1)
+		row_y += 12
 
 
 func _bits(at: Vector2i, rows: Array, color: Color) -> void:

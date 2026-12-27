@@ -31,6 +31,10 @@ var _host: Node2D
 var _sprite: Sprite2D
 var _marker: Sprite2D
 var _bounds := Rect2()
+var camera_follow := false
+var hover_cell := Vector2i(-1, -1)
+var hover_kind := ""
+var _pointer := Vector2(-1, -1)
 
 
 func setup(zone: Dictionary) -> void:
@@ -51,13 +55,14 @@ func setup(zone: Dictionary) -> void:
 	_tiles_per_second = Formulas.exploration_tiles_per_second(Balance.data) * GameSettings.walk_pace()
 	_build()
 	_place(1.0, _tile, _tile, _elev(_tile))
-	_camera.position = IsoMath.clamp_camera(_foot(_tile, _elev(_tile)), _bounds, _view())
+	_camera.position = IsoMath.clamp_camera(_foot(_tile, _elev(_tile)), _camera_bounds(), _view())
 	if is_inside_tree():
 		_camera.make_current()
 
 
 func _process(delta: float) -> void:
 	_update_day_night()
+	_update_occlusion(delta)
 	if Game.paused or Game.inventory_open:
 		return
 	# Base rate stays in balance.json. The settings pace is presentation only.
@@ -81,8 +86,12 @@ func _process(delta: float) -> void:
 		else:
 			_place(_step_t, _step_from, _step_to, _elev(_step_from) if _step_t < 0.5 else _elev(_step_to))
 	_update_marker()
-	var nxt := IsoMath.soft_follow(_camera.position, _host.position)
-	_camera.position = IsoMath.clamp_camera(nxt, _bounds, _view())
+	_edge_pan(delta)
+	if camera_follow:
+		var nxt := IsoMath.soft_follow(_camera.position, _host.position)
+		_camera.position = IsoMath.clamp_camera(nxt, _camera_bounds(), _view())
+	else:
+		_camera.position = IsoMath.clamp_camera(_camera.position, _camera_bounds(), _view())
 
 
 func cell() -> Vector2i:
@@ -116,6 +125,13 @@ func tile_from_virtual(virtual_position: Vector2) -> Vector2i:
 	return _pick_tile(world)
 
 
+func virtual_from_cell(at: Vector2i) -> Vector2:
+	if _camera == null:
+		return Vector2.ZERO
+	var world := _foot(at, _elev(at))
+	return world - _camera.position + _view() * 0.5
+
+
 func set_combat_pose(at: Vector2i, facing: String) -> void:
 	_path.clear()
 	_stepping = false
@@ -131,7 +147,7 @@ func warp_to(at: Vector2i) -> void:
 	_tile = at
 	_place(1.0, at, at, _elev(at))
 	if _camera != null:
-		_camera.position = IsoMath.clamp_camera(_foot(at, _elev(at)), _bounds, _view())
+		_camera.position = IsoMath.clamp_camera(_foot(at, _elev(at)), _camera_bounds(), _view())
 
 
 func char_at(at: Vector2i) -> String:
@@ -157,9 +173,9 @@ func place_markers(cells: Array) -> void:
 			sprite = Sprite2D.new()
 			L3Look.apply(sprite, stem, "s")
 		else:
-			var path := WorldLook.person_path(role)
+			var path := WorldLook.parish_prop_path(role)
 			if path == "" or not FileAccess.file_exists(path):
-				path = WorldLook.parish_prop_path(role)
+				path = WorldLook.person_path(role)
 			if path == "" or not FileAccess.file_exists(path):
 				path = L3Look.path("player", "s")
 			sprite = _sprite_tex(path, false)
@@ -167,9 +183,8 @@ func place_markers(cells: Array) -> void:
 				sprite.position = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
 		if role in ["milo", "tessa", "cinderella_child"]:
 			sprite.scale = Vector2(0.78, 0.78)
-		if role == "aldric_fallen":
-			sprite.modulate = Color(0.55, 0.5, 0.48, 1)
-			sprite.rotation_degrees = 78
+		if role.ends_with("_fallen"):
+			sprite.modulate = Color(0.78, 0.72, 0.68, 1)
 		var shade := _contact_shadow_sprite(14.0)
 		shade.z_index = -3
 		host.add_child(shade)
@@ -353,7 +368,16 @@ func _marker_host(at: Vector2i, kind: String, role: String) -> Node2D:
 func queue_step(delta: Vector2i) -> void:
 	var next := _tile + delta
 	if _walkable(next):
+		camera_follow = true
 		_path = [next]
+
+
+func walk_to(goal: Vector2i) -> void:
+	if not _walkable(goal):
+		return
+	camera_follow = false
+	_path = _route(goal)
+	_stepping = false
 
 
 func on_click(virtual_position: Vector2) -> void:
@@ -363,6 +387,7 @@ func on_click(virtual_position: Vector2) -> void:
 	var goal := _pick_tile(world)
 	if not _walkable(goal):
 		return
+	camera_follow = false
 	_path = _route(goal)
 	_stepping = false
 
@@ -378,7 +403,129 @@ func _poll_keys() -> void:
 		return
 	var next := _tile + step
 	if _walkable(next):
+		camera_follow = true
 		_path = [next]
+
+
+func pan_by(delta: Vector2) -> void:
+	if _camera == null:
+		return
+	camera_follow = false
+	_camera.position = IsoMath.clamp_camera(_camera.position + delta, _camera_bounds(), _view())
+
+
+func recenter_camera() -> void:
+	if _camera != null and _host != null:
+		_camera.position = IsoMath.clamp_camera(_host.position, _camera_bounds(), _view())
+
+
+func note_pointer(virtual_position: Vector2) -> void:
+	_pointer = virtual_position
+
+
+func camera_center() -> Vector2:
+	if _camera == null:
+		return Vector2.ZERO
+	return _camera.position
+
+
+func apply_edge_pan(delta: float) -> void:
+	_edge_pan(delta)
+	if _camera != null:
+		_camera.position = IsoMath.clamp_camera(_camera.position, _camera_bounds(), _view())
+
+
+func _camera_bounds() -> Rect2:
+	return _bounds.grow(48.0)
+
+
+func set_hover(cell: Vector2i, kind: String) -> void:
+	hover_cell = cell
+	hover_kind = kind
+
+
+func building_alpha(role: String) -> float:
+	var actors := _actors()
+	if actors == null:
+		return 1.0
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) == "building" and str(child.get_meta("role", "")) == role:
+			for sub in child.get_children():
+				if sub is Sprite2D:
+					return (sub as Sprite2D).modulate.a
+	return 1.0
+
+
+func faded_building_count() -> int:
+	var count := 0
+	var actors := _actors()
+	if actors == null:
+		return 0
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) != "building":
+			continue
+		for sub in child.get_children():
+			if sub is Sprite2D and (sub as Sprite2D).modulate.a < 0.9:
+				count += 1
+	return count
+
+
+func force_occlusion() -> void:
+	_update_occlusion(1.0)
+
+
+func _edge_pan(delta: float) -> void:
+	if _camera == null or delta <= 0.0:
+		return
+	if Game.paused or Game.inventory_open:
+		return
+	var view := _view()
+	if _pointer.x < 0.0 or _pointer.y < 0.0 or _pointer.x > view.x or _pointer.y > view.y:
+		return
+	var margin := 20.0
+	var dir := Vector2.ZERO
+	if _pointer.x <= margin:
+		dir.x -= 1.0
+	elif _pointer.x >= view.x - margin:
+		dir.x += 1.0
+	if _pointer.y <= margin:
+		dir.y -= 1.0
+	elif _pointer.y >= view.y - margin:
+		dir.y += 1.0
+	if dir == Vector2.ZERO:
+		return
+	camera_follow = false
+	var speed := 220.0
+	_camera.position += dir.normalized() * speed * delta
+
+
+func _update_occlusion(delta: float) -> void:
+	if _host == null:
+		return
+	var actors := _actors()
+	if actors == null:
+		return
+	var player_pos := _host.position
+	var blend := clampf(delta * 6.0, 0.0, 1.0)
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) != "building":
+			continue
+		var sprite: Sprite2D = null
+		for sub in child.get_children():
+			if sub is Sprite2D:
+				sprite = sub
+				break
+		if sprite == null or sprite.texture == null:
+			continue
+		var host := child as Node2D
+		if host == null:
+			continue
+		var behind := player_pos.y < host.position.y - 2.0
+		var half := float(sprite.texture.get_width()) * 0.5
+		var top := host.position.y - float(sprite.texture.get_height())
+		var overlaps := player_pos.x >= host.position.x - half and player_pos.x <= host.position.x + half and player_pos.y >= top and player_pos.y <= host.position.y + 8.0
+		var target := 0.35 if behind and overlaps else 1.0
+		sprite.modulate.a = lerpf(sprite.modulate.a, target, blend)
 
 
 func _begin_step(next: Vector2i) -> void:
@@ -394,7 +541,7 @@ func _place(t: float, a: Vector2i, b: Vector2i, elevation: int) -> void:
 	var my := lerpf(float(a.y), float(b.y), t)
 	var foot := IsoMath.project(mx, my, elevation, _origin, Balance.data)
 	_host.position = Vector2(roundf(foot.x), roundf(foot.y))
-	L3Look.apply(_sprite, "player", _facing)
+	PlayerLook.apply(_sprite, Game.session, _facing)
 
 
 func _build() -> void:
@@ -463,7 +610,7 @@ func _build() -> void:
 	_marker.z_index = -1
 	_host.add_child(_marker)
 	_sprite = Sprite2D.new()
-	L3Look.apply(_sprite, "player", _facing)
+	PlayerLook.apply(_sprite, Game.session, _facing)
 	_host.add_child(_sprite)
 	var contact := _contact_shadow_sprite(16.0)
 	contact.z_index = -3
@@ -491,6 +638,9 @@ func _update_marker() -> void:
 			_marker.modulate = Color.html(str(palette["power_speed"]))
 		_:
 			_marker.modulate = Color.WHITE
+	if hover_kind != "":
+		_marker.modulate = Color(0.95, 0.82, 0.38, 1)
+		_marker.visible = true
 
 
 func _sprite_tex(path: String, centered: bool) -> Sprite2D:

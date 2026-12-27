@@ -43,6 +43,12 @@ func _initialize() -> void:
 		"test_methods_retaliation",
 		"test_immersion_skills",
 		"test_prologue",
+		"test_quest_log",
+		"test_morrowind_dialogue",
+		"test_prologue_playthrough",
+		"test_qa_pass2",
+		"test_qa_pass3",
+		"test_qa_pass4",
 	]:
 		_run(contract, load("res://tests/contracts/%s.gd" % contract), balance, failures)
 	if failures.is_empty():

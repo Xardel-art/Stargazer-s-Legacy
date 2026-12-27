@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aquarius_morrowind.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "topics", "npcs"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string" },
+    "topics": { "type": "object" },
+    "npcs": { "type": "object" }
+  }
+}

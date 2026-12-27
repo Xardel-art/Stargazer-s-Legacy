@@ -9,6 +9,8 @@ signal pointer_left
 signal pointer_pressed(virtual_position: Vector2)
 signal pointer_released(virtual_position: Vector2)
 signal wheel(up: bool)
+signal pan_drag(delta: Vector2)
+signal pan_ended
 
 var world: Node2D
 var hud_layer: CanvasLayer
@@ -16,6 +18,12 @@ var scale := 2
 var _sub: SubViewport
 var _display: TextureRect
 var _root: Control
+var _panning := false
+var _pan_last := Vector2.ZERO
+var _left_down := false
+var _left_start := Vector2.ZERO
+var _left_panning := false
+const LEFT_DRAG_PX := 6.0
 
 
 func _ready() -> void:
@@ -101,6 +109,13 @@ func _on_gui(event: InputEvent) -> void:
 			pointer_moved.emit(virtual)
 		else:
 			pointer_left.emit()
+		if _left_down and not _left_panning and inside and virtual.distance_to(_left_start) > LEFT_DRAG_PX:
+			_left_panning = true
+			_panning = true
+			_pan_last = virtual
+		if _panning and inside and scale > 0:
+			pan_drag.emit(_pan_last - virtual)
+			_pan_last = virtual
 		return
 	if scale <= 0 or not (event is InputEventMouseButton):
 		return
@@ -111,6 +126,14 @@ func _on_gui(event: InputEvent) -> void:
 	if button.button_index == MOUSE_BUTTON_WHEEL_DOWN and button.pressed and inside:
 		wheel.emit(false)
 		return
+	if button.button_index == MOUSE_BUTTON_RIGHT or button.button_index == MOUSE_BUTTON_MIDDLE:
+		if button.pressed and inside:
+			_panning = true
+			_pan_last = virtual
+		elif not button.pressed:
+			_panning = false
+			pan_ended.emit()
+		return
 	if button.button_index != MOUSE_BUTTON_LEFT:
 		return
 	if not inside:
@@ -118,8 +141,17 @@ func _on_gui(event: InputEvent) -> void:
 	if button.pressed:
 		if not inside:
 			return
+		_left_down = true
+		_left_panning = false
+		_left_start = virtual
 		pointer_moved.emit(virtual)
 		pointer_pressed.emit(virtual)
-		clicked.emit(virtual)
 	else:
+		if _left_panning:
+			_panning = false
+			pan_ended.emit()
+		elif _left_down and inside:
+			clicked.emit(virtual)
+		_left_down = false
+		_left_panning = false
 		pointer_released.emit(virtual)
