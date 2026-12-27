@@ -339,6 +339,11 @@
         "kindness_done": { "type": "boolean" },
         "slates_held": { "type": "integer", "minimum": 0 },
         "tracker_hidden": { "type": "boolean" },
+        "loaf_taken": { "type": "boolean" },
+        "aftermath_intro_seen": { "type": "boolean" },
+        "debug_vault": { "type": "boolean" },
+        "looted_containers": { "type": "array", "items": { "type": "string" } },
+        "stolen_ids": { "type": "array", "items": { "type": "string" } },
         "plants": {
           "type": "object",
           "additionalProperties": false,

@@ -22,7 +22,7 @@ static func chrome_area(layout: Dictionary) -> int:
 
 static func hit(layout: Dictionary, point: Vector2) -> String:
 	var pixel := Vector2i(int(floor(point.x)), int(floor(point.y)))
-	for key in ["hp", "strain", "stream", "clock", "vial", "gold"]:
+	for key in ["gold", "clock", "hp", "strain", "stream", "vial"]:
 		var rect: Rect2i = layout[key]
 		if rect.has_point(pixel):
 			return key
@@ -47,22 +47,22 @@ static func anchor(layout: Dictionary, id: String) -> Rect2i:
 
 static func _compact() -> Dictionary:
 	return {
-		"vitals": Rect2i(4, 4, 232, 76),
+		"vitals": Rect2i(4, 4, 248, 88),
 		"hp": Rect2i(4, 4, 232, 24),
 		"strain": Rect2i(4, 28, 232, 20),
 		"stream": Rect2i(4, 48, 232, 28),
-		"gold": Rect2i(240, 4, 96, 24),
-		"chip": Rect2i(4, 84, 336, 24),
-		"portraits": [Rect2i(444, 4, 40, 52), Rect2i(488, 4, 40, 52), Rect2i(532, 4, 40, 52)],
-		"vial": Rect2i(576, 4, 44, 52),
-		"clock": Rect2i(624, 4, 140, 52),
+		"gold": Rect2i(4, 4, 96, 24),
+		"chip": Rect2i(108, 4, 220, 24),
+		"portraits": [],
+		"vial": Rect2i(0, 0, 0, 0),
+		"clock": Rect2i(314, 348, 140, 22),
 		"slots": _slots(96, 30, 6, 398),
 		"bar_x": 112,
 		"bar_w": 112,
 		"bar_h": 6,
-		"bar_ys": [12, 32, 52],
+		"bar_ys": [14, 40, 66],
 		"label_x": 36,
-		"label_ys": [8, 28, 48],
+		"label_ys": [10, 36, 62],
 		"subtitle_y": 62,
 		"icon_x": 16,
 		"icon_ys": [8, 28, 48],
@@ -71,22 +71,22 @@ static func _compact() -> Dictionary:
 
 static func _roomy() -> Dictionary:
 	return {
-		"vitals": Rect2i(12, 12, 292, 100),
+		"vitals": Rect2i(12, 12, 300, 112),
 		"hp": Rect2i(12, 12, 292, 28),
 		"strain": Rect2i(12, 40, 292, 28),
 		"stream": Rect2i(12, 68, 292, 44),
-		"gold": Rect2i(12, 118, 112, 28),
-		"chip": Rect2i(132, 118, 240, 28),
-		"portraits": [Rect2i(340, 12, 52, 68), Rect2i(400, 12, 52, 68), Rect2i(460, 12, 52, 68)],
-		"vial": Rect2i(524, 16, 48, 60),
-		"clock": Rect2i(580, 12, 176, 80),
+		"gold": Rect2i(12, 12, 112, 28),
+		"chip": Rect2i(132, 12, 240, 28),
+		"portraits": [],
+		"vial": Rect2i(0, 0, 0, 0),
+		"clock": Rect2i(304, 344, 160, 24),
 		"slots": _slots(80, 48, 8, 376),
 		"bar_x": 136,
 		"bar_w": 152,
 		"bar_h": 8,
-		"bar_ys": [16, 44, 72],
+		"bar_ys": [18, 48, 78],
 		"label_x": 44,
-		"label_ys": [14, 42, 70],
+		"label_ys": [14, 44, 74],
 		"subtitle_y": 88,
 		"icon_x": 20,
 		"icon_ys": [12, 40, 68],

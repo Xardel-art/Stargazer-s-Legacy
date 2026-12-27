@@ -375,9 +375,9 @@ func _draw() -> void:
 	var disp := DialogueRules.disposition(Game.session, role) if not Game.session.is_empty() else 50
 	_label(PANEL.position.x + 20, PANEL.position.y + 14, name, _col("brass_hi"))
 	_label(PANEL.position.x + 20, PANEL.position.y + 30, title, _col("brass"))
-	_label(PANEL.position.x + 280, PANEL.position.y + 14, "DISPOSITION %d" % disp, _col("brass"))
-	draw_rect(Rect2(PANEL.position.x + 280, PANEL.position.y + 30, 160, 8), Color(0.12, 0.11, 0.10, 1), true)
-	draw_rect(Rect2(PANEL.position.x + 280, PANEL.position.y + 30, int(160.0 * float(disp) / 100.0), 8), _col("brass_hi"), true)
+	_label(PANEL.position.x + 168, PANEL.position.y + 14, "DISPOSITION %d" % disp, _col("brass"))
+	draw_rect(Rect2(PANEL.position.x + 168, PANEL.position.y + 30, 120, 8), Color(0.12, 0.11, 0.10, 1), true)
+	draw_rect(Rect2(PANEL.position.x + 168, PANEL.position.y + 30, int(120.0 * float(disp) / 100.0), 8), _col("brass_hi"), true)
 	_label(PANEL.position.x + PANEL.size.x - 36, PANEL.position.y + 12, "[X]", _col("brass_hi"))
 	var split := int(layout["split"])
 	draw_rect(Rect2(split, PANEL.position.y + 46, 1, PANEL.size.y - 58), _col("brass"), true)
@@ -400,7 +400,8 @@ func _draw_transcript() -> void:
 			continue
 		if y > max_y - 16:
 			break
-		_label(x, y, str(entry.get("speaker", "")).to_upper(), _col("brass_hi"))
+		if y >= int(layout["transcript"].position.y):
+			_label(x, y, str(entry.get("speaker", "")).to_upper(), _col("brass_hi"))
 		y += 16
 		y = _draw_marked(x, y, visible_entry_text(index), width, max_y)
 		y += 10
@@ -424,6 +425,9 @@ func _draw_marked(x: int, y: int, text: String, width: int, max_y: int) -> int:
 				y += line_h
 			if y > max_y:
 				return y
+			if y < int(chrome_layout()["transcript"].position.y):
+				cursor_x += w
+				continue
 			var hot := topic != "" and hover_id == "key_%s" % topic
 			var color := Color(0.98, 0.86, 0.42, 1) if topic != "" else _col("brass")
 			if topic != "":

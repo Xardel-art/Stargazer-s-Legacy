@@ -81,7 +81,7 @@ static func run(balance: Dictionary) -> Array:
 	_ok(boot._room.has_role("vendor"), "vendor visible", failed)
 	_ok(boot._room.has_role("innkeeper"), "innkeeper visible", failed)
 	_ok(boot._room.has_role("shrine"), "shrine keeper visible", failed)
-	_ok(int(boot._room.count_kind("person")) >= 3, "hamlet people", failed)
+	_ok(int(boot._room.count_kind("npc")) >= 3, "hamlet people", failed)
 	_ok(boot._room.count_kind("gate") >= 1, "hamlet gate", failed)
 	boot._open_travel()
 	var road_count := int(boot.travel_choices().size())

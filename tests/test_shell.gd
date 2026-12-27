@@ -33,8 +33,8 @@ static func _chrome(failed: Array) -> void:
 	_ok(HudLayout.chrome_area(roomy) > HudLayout.chrome_area(compact), "hud scale 2 is larger", failed)
 	_ok(HudLayout.chrome_area(roomy) < previous, "roomy hud still under the old shell", failed)
 	var vitals: Rect2i = compact["vitals"]
-	_ok(vitals.size.y <= 80, "compact vitals are short", failed)
-	_ok(vitals.position.y + vitals.size.y <= 88, "compact top band", failed)
+	_ok(vitals.size.y <= 96, "compact vitals are short", failed)
+	_ok(vitals.position.y + vitals.size.y <= 100, "compact top band", failed)
 	var slots: Array = compact["slots"]
 	_ok(slots.size() == 5, "five hotbar slots", failed)
 	_ok((slots[0] as Rect2i).size.y <= 32, "compact slots are short", failed)
@@ -43,17 +43,19 @@ static func _chrome(failed: Array) -> void:
 	_placed(compact, "compact", failed)
 	_placed(roomy, "roomy", failed)
 	var hud: GDScript = load("res://src/ui/hud.gd")
-	_ok(bool(hud.call("blocks_point", Vector2(8, 8))), "vitals block the cursor", failed)
+	_ok(bool(hud.call("blocks_point", Vector2(8, 8))), "gold block the cursor", failed)
 	_ok(not bool(hud.call("blocks_point", Vector2(384, 240))), "yard center stays walkable", failed)
 	var slot: Rect2i = slots[0]
 	_ok(bool(hud.call("blocks_point", Vector2(slot.position.x + 2, slot.position.y + 2))), "hotbar blocks the cursor", failed)
 	_ok(HudLayout.hit(compact, Vector2(slot.position.x + 2, slot.position.y + 2)) == "attack", "slot 1 is attack", failed)
-	_ok(HudLayout.hit(compact, Vector2(10, 6)) == "hp", "hp row hit", failed)
+	_ok(HudLayout.hit(compact, Vector2(10, 6)) == "gold", "gold row hit", failed)
+	_ok((compact["clock"] as Rect2i).position.y >= 330, "clock sits at the bottom", failed)
+	_ok((compact["portraits"] as Array).is_empty(), "party frames removed", failed)
 
 
 static func _placed(layout: Dictionary, tag: String, failed: Array) -> void:
 	var rects: Array = []
-	for key in ["vitals", "gold", "vial", "clock", "chip"]:
+	for key in ["gold", "clock", "chip"]:
 		rects.append(layout[key])
 	for rect in layout["portraits"]:
 		rects.append(rect)

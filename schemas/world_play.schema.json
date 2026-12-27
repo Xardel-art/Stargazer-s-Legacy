@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "world_play.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "vault_zone", "containers", "scenery", "copy"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string" },
+    "vault_zone": { "type": "string" },
+    "theft_disposition_drop": { "type": "integer" },
+    "item_owners": { "type": "object", "additionalProperties": { "type": "string" } },
+    "carrying_labels": { "type": "object", "additionalProperties": { "type": "string" } },
+    "containers": { "type": "array" },
+    "scenery": { "type": "object", "additionalProperties": { "type": "string" } },
+    "copy": { "type": "object", "additionalProperties": { "type": "string" } },
+    "bread_spawn": { "type": "object" }
+  }
+}

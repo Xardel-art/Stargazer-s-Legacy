@@ -6,12 +6,24 @@
     {
       "id": "chest_ley_ruins_back_chamber",
       "zone_id": "ley_ruins",
-      "item_id": "item_manual_forge_god"
+      "item_id": "item_manual_forge_god",
+      "x": 24,
+      "y": 4,
+      "kind": "chest",
+      "owner": "",
+      "found_line": "The back-chamber chest holds a wrapped manual.",
+      "empty_line": "The chest is empty."
     },
     {
       "id": "chest_verdant_5b_rare",
       "zone_id": "verdant_5b_heart",
-      "item_id": "item_refined_blooming_pill"
+      "item_id": "item_refined_blooming_pill",
+      "x": 20,
+      "y": 8,
+      "kind": "chest",
+      "owner": "",
+      "found_line": "A rare pill rests in the heart-cache.",
+      "empty_line": "The cache is empty."
     }
   ]
 }

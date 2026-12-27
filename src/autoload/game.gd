@@ -131,6 +131,8 @@ func view_state() -> Dictionary:
 		"void_state": void_active,
 		"portrait_id": "pc",
 		"toast": toast_line,
+		"carrying": "",
+		"combat": mode == "combat",
 	}
 
 
@@ -168,6 +170,7 @@ func _session_view() -> Dictionary:
 		"void_state": bool(pc["void"]["active"]),
 		"portrait_id": "pc",
 		"toast": toast_line,
+		"carrying": str(session.get("world", {}).get("carrying", "")),
 	}
 
 

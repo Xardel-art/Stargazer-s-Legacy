@@ -145,6 +145,8 @@ static func lamp_cells(zone_id: String) -> Array[Vector2i]:
 			return [Vector2i(6, 15), Vector2i(16, 15), Vector2i(26, 15), Vector2i(11, 21), Vector2i(21, 21)]
 		"canal_road":
 			return [Vector2i(8, 3), Vector2i(12, 7), Vector2i(8, 11), Vector2i(12, 15)]
+		"saint_caelum":
+			return [Vector2i(9, 9), Vector2i(15, 9), Vector2i(8, 17), Vector2i(16, 17)]
 		_:
 			return []
 
@@ -191,6 +193,8 @@ static func parish_prop_path(role: String) -> String:
 			return "res://assets/art/aquarius/props/parish_hymnal.png"
 		"willow_beam":
 			return "res://assets/art/aquarius/props/parish_willow_beam.png"
+		"kitchen_bench":
+			return "res://assets/art/aquarius/props/parish_bench_overturned.png"
 		"rune_fire", "rune_shape", "rune_ward":
 			return "res://assets/art/aquarius/props/parish_rune.png"
 		"bucket":

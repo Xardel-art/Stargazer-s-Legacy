@@ -15,6 +15,7 @@ uniform vec2 canvas_size;
 uniform vec2 iso_origin;
 uniform vec2 map_size;
 uniform vec4 water_tint = vec4(0.78, 0.86, 0.90, 1.0);
+uniform vec4 ambient_tint = vec4(1.0, 1.0, 1.0, 1.0);
 
 float hash21(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -94,7 +95,7 @@ void fragment() {
 				vec3 curb_col = texture(curb_tex, world / 40.0).rgb;
 				col = mix(col, curb_col, clamp(curb * 0.92, 0.0, 0.82));
 			}
-			COLOR = vec4(col, 1.0);
+			COLOR = vec4(col * COLOR.rgb * ambient_tint.rgb, 1.0);
 		}
 	}
 }

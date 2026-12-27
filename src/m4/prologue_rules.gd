@@ -82,6 +82,16 @@ static func ensure(session: Dictionary) -> void:
 		world["slates_held"] = 0
 	if not world.has("tracker_hidden"):
 		world["tracker_hidden"] = false
+	if not world.has("loaf_taken"):
+		world["loaf_taken"] = false
+	if not world.has("aftermath_intro_seen"):
+		world["aftermath_intro_seen"] = false
+	if typeof(world.get("looted_containers")) != TYPE_ARRAY:
+		world["looted_containers"] = []
+	if not world.has("debug_vault"):
+		world["debug_vault"] = false
+	if typeof(world.get("stolen_ids")) != TYPE_ARRAY:
+		world["stolen_ids"] = []
 
 
 static func stage(session: Dictionary) -> String:
@@ -108,6 +118,8 @@ static func begin(session: Dictionary) -> void:
 	session["world"]["prologue_created"] = false
 	session["world"]["kindness_done"] = false
 	session["world"]["carrying"] = ""
+	session["world"]["loaf_taken"] = false
+	session["world"]["aftermath_intro_seen"] = false
 	session["world"]["firewood_count"] = 0
 	session["world"]["v1_met"] = []
 	session["world"]["v4_spoken"] = []
@@ -328,14 +340,20 @@ static func parish_people(session: Dictionary) -> Array:
 	ensure(session)
 	if parish_ruined(session):
 		return []
+	var now := stage(session)
+	if now in ["aftermath", "situla", "none"]:
+		return []
 	var age := int(session["world"].get("prologue_age", 18))
-	var cinder := "cinderella" if age >= 15 else "cinderella_child"
+	var adult := now in ["v3", "v4", "woods"] or age >= 15
+	var cinder := "cinderella" if adult else "cinderella_child"
+	if now in ["v1", "v2"]:
+		cinder = "cinderella_child"
 	return [
-		{"x": 12, "y": 10, "role": "aldric"},
-		{"x": 17, "y": 15, "role": "garret"},
-		{"x": 11, "y": 14, "role": cinder},
-		{"x": 10, "y": 15, "role": "milo"},
-		{"x": 13, "y": 15, "role": "tessa"},
+		{"x": 12, "y": 10, "role": "aldric", "kind": "npc"},
+		{"x": 17, "y": 15, "role": "garret", "kind": "npc"},
+		{"x": 11, "y": 14, "role": cinder, "kind": "npc"},
+		{"x": 10, "y": 15, "role": "milo", "kind": "npc"},
+		{"x": 13, "y": 15, "role": "tessa", "kind": "npc"},
 	]
 
 
@@ -343,36 +361,38 @@ static func world_markers(session: Dictionary, zone_id: String) -> Array:
 	ensure(session)
 	var out: Array = []
 	var stage := stage(session)
-	if zone_id == "saint_caelum" and stage == "v1" and not bool(session["world"].get("kindness_done", false)):
+	if zone_id == "saint_caelum" and stage == "v1":
 		if int(session["world"].get("slates_held", 0)) < 1:
-			out.append({"x": 9, "y": 12, "role": "slate"})
+			out.append({"x": 9, "y": 12, "role": "slate", "kind": "pickup"})
 		if int(session["world"].get("slates_held", 0)) < 2:
-			out.append({"x": 14, "y": 11, "role": "slate"})
+			out.append({"x": 14, "y": 11, "role": "slate", "kind": "pickup"})
 		if int(session["world"].get("slates_held", 0)) < 3:
-			out.append({"x": 8, "y": 16, "role": "slate"})
-		if str(session["world"].get("carrying", "")) != "loaf":
-			out.append({"x": 7, "y": 14, "role": "loaf"})
+			out.append({"x": 8, "y": 16, "role": "slate", "kind": "pickup"})
+	if zone_id == "saint_caelum_dormitory" and stage == "v1":
+		out.append({"x": 2, "y": 3, "role": "kitchen_bench", "kind": "scenery"})
+		if str(session["world"].get("carrying", "")) != "loaf" and not bool(session["world"].get("loaf_taken", false)):
+			out.append({"x": 4, "y": 3, "role": "loaf", "kind": "pickup"})
 	if zone_id == "saint_caelum" and stage == "v2":
-		out.append({"x": 9, "y": 10, "role": "well"})
-		out.append({"x": 8, "y": 14, "role": "trough"})
+		out.append({"x": 9, "y": 10, "role": "well", "kind": "scenery"})
+		out.append({"x": 8, "y": 14, "role": "trough", "kind": "scenery"})
 		if not bool(session["world"].get("chore_herbs", false)):
-			out.append({"x": 18, "y": 18, "role": "herbs"})
+			out.append({"x": 18, "y": 18, "role": "herbs", "kind": "pickup"})
 	if zone_id == "saint_caelum_chapel" and stage == "v2" and not bool(session["world"].get("chore_chapel", false)):
-		out.append({"x": 2, "y": 4, "role": "hymnal"})
-		out.append({"x": 4, "y": 4, "role": "hymnal"})
+		out.append({"x": 2, "y": 4, "role": "hymnal", "kind": "pickup"})
+		out.append({"x": 4, "y": 4, "role": "hymnal", "kind": "pickup"})
 	if zone_id == "saint_caelum" and stage == "v3":
-		out.append({"x": 18, "y": 16, "role": "dummy"})
-		out.append({"x": 16, "y": 17, "role": "rune_fire"})
-		out.append({"x": 19, "y": 17, "role": "rune_shape"})
-		out.append({"x": 17, "y": 18, "role": "rune_ward"})
+		out.append({"x": 18, "y": 16, "role": "dummy", "kind": "scenery"})
+		out.append({"x": 16, "y": 17, "role": "rune_fire", "kind": "scenery"})
+		out.append({"x": 19, "y": 17, "role": "rune_shape", "kind": "scenery"})
+		out.append({"x": 17, "y": 18, "role": "rune_ward", "kind": "scenery"})
 	if zone_id == "saint_caelum_woods" and stage == "woods":
 		var taken := int(session["world"].get("firewood_count", 0))
 		var spots := [Vector2i(8, 8), Vector2i(12, 9), Vector2i(10, 13), Vector2i(14, 12)]
 		for i in spots.size():
 			if i >= taken:
-				out.append({"x": spots[i].x, "y": spots[i].y, "role": "firewood"})
+				out.append({"x": spots[i].x, "y": spots[i].y, "role": "firewood", "kind": "pickup"})
 	if zone_id == "saint_caelum_woods" and stage == "v2" and not bool(session["world"].get("willow_secret", false)):
-		out.append({"x": 11, "y": 11, "role": "willow_beam"})
+		out.append({"x": 11, "y": 11, "role": "willow_beam", "kind": "scenery"})
 	return out
 
 
@@ -388,6 +408,7 @@ static func try_interact_prop(session: Dictionary, role: String) -> String:
 		return "You pick up a prayer-slate. %d of 3." % int(world["slates_held"])
 	if role == "loaf" and stage(session) == "v1":
 		world["carrying"] = "loaf"
+		world["loaf_taken"] = true
 		return "The loaf is still warm. Cinderella will want it."
 	if role == "well" and stage(session) == "v2":
 		world["carrying"] = "bucket"
@@ -429,23 +450,23 @@ static func aftermath_marks(session: Dictionary) -> Array:
 	if not parish_ruined(session):
 		return []
 	return [
-		{"x": 11, "y": 13, "role": "smoke"},
-		{"x": 14, "y": 12, "role": "smoke"},
-		{"x": 10, "y": 14, "role": "bench"},
-		{"x": 13, "y": 16, "role": "bench"},
-		{"x": 12, "y": 10, "role": "aldric_fallen"},
-		{"x": 17, "y": 15, "role": "garret_fallen"},
-		{"x": 10, "y": 15, "role": "milo_fallen"},
-		{"x": 13, "y": 15, "role": "tessa_fallen"},
+		{"x": 11, "y": 13, "role": "smoke", "kind": "scenery"},
+		{"x": 14, "y": 12, "role": "smoke", "kind": "scenery"},
+		{"x": 10, "y": 14, "role": "bench", "kind": "scenery"},
+		{"x": 13, "y": 16, "role": "bench", "kind": "scenery"},
+		{"x": 12, "y": 10, "role": "aldric_fallen", "kind": "scenery"},
+		{"x": 17, "y": 15, "role": "garret_fallen", "kind": "scenery"},
+		{"x": 10, "y": 15, "role": "milo_fallen", "kind": "scenery"},
+		{"x": 13, "y": 15, "role": "tessa_fallen", "kind": "scenery"},
 	]
 
 
 static func chapel_marks(session: Dictionary) -> Array:
 	if not parish_ruined(session):
-		return [{"x": 2, "y": 3, "role": "aldric"}]
+		return [{"x": 2, "y": 3, "role": "aldric", "kind": "npc"}]
 	if bool(session["world"].get("medallion_found", false)):
-		return [{"x": 3, "y": 4, "role": "aldric_fallen"}]
-	return [{"x": 3, "y": 4, "role": "aldric_fallen"}, {"x": 3, "y": 3, "role": "medallion"}]
+		return [{"x": 3, "y": 4, "role": "aldric_fallen", "kind": "scenery"}]
+	return [{"x": 3, "y": 4, "role": "aldric_fallen", "kind": "scenery"}, {"x": 3, "y": 3, "role": "medallion", "kind": "pickup"}]
 
 
 static func npc_lines(role: String, session: Dictionary) -> Array:

@@ -104,10 +104,10 @@ func _atb(pal: Dictionary) -> void:
 	for unit in fight.units:
 		if not bool(unit["alive"]):
 			continue
-		var rect := Rect2i(x, 80, 72, 20)
+		var rect := Rect2i(x, 108, 72, 20)
 		PixelChrome.panel(self, rect, pal, fight.player_ready() and str(unit["side"]) == "player")
 		var name := "YOU" if str(unit["side"]) == "player" else "FOE"
-		PixelFont.draw(self, Vector2i(x + 4, 82), name, Color(str(pal["brass_hi"])))
+		PixelFont.draw(self, Vector2i(x + 4, 110), name, Color(str(pal["brass_hi"])))
 		if str(unit["side"]) == "player":
 			_retaliation(unit, pal)
 		x += 80
@@ -124,14 +124,14 @@ func _retaliation(unit: Dictionary, pal: Dictionary) -> void:
 		color = Color(1.0, 0.82, 0.32, 1)
 	elif points >= 4:
 		color = Color(str(pal["brass_hi"]))
-	PixelFont.draw(self, Vector2i(16, 58), label, color, 1)
+	PixelFont.draw(self, Vector2i(16, 94), label, color, 1)
 	for i in 5:
 		var fill := Color(0.28, 0.24, 0.18, 1)
 		if i < points:
 			fill = Color(0.92, 0.62, 0.22, 1) if points >= 5 else Color(0.78, 0.58, 0.28, 1)
 		if locked and i == 4:
 			fill = Color(0.42, 0.28, 0.22, 1)
-		draw_rect(Rect2(92 + i * 10, 60, 8, 8), fill, true)
+		draw_rect(Rect2(92 + i * 10, 96, 8, 8), fill, true)
 
 
 func _bars(pal: Dictionary) -> void:
@@ -144,4 +144,4 @@ func _bars(pal: Dictionary) -> void:
 			break
 	if foe.is_empty():
 		return
-	PixelFont.draw(self, Vector2i(600, 84), "HP %d" % int(foe["hp"]), Color(str(pal["hp"])))
+	PixelFont.draw(self, Vector2i(600, 112), "HP %d" % int(foe["hp"]), Color(str(pal["hp"])))
