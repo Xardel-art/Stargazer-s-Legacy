@@ -56,7 +56,7 @@ func _draw() -> void:
 	var hover := ""
 	if _pointer_ok and not Game.paused:
 		hover = HudLayout.hit(layout, _pointer)
-	_panel(layout["vitals"])
+	_kit_panel(layout["vitals"])
 	_vitals(vm, layout)
 	_panel(layout["gold"])
 	_gold(layout["gold"], int(vm["gold"]))
@@ -98,15 +98,18 @@ func _vitals(vm: Dictionary, layout: Dictionary) -> void:
 	var bar_ys: Array = layout["bar_ys"]
 	_icon_heart(Vector2i(icon_x, int(icon_ys[0])))
 	_icon_swirl(Vector2i(icon_x, int(icon_ys[1])))
-	PixelFont.draw(self, Vector2i(label_x, int(label_ys[0])), str(vm["hp"]["label"]), _c("brass_hi"))
-	PixelFont.draw(self, Vector2i(label_x, int(label_ys[1])), str(vm["mana"]["label"]), _c("brass_hi"))
-	var bar := Rect2(int(layout["bar_x"]), int(bar_ys[0]), int(layout["bar_w"]), int(layout["bar_h"]))
 	var hp: Dictionary = vm["hp"]
+	var mana: Dictionary = vm["mana"]
+	PixelFont.draw(self, Vector2i(label_x, int(label_ys[0])), str(hp["label"]), _c("brass_hi"))
+	PixelFont.draw(self, Vector2i(label_x, int(label_ys[1])), str(mana["label"]), _c("brass_hi"))
+	PixelFont.draw(self, Vector2i(label_x + 28, int(label_ys[0]) + 2), "%d/%d" % [int(hp["current"]), int(hp["max"])], _c("brass"), 1)
+	PixelFont.draw(self, Vector2i(label_x + 28, int(label_ys[1]) + 2), "%d/%d" % [int(mana["current"]), int(mana["max"])], _c("brass"), 1)
+	var bar := Rect2(int(layout["bar_x"]), int(bar_ys[0]), int(layout["bar_w"]), int(layout["bar_h"]))
 	var hp_frac := 0.0 if int(hp["max"]) <= 0 else float(hp["current"]) / float(hp["max"])
 	_bar(bar, hp_frac, _c("hp"), _c("hp_dark"), [])
-	var mana: Dictionary = vm["mana"]
 	var mana_frac := 0.0 if int(mana["max"]) <= 0 else float(mana["current"]) / float(mana["max"])
 	_bar(Rect2(int(layout["bar_x"]), int(bar_ys[1]), int(layout["bar_w"]), int(layout["bar_h"])), mana_frac, _c("cyan"), _c("slate_mid"), [])
+	_retaliation_pips(layout)
 
 
 func _era(vm: Dictionary) -> void:
@@ -169,9 +172,9 @@ func _clock(rect: Rect2i, vm: Dictionary) -> void:
 	_panel(rect)
 	var period := str(vm["clock"]["period"])
 	var clock := str(vm["clock"]["display"])
-	var gear := 12 if rect.size.y < 64 else 16
-	_gear(Vector2i(rect.position.x + gear + 8, rect.position.y + int(rect.size.y / 2.0)), gear)
-	var text_x := rect.position.x + gear * 2 + 16
+	var compass := 36 if rect.size.y < 64 else 48
+	UiKit.draw_compass(self, Rect2(rect.position.x + 4, rect.position.y + int((rect.size.y - compass) / 2.0), compass, compass))
+	var text_x := rect.position.x + compass + 10
 	PixelFont.draw(self, Vector2i(text_x, rect.position.y + 8), period, _c("brass_hi"))
 	PixelFont.draw(self, Vector2i(text_x, rect.position.y + 28), clock, _c("brass"))
 
@@ -313,6 +316,44 @@ func _bar(rect: Rect2, frac: float, fill: Color, track: Color, markers: Array) -
 
 func _panel(rect: Rect2i, lit: bool = false) -> void:
 	PixelChrome.panel(self, rect, _pal, lit)
+
+
+func _kit_panel(rect: Rect2i) -> void:
+	UiKit.draw_hud_panel(self, Rect2(rect))
+	draw_rect(Rect2(rect.position.x + 8, rect.position.y + 8, rect.size.x - 16, rect.size.y - 16), Color(0.07, 0.06, 0.07, 1), true)
+
+
+func _retaliation_pips(layout: Dictionary) -> void:
+	var vitals: Rect2i = layout["vitals"]
+	var state := _retaliation_state()
+	var points := int(state.get("points", 0))
+	var locked := bool(state.get("locked", false))
+	var y := vitals.position.y + vitals.size.y - 18
+	PixelFont.draw(self, Vector2i(vitals.position.x + 12, y), "RETAL", _c("brass"))
+	for i in 5:
+		var fill := Color(0.16, 0.14, 0.12, 1)
+		if i < points:
+			fill = Color(0.92, 0.62, 0.22, 1) if points >= 5 else Color(0.78, 0.58, 0.28, 1)
+		if locked and i == 4:
+			fill = Color(0.42, 0.28, 0.22, 1)
+		var pip := Rect2(vitals.position.x + 64 + i * 12, y + 2, 8, 8)
+		draw_rect(pip, _c("brass"), false)
+		draw_rect(Rect2(pip.position.x + 1, pip.position.y + 1, 6, 6), fill, true)
+
+
+func _retaliation_state() -> Dictionary:
+	var node: Node = self
+	while node != null:
+		var fight = node.get("_fight")
+		if fight != null:
+			if fight.units.size() > 0:
+				var unit: Dictionary = fight.units[0]
+				return {
+					"points": int(unit.get("retaliation", 0)),
+					"locked": bool(unit.get("retaliation_5_locked", false)),
+				}
+		node = node.get_parent()
+	return {"points": 0, "locked": false}
 
 
 func _gap_color(state: String) -> Color:

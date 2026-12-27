@@ -154,11 +154,11 @@
   },
   "schedule_lines": {
     "bren_morning": [
-      "Cold gears. Give the wheel a moment.",
+      "The gears are still cold—give the wheel a moment to warm up.",
       "Lower locks still tick thin at dawn."
     ],
     "bren_evening": [
-      "Wheel can rest. So can I.",
+      "The wheel can rest now, and so can I.",
       "The mill crew earned a quiet hour."
     ],
     "bren_sleep": [
@@ -214,10 +214,10 @@
       "Come back when the stones turn at dawn."
     ],
     "halda_sleep": [
-      "Flour bins first. Then sleep."
+      "I'll check the flour bins first, and then I'm off to sleep."
     ],
     "tovin_morning": [
-      "Cold water, tight brass, a clean needle.",
+      "Cold water, tight brass, and a steady gauge—morning readings never lie about a leak.",
       "Morning readings never lie about a leak."
     ],
     "tovin_work": [
@@ -267,10 +267,10 @@
     ],
     "doran_work": [
       "Keep clear of the quench-trough.",
-      "Pipe-collars first. Gossip after the hammer."
+      "I need to finish these pipe-collars first; gossip can wait until I put the hammer down."
     ],
     "doran_evening": [
-      "Embers down. Time for Marta's stew.",
+      "The embers are dying down—time for a bowl of Marta's stew.",
       "A cold forge can wait until sunup."
     ],
     "doran_sleep": [
@@ -292,7 +292,7 @@
       "Canal is quiet. Talk at dawn."
     ],
     "veyra_morning": [
-      "Quiet night. Tallies go to Elder Thal.",
+      "It was a quiet night. I'm taking the tallies over to Elder Thal.",
       "North arch stayed latched till first light."
     ],
     "veyra_work": [
@@ -304,7 +304,7 @@
       "East reeds are no place for a late walk."
     ],
     "veyra_night": [
-      "Bridges clear. Situla still holds.",
+      "The bridges are clear, and Situla still holds.",
       "Name your business if you take the Canal Road."
     ],
     "orlo_morning": [
@@ -312,7 +312,7 @@
       "Sister Mera gets clean flasks before the crowd."
     ],
     "orlo_work": [
-      "Cistern-water, brass latches, reed-nuts.",
+      "I've got cistern-water, brass latches, and reed-nuts if you're buying.",
       "Drought makes folk clutch coin. I still deal fair."
     ],
     "orlo_evening": [
@@ -320,7 +320,7 @@
       "Shutters drop when the dock lanterns rise."
     ],
     "orlo_sleep": [
-      "Strongbox locked. Come back with the sun."
+      "The strongbox is locked for the night. Come back after sunrise."
     ],
     "pip_morning": [
       "Bet I can beat Tovin to the bridge!",
