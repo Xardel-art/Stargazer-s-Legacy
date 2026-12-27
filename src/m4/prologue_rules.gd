@@ -134,6 +134,7 @@ static func skip_to_situla(session: Dictionary) -> void:
 	session["world"]["firewood_count"] = int(doc().get("firewood_needed", 3))
 	session["world"]["prologue_created"] = true
 	_grant_medallion(session)
+	_grant_skip_kit(session)
 	session["location"]["zone_id"] = "situla"
 	session["location"]["overworld_node"] = "node_situla"
 	session["location"]["last_hub"] = "node_situla"
@@ -225,12 +226,7 @@ static func weapon_families() -> Array:
 static func note_weapon(session: Dictionary, weapon_id: String) -> void:
 	ensure(session)
 	_push_unique(session["world"]["prologue_weapons"], weapon_id)
-	if typeof(session.get("party")) == TYPE_ARRAY and not session["party"].is_empty():
-		var pc: Dictionary = session["party"][0]
-		pc["equipped_weapon"] = weapon_id
-		var owned: Array = pc.get("weapons", [])
-		_push_unique(owned, weapon_id)
-		pc["weapons"] = owned
+	_keep_starter_weapon(session)
 
 
 static func weapons_complete(session: Dictionary) -> bool:
@@ -494,6 +490,46 @@ static func codex_lines(session: Dictionary) -> Array:
 	if quest_started(session):
 		out.append("QUEST: ASHES OF THE SCORCHED MOON")
 	return out
+
+
+static func _grant_skip_kit(session: Dictionary) -> void:
+	if typeof(session.get("party")) != TYPE_ARRAY or session["party"].is_empty():
+		return
+	var pc: Dictionary = session["party"][0]
+	_keep_starter_weapon(session)
+	for rune_id in doc().get("runes", ["fire", "shape", "ward"]):
+		learn_rune(session, str(rune_id))
+	combine_runes(session)
+	var traits: Array = pc.get("traits", [])
+	if traits.is_empty():
+		pc["traits"] = ["trait_forged_body"]
+	if str(session["world"].get("prologue_leaning", "")) == "":
+		var stats: Dictionary = pc.get("stats", {})
+		stats["con"] = int(stats.get("con", 5)) + 1
+		pc["stats"] = stats
+		session["world"]["prologue_leaning"] = "garden"
+
+
+static func _keep_starter_weapon(session: Dictionary) -> void:
+	if typeof(session.get("party")) != TYPE_ARRAY or session["party"].is_empty():
+		return
+	var pc: Dictionary = session["party"][0]
+	var owned: Array = pc.get("weapons", [])
+	var practiced: Array = weapon_families()
+	var starter_kit: Array = ["sword", "dagger", "spear"]
+	var kept: Array = []
+	for weapon_id in owned:
+		var id := str(weapon_id)
+		if id in practiced and id not in starter_kit:
+			continue
+		_push_unique(kept, id)
+	if kept.is_empty() or "sword" not in kept:
+		_push_unique(kept, "sword")
+	pc["weapons"] = kept
+	var equipped := str(pc.get("equipped_weapon", "sword"))
+	if equipped == "" or equipped == "unarmed" or (equipped in practiced and equipped not in kept):
+		equipped = "sword"
+	pc["equipped_weapon"] = equipped
 
 
 static func _grant_medallion(session: Dictionary) -> void:

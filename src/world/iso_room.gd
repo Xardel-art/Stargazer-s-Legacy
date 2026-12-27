@@ -124,6 +124,13 @@ func tile_from_virtual(virtual_position: Vector2) -> Vector2i:
 	return _pick_tile(world)
 
 
+func virtual_from_cell(at: Vector2i) -> Vector2:
+	if _camera == null:
+		return Vector2.ZERO
+	var world := _foot(at, _elev(at))
+	return world - _camera.position + _view() * 0.5
+
+
 func set_combat_pose(at: Vector2i, facing: String) -> void:
 	_path.clear()
 	_stepping = false

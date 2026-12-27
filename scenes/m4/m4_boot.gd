@@ -378,7 +378,7 @@ func arrive(cell: Vector2i) -> void:
 	if enc != "":
 		_start_fight(enc)
 		return
-	if _pending_use != "":
+	if _pending_use != "" and (cell == _pending_cell or _adjacent(cell, _pending_cell)):
 		_resolve_pending()
 
 
@@ -570,7 +570,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _create.handle_key(key) == "confirm":
 			_confirm_creation_look()
 		return
-	if key == KEY_J and not Game.session.is_empty():
+	if key == KEY_J and not Game.session.is_empty() and Game.mode != "combat" and str(_chrome.mode) == "":
 		_toggle_journal()
 		return
 	if _dialogue != null and _dialogue.open:
@@ -578,15 +578,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		if not _dialogue.open:
 			_close_dialogue()
 		return
-	if _create != null and _create.open:
-		if _create.handle_key(key) == "confirm":
-			_confirm_creation_look()
-		return
 	if _chrome.mode == "creation":
 		_creation_key(key)
 		return
 	if Game.session.is_empty():
 		return
+	if _is_move_key(key) and Game.mode != "combat" and str(_chrome.mode) == "":
+		_pending_use = ""
+		_pending_cell = Vector2i(-1, -1)
 	if key == KEY_P:
 		_toggle_status()
 		return
@@ -1561,6 +1560,8 @@ func _click_dialogue(point: Vector2) -> void:
 func _toggle_journal() -> void:
 	if Game.session.is_empty() or (_create != null and _create.open):
 		return
+	if Game.mode == "combat" or str(_chrome.mode) != "":
+		return
 	if _dialogue != null and _dialogue.open:
 		_close_dialogue()
 	_journal.toggle()
@@ -2428,11 +2429,21 @@ func _open_prologue_v1() -> void:
 
 
 func _open_choice(kind: String, lines: Array) -> void:
+	if _dialogue != null and _dialogue.open:
+		_close_dialogue()
 	_choice_kind = kind
 	_chrome.mode = "choice"
 	_chrome.lines = lines
 	_chrome.tab = 0
 	Game.inventory_open = true
+
+
+func _conclude_v3() -> bool:
+	if not PrologueRules.finish_v3(Game.session):
+		return false
+	_talk(["Brother Garret", "Two runes. One fireball.", "That is enough for today."])
+	_enter_zone("saint_caelum", true)
+	return true
 
 
 func _resolve_prologue_choice(index: int) -> void:
@@ -2460,7 +2471,14 @@ func _resolve_prologue_choice(index: int) -> void:
 			PrologueRules.note_weapon(Game.session, str(weapons[index]))
 			_talk(["Brother Garret", "Stance. Then the strike.", str(weapons[index]).to_upper()])
 		if PrologueRules.weapons_complete(Game.session):
-			_open_choice("prologue_rune", ["FIRE", "SHAPE", "WARD"])
+			if bool(Game.session["world"].get("prologue_combo", false)):
+				_conclude_v3()
+			elif PrologueRules.runes_complete(Game.session):
+				_close_dialogue()
+				_open_choice("prologue_combo", ["FIRE + SHAPE", "WAIT"])
+			else:
+				_close_dialogue()
+				_open_choice("prologue_rune", ["FIRE", "SHAPE", "WARD"])
 		return
 	if kind == "prologue_rune":
 		var runes: Array = PrologueRules.doc().get("runes", [])
@@ -2468,14 +2486,14 @@ func _resolve_prologue_choice(index: int) -> void:
 			PrologueRules.learn_rune(Game.session, str(runes[index]))
 			_talk(["Brother Garret", "Hold the rune in the core.", str(runes[index]).to_upper()])
 		if PrologueRules.runes_complete(Game.session):
+			_close_dialogue()
 			_open_choice("prologue_combo", ["FIRE + SHAPE", "WAIT"])
 		return
 	if kind == "prologue_combo":
 		if index == 0:
 			PrologueRules.combine_runes(Game.session)
-			PrologueRules.finish_v3(Game.session)
-			_talk(["Brother Garret", "Two runes. One fireball.", "That is enough for today."])
-			_enter_zone("saint_caelum", true)
+			if not _conclude_v3():
+				_talk(["Brother Garret", "The fireball holds. Finish the weapon families, then we are done."])
 		return
 	if kind == "prologue_leave":
 		if index == 0:
@@ -2539,7 +2557,13 @@ func _use_parish_prop_role(role: String) -> bool:
 	if line == "":
 		return false
 	if role.begins_with("rune_") and PrologueRules.runes_complete(Game.session) and not bool(Game.session["world"].get("prologue_combo", false)):
+		if _dialogue != null and _dialogue.open:
+			_close_dialogue()
 		_open_choice("prologue_combo", ["FIRE + SHAPE", "WAIT"])
+		if _room != null:
+			_room.clear_kind("person")
+			_place_people(str(Game.session["location"]["zone_id"]))
+		return true
 	elif role == "dummy" or (PrologueRules.stage(Game.session) == "v3" and role.begins_with("rune_")):
 		pass
 	_open_dialogue("garret" if PrologueRules.stage(Game.session) == "v3" else ("cinderella" if role in ["loaf", "willow_beam"] else "aldric"), ["Parish", line])
@@ -2636,6 +2660,10 @@ func _adjacent(a: Vector2i, b: Vector2i) -> bool:
 	return absi(a.x - b.x) <= 1 and absi(a.y - b.y) <= 1
 
 
+func _is_move_key(key: Key) -> bool:
+	return key == KEY_W or key == KEY_A or key == KEY_S or key == KEY_D or key == KEY_UP or key == KEY_DOWN or key == KEY_LEFT or key == KEY_RIGHT
+
+
 func _stand_near(cell: Vector2i) -> Vector2i:
 	if _room == null:
 		return cell
@@ -2659,7 +2687,8 @@ func _resolve_pending() -> void:
 	var cell := _pending_cell
 	_pending_use = ""
 	if kind == "door":
-		_apply_building_door(cell)
+		if not _apply_building_door(cell):
+			_apply_exit(cell)
 	elif kind == "talk":
 		if _talk_live_npc_at(cell):
 			return
