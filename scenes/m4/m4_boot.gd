@@ -7,6 +7,9 @@ const _Chrome := preload("res://src/ui/m4_chrome.gd")
 const _Fight := preload("res://src/m4/atb_fight.gd")
 const _Roads := preload("res://src/world/overworld_map.gd")
 const _Map := preload("res://src/world/tier_map.gd")
+const _QuestLog := preload("res://src/ui/quest_log.gd")
+const _Dialogue := preload("res://src/ui/morrowind_dialogue.gd")
+const _CharCreate := preload("res://src/ui/char_create.gd")
 
 var _viewport: VirtualViewport
 var _room: IsoRoom
@@ -41,6 +44,9 @@ var _map
 var _kingdom := "aquarius"
 var _choice_kind := ""
 var _schedules: NpcScheduleController
+var _journal
+var _dialogue
+var _create
 
 
 func _ready() -> void:
@@ -84,6 +90,15 @@ func boot_now() -> void:
 	_map.visible = false
 	_map.travel_requested.connect(_fast_travel)
 	_viewport.hud_layer.add_child(_map)
+	_journal = _QuestLog.new()
+	_journal.name = "QuestLog"
+	_viewport.hud_layer.add_child(_journal)
+	_dialogue = _Dialogue.new()
+	_dialogue.name = "MorrowindDialogue"
+	_viewport.hud_layer.add_child(_dialogue)
+	_create = _CharCreate.new()
+	_create.name = "CharCreate"
+	_viewport.hud_layer.add_child(_create)
 	_viewport.pointer_moved.connect(hud.set_pointer)
 	_viewport.pointer_moved.connect(_menu.set_pointer)
 	_viewport.pointer_left.connect(hud.clear_pointer)
@@ -92,6 +107,7 @@ func boot_now() -> void:
 	_viewport.clicked.connect(_on_click)
 	_viewport.pointer_moved.connect(_on_pointer)
 	_viewport.pointer_moved.connect(_on_map_pointer)
+	_viewport.pointer_moved.connect(_on_overlay_pointer)
 	_viewport.pointer_released.connect(_on_release)
 	_viewport.wheel.connect(_on_wheel)
 	_schedules = NpcScheduleController.new()
@@ -175,6 +191,17 @@ func _on_click(virtual_position: Vector2) -> void:
 		return
 	if _map != null and _map.visible:
 		_map.click_at(virtual_position)
+		return
+	if _journal != null and _journal.open:
+		_journal.click_at(virtual_position)
+		return
+	if _dialogue != null and _dialogue.open:
+		_click_dialogue(virtual_position)
+		return
+	var chrome_busy := _chrome != null and str(_chrome.mode) != "" and str(_chrome.mode) != "creation"
+	if not chrome_busy and _create != null and _create.open:
+		if _create.click_at(virtual_position) == "confirm":
+			_confirm_creation_look()
 		return
 	if _chrome != null and str(_chrome.mode) != "":
 		var panel := Rect2(_chrome._panel_rect())
@@ -306,6 +333,14 @@ func handle_esc() -> bool:
 		_map.close_map()
 		Game.inventory_open = false
 		return true
+	if _journal != null and _journal.open:
+		_journal.close_log()
+		return true
+	if _dialogue != null and _dialogue.open:
+		_close_dialogue()
+		return true
+	if _create != null and _create.open:
+		return true
 	if _chrome.mode == "creation":
 		return true
 	if _chrome.mode != "":
@@ -334,6 +369,8 @@ func arrive(cell: Vector2i) -> void:
 	if _talk_live_npc_at(cell):
 		return
 	if _talk_parish_at(cell):
+		return
+	if _use_parish_prop(cell):
 		return
 	_apply_char(_room.char_at(cell), cell)
 
@@ -391,6 +428,8 @@ func _begin(state: Dictionary) -> void:
 	_chrome.custom = false
 	_chrome.result_shown = false
 	_chrome.mode = ""
+	if _create != null and _create.open and PrologueRules.stage(state) != "v1":
+		_create.close_panel()
 	AquariusRules.ensure(Game.session)
 	PrologueRules.ensure(Game.session)
 	Game.session["world"]["starting_kingdom"] = _kingdom
@@ -398,8 +437,8 @@ func _begin(state: Dictionary) -> void:
 	_node = "node_situla"
 	_enter_zone(zone_id, true)
 	_mark("beat_walk")
-	if PrologueRules.stage(Game.session) == "v1":
-		_open_prologue_v1()
+	if PrologueRules.stage(Game.session) == "v1" and not bool(Game.session["world"].get("prologue_created", false)):
+		_open_char_create()
 
 
 func _begin_prologue(state: Dictionary) -> void:
@@ -507,6 +546,21 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _map != null and _map.visible:
 		_map.handle_key(key)
 		return
+	if _journal != null and _journal.open:
+		_journal.handle_key(key)
+		return
+	if key == KEY_J and not Game.session.is_empty():
+		_toggle_journal()
+		return
+	if _dialogue != null and _dialogue.open:
+		_dialogue.handle_key(key)
+		if not _dialogue.open:
+			_close_dialogue()
+		return
+	if _create != null and _create.open:
+		if _create.handle_key(key) == "confirm":
+			_confirm_creation_look()
+		return
 	if _chrome.mode == "creation":
 		_creation_key(key)
 		return
@@ -570,6 +624,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_chrome.mode = "" if _chrome.mode == "notes" else "notes"
 		Game.inventory_open = _chrome.mode == "notes"
 		_refresh_notes()
+		return
+	if key == KEY_H:
+		if not Game.session.is_empty():
+			Game.session["world"]["tracker_hidden"] = not bool(Game.session["world"].get("tracker_hidden", false))
 		return
 	if key == KEY_E and Game.mode != "combat":
 		_interact()
@@ -784,6 +842,8 @@ func _interact() -> void:
 			return
 		if _talk_parish_at(spot):
 			return
+		if _use_parish_prop(spot):
+			return
 	if Game.session.is_empty():
 		return
 	var node := PlantRules.nearest(str(Game.session["location"]["zone_id"]), origin)
@@ -842,6 +902,8 @@ func _apply_exit(cell: Vector2i) -> bool:
 			var zone_id := dest.trim_prefix("zone:")
 			if str(exit_row.get("id", "")) == "retreat_to_outer":
 				Game.session = WorldRules.retreat_heart(Game.session)
+			if zone_id == "saint_caelum" and PrologueRules.stage(Game.session) == "woods" and PrologueRules.firewood_ready(Game.session):
+				PrologueRules.begin_aftermath(Game.session)
 			_enter_zone(zone_id, true)
 			return true
 		if dest.begins_with("overworld:"):
@@ -1406,15 +1468,142 @@ func _open_shop() -> void:
 
 
 func _talk(lines: Array) -> void:
-	_chrome.lines = lines
+	var role := "villager"
+	if lines.size() > 0:
+		var head := str(lines[0]).to_lower()
+		if head.contains("aldric"):
+			role = "aldric"
+		elif head.contains("garret"):
+			role = "garret"
+		elif head.contains("cinderella"):
+			role = "cinderella"
+		elif head.contains("milo"):
+			role = "milo"
+		elif head.contains("tessa"):
+			role = "tessa"
+		elif head.contains("shrine") or head.contains("olya"):
+			role = "shrine_keeper"
+		elif head.contains("bren") or head.contains("sluice"):
+			role = "sluicewright"
+		elif head.contains("mera") or head.contains("cup"):
+			role = "cupbearer"
+	_open_dialogue(role, lines)
+
+
+func _open_dialogue(role: String, extra_lines: Array = []) -> void:
+	if _dialogue == null:
+		_chrome.lines = extra_lines
+		_chrome.mode = "talk"
+		Game.inventory_open = true
+		return
 	_chrome.mode = "talk"
+	_dialogue.start(role, extra_lines)
 	Game.inventory_open = true
+
+
+func _close_dialogue() -> void:
+	if _dialogue != null and _dialogue.open:
+		_dialogue.close_talk()
+	if str(_chrome.mode) == "talk":
+		_chrome.mode = ""
+	Game.inventory_open = false
+	if _schedules != null:
+		_schedules.end_talk()
+
+
+func _click_dialogue(point: Vector2) -> void:
+	var id := str(_dialogue.click_at(point))
+	if id == "close":
+		_close_dialogue()
+		return
+	if id.begins_with("svc_"):
+		_resolve_service(id.trim_prefix("svc_"))
+
+
+func _toggle_journal() -> void:
+	if Game.session.is_empty() or (_create != null and _create.open):
+		return
+	if _dialogue != null and _dialogue.open:
+		_close_dialogue()
+	_journal.toggle()
+
+
+func _open_char_create() -> void:
+	if _create != null:
+		_create.open_panel()
+		Game.paused = false
+
+
+func _confirm_creation_look() -> void:
+	if _create == null or Game.session.is_empty():
+		return
+	PrologueRules.apply_creation(Game.session, _create.name_text, _create.hair_style, _create.hair_color, _create.skin, _create.tunic)
+	_create.close_panel()
+	if _room != null:
+		_room.warp_to(_room.cell())
+	_open_dialogue("aldric", PrologueRules.stage_lines("v1_aldric"))
+
+
+func _on_overlay_pointer(virtual_position: Vector2) -> void:
+	if _create != null and _create.open:
+		_create.set_pointer(virtual_position)
+	if _journal != null and _journal.open:
+		_journal.set_pointer(virtual_position)
+	if _dialogue != null and _dialogue.open:
+		_dialogue.set_pointer(virtual_position)
+
+
+func _resolve_service(service_id: String) -> void:
+	if Game.session.is_empty():
+		return
+	match service_id:
+		"trait_talk":
+			_close_dialogue()
+			var traits: Array = []
+			for row in PrologueRules.doc().get("trait_choices", []):
+				traits.append(str(row.get("label", "")))
+			_open_choice("prologue_trait", traits)
+		"leaning":
+			_close_dialogue()
+			var leans: Array = []
+			for row in PrologueRules.doc().get("leanings", []):
+				leans.append(str(row.get("label", "")))
+			_open_choice("prologue_leaning", leans)
+		"firewood":
+			_close_dialogue()
+			PrologueRules.send_for_firewood(Game.session)
+			_enter_zone("saint_caelum_woods", true)
+		"spar", "train":
+			_close_dialogue()
+			_open_weapon_practice()
+		"willow":
+			_close_dialogue()
+			_enter_zone("saint_caelum_woods", true)
+		"show_medallion":
+			_dialogue.ask("blackened_medallion")
+		"trade":
+			_close_dialogue()
+			_open_shop()
+		_:
+			pass
+
+
+func _open_weapon_practice() -> void:
+	var labels: Array = []
+	for weapon_id in PrologueRules.weapon_families():
+		labels.append(str(weapon_id).to_upper())
+	_open_choice("prologue_weapon", labels)
 
 
 func _close_modal() -> void:
 	if _chrome.mode == "creation":
 		return
-	var was_talk := str(_chrome.mode) == "talk"
+	if _journal != null and _journal.open:
+		_journal.close_log()
+	var dialogue_open := _dialogue != null and bool(_dialogue.open)
+	var was_talk := str(_chrome.mode) == "talk" or dialogue_open
+	if _dialogue != null and _dialogue.open:
+		_dialogue.close_talk()
 	_chrome.mode = ""
 	_chrome.result_shown = false
 	_chrome.hover_id = ""
@@ -1735,13 +1924,14 @@ func _place_people(zone_id: String) -> void:
 				markers.append(person)
 			for mark in PrologueRules.aftermath_marks(Game.session):
 				markers.append(mark)
-			if PrologueRules.stage(Game.session) == "v3":
-				markers.append({"x": 18, "y": 16, "role": "dummy"})
 		elif zone_id == "saint_caelum_chapel":
 			for mark in PrologueRules.chapel_marks(Game.session):
 				markers.append(mark)
 		elif zone_id == "saint_caelum_woods" and PrologueRules.stage(Game.session) == "woods":
-			markers.append({"x": 10, "y": 10, "role": "firewood"})
+			pass
+		if zone_id.begins_with("saint_caelum"):
+			for mark in PrologueRules.world_markers(Game.session, zone_id):
+				markers.append(mark)
 		elif zone_id == "sadalsuud":
 			markers.append({"x": 20, "y": 12, "role": "shrine_keeper"})
 		elif zone_id == "situla" and PrologueRules.has_medallion(Game.session):
@@ -2183,12 +2373,7 @@ func _in_cluster() -> bool:
 
 
 func _open_prologue_v1() -> void:
-	_talk(PrologueRules.stage_lines("v1_aldric"))
-	_choice_kind = "prologue_name"
-	_chrome.mode = "choice"
-	_chrome.lines = PrologueRules.doc().get("name_choices", ["ROWAN"])
-	_chrome.tab = 0
-	Game.inventory_open = true
+	_open_char_create()
 
 
 func _open_choice(kind: String, lines: Array) -> void:
@@ -2203,21 +2388,6 @@ func _resolve_prologue_choice(index: int) -> void:
 	var kind := _choice_kind
 	_choice_kind = ""
 	_close_modal()
-	if kind == "prologue_name":
-		var names: Array = PrologueRules.doc().get("name_choices", ["ROWAN"])
-		if index >= 0 and index < names.size():
-			PrologueRules.choose_name(Game.session, str(names[index]))
-		_open_choice("prologue_look", PrologueRules.doc().get("appearance_choices", ["PARISH LINEN"]))
-		return
-	if kind == "prologue_look":
-		var looks: Array = PrologueRules.doc().get("appearance_choices", [])
-		if index >= 0 and index < looks.size():
-			PrologueRules.choose_look(Game.session, str(looks[index]))
-		var traits: Array = []
-		for row in PrologueRules.doc().get("trait_choices", []):
-			traits.append(str(row.get("label", "")))
-		_open_choice("prologue_trait", traits)
-		return
 	if kind == "prologue_trait":
 		var rows: Array = PrologueRules.doc().get("trait_choices", [])
 		if index >= 0 and index < rows.size():
@@ -2271,55 +2441,61 @@ func _talk_parish_at(cell: Vector2i) -> bool:
 	if role == "":
 		return false
 	if role == "dummy" and PrologueRules.stage(Game.session) == "v3":
-		var labels: Array = []
-		for weapon_id in PrologueRules.weapon_families():
-			labels.append(str(weapon_id).to_upper())
-		_talk(PrologueRules.stage_lines("v3_garret"))
-		_open_choice("prologue_weapon", labels)
+		_open_dialogue("garret", PrologueRules.stage_lines("v3_garret"))
 		return true
-	if role == "firewood":
-		PrologueRules.gather_firewood(Game.session)
-		_talk(["The copse is quiet.", "You bundle the dry wood.", "The parish road is darker now."])
-		PrologueRules.begin_aftermath(Game.session)
-		_enter_zone("saint_caelum", true)
+	if role in ["slate", "loaf", "well", "trough", "herbs", "hymnal", "willow_beam", "firewood", "rune_fire", "rune_shape", "rune_ward"]:
+		return _use_parish_prop_role(role)
+	if role == "medallion" or (role == "aldric_fallen" and str(Game.session["location"]["zone_id"]) == "saint_caelum_chapel"):
+		if not PrologueRules.has_medallion(Game.session):
+			PrologueRules.take_medallion(Game.session)
+			_open_dialogue("aldric", PrologueRules.stage_lines("medallion"))
+		else:
+			_open_dialogue("aldric", ["Father Aldric", "The chapel is quiet now.", "Situla is south, if you can walk it."])
 		return true
-	if role == "medallion" or role == "aldric_fallen":
-		PrologueRules.take_medallion(Game.session)
-		_talk(PrologueRules.stage_lines("medallion"))
-		_enter_zone("situla", true)
-		if _room != null:
-			_room.warp_to(Vector2i(18, 37))
-		_talk(PrologueRules.stage_lines("situla_arrive"))
-		return true
-	if role in ["aldric", "garret", "cinderella", "cinderella_child", "milo", "tessa", "shrine_keeper", "smoke", "bench", "shroud"]:
-		if PrologueRules.stage(Game.session) == "v2" and role == "aldric":
-			_talk(PrologueRules.stage_lines("v2_choice"))
-			var leans: Array = []
-			for row in PrologueRules.doc().get("leanings", []):
-				leans.append(str(row.get("label", "")))
-			_open_choice("prologue_leaning", leans)
+	if role in ["aldric", "garret", "cinderella", "cinderella_child", "milo", "tessa", "shrine_keeper", "smoke", "bench", "shroud", "aldric_fallen", "garret_fallen", "milo_fallen", "tessa_fallen"]:
+		if PrologueRules.stage(Game.session) == "v1":
+			PrologueRules.note_met(Game.session, role)
+			if role == "cinderella_child" and str(Game.session["world"].get("carrying", "")) == "loaf":
+				Game.session["world"]["carrying"] = ""
+				Game.session["world"]["kindness_done"] = true
+				QuestRules.mark(Game.session, "parish_arrival.kindness", "Cinderella takes the warm loaf.")
+				_open_dialogue(role, ["Cinderella", "Still warm. Thank you.", "If they write your name wrong, I will fix it."])
+				return true
+		if PrologueRules.stage(Game.session) == "v4":
+			PrologueRules.note_spoken_v4(Game.session, role)
+		if PrologueRules.parish_ruined(Game.session) and role in ["smoke", "bench", "shroud", "aldric_fallen", "garret_fallen", "milo_fallen", "tessa_fallen"]:
+			_open_dialogue("aldric", PrologueRules.stage_lines("aftermath"))
 			return true
-		if PrologueRules.stage(Game.session) == "v3" and role == "garret":
-			_talk(PrologueRules.stage_lines("v3_garret"))
-			var weapons: Array = []
-			for weapon_id in PrologueRules.weapon_families():
-				weapons.append(str(weapon_id).to_upper())
-			_open_choice("prologue_weapon", weapons)
+		if role == "shrine_keeper":
+			_open_dialogue("shrine_keeper")
 			return true
-		if PrologueRules.stage(Game.session) == "v4" and role == "aldric":
-			_talk(PrologueRules.stage_lines("v4_aldric"))
-			_open_choice("prologue_leave", ["TAKE THE WOODPATH", "STAY A MOMENT"])
-			return true
-		if PrologueRules.stage(Game.session) == "v4" and role in ["cinderella", "milo", "tessa"]:
-			var key := "v4_cinderella" if role == "cinderella" else ("v4_milo" if role == "milo" else "v4_tessa")
-			_talk(PrologueRules.stage_lines(key))
-			return true
-		if PrologueRules.parish_ruined(Game.session) and role in ["smoke", "bench", "shroud"]:
-			_talk(PrologueRules.stage_lines("aftermath"))
-			return true
-		_talk(PrologueRules.npc_lines(role, Game.session))
+		_open_dialogue(role.replace("_child", "_child") if role == "cinderella_child" else role.replace("_fallen", ""))
 		return true
 	return false
+
+
+func _use_parish_prop(cell: Vector2i) -> bool:
+	var role := _marker_role_at(cell)
+	if role == "":
+		return false
+	return _use_parish_prop_role(role)
+
+
+func _use_parish_prop_role(role: String) -> bool:
+	if Game.session.is_empty():
+		return false
+	var line := PrologueRules.try_interact_prop(Game.session, role)
+	if line == "":
+		return false
+	if role.begins_with("rune_") and PrologueRules.runes_complete(Game.session) and not bool(Game.session["world"].get("prologue_combo", false)):
+		_open_choice("prologue_combo", ["FIRE + SHAPE", "WAIT"])
+	elif role == "dummy" or (PrologueRules.stage(Game.session) == "v3" and role.begins_with("rune_")):
+		pass
+	_open_dialogue("garret" if PrologueRules.stage(Game.session) == "v3" else ("cinderella" if role in ["loaf", "willow_beam"] else "aldric"), ["Parish", line])
+	if _room != null:
+		_room.clear_kind("person")
+		_place_people(str(Game.session["location"]["zone_id"]))
+	return true
 
 
 func _marker_role_at(cell: Vector2i) -> String:
@@ -2341,24 +2517,29 @@ func _after_zone_enter(zone_id: String) -> void:
 	if Game.session.is_empty():
 		return
 	PrologueRules.ensure(Game.session)
-	if zone_id == "saint_caelum" and PrologueRules.stage(Game.session) == "v2":
-		_talk(PrologueRules.stage_lines("v2_choice"))
-	elif zone_id == "saint_caelum" and PrologueRules.stage(Game.session) == "v4":
-		_talk(PrologueRules.stage_lines("v4_cinderella"))
+	if zone_id == "saint_caelum" and PrologueRules.stage(Game.session) == "v2" and not QuestRules.has_step(Game.session, "parish_chores.water"):
+		_open_dialogue("aldric", ["Father Aldric", "Three chores first. Well, chapel, garden.", "Then the afternoon is yours."])
+	elif zone_id == "saint_caelum" and PrologueRules.stage(Game.session) == "v4" and Game.session["world"].get("v4_spoken", []).is_empty():
+		_open_dialogue("cinderella", PrologueRules.stage_lines("v4_cinderella"))
 	elif zone_id == "saint_caelum" and PrologueRules.parish_ruined(Game.session) and not PrologueRules.has_medallion(Game.session):
 		set_clock_minutes(1140)
-		_talk(PrologueRules.stage_lines("aftermath"))
+		_open_dialogue("aldric", PrologueRules.stage_lines("aftermath"))
 	elif zone_id == "saint_caelum_woods" and PrologueRules.stage(Game.session) == "woods":
-		_talk(["Willow shade. Dry branches.", "Gather what the kitchen needs."])
+		_open_dialogue("cinderella", ["Willow shade. Dry branches.", "Gather three or four bundles, then walk home."])
+	elif zone_id == "situla" and PrologueRules.has_medallion(Game.session):
+		QuestRules.mark(Game.session, "ashes_of_the_scorched_moon.situla", "Situla keeps its lamps.")
+		if PrologueRules.stage(Game.session) != "situla":
+			Game.session["world"]["prologue_stage"] = "situla"
 
 
 func prologue_advance_for_test() -> void:
 	## Headless helper: walk the four vignettes without UI timing.
 	if Game.session.is_empty():
 		start_prologue(0)
-	PrologueRules.choose_name(Game.session, "ROWAN")
-	PrologueRules.choose_look(Game.session, "PARISH LINEN")
+	PrologueRules.apply_creation(Game.session, "ROWAN", "SHORT", "INK", "WARM", "PARISH LINEN")
 	PrologueRules.set_trait(Game.session, "trait_far_sight")
+	if _create != null and _create.open:
+		_create.close_panel()
 	PrologueRules.finish_v1(Game.session)
 	PrologueRules.apply_leaning(Game.session, "creek")
 	for weapon_id in PrologueRules.weapon_families():

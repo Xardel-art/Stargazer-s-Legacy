@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aquarius_quests.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "quests"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string" },
+    "quests": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "name", "kind", "summary", "steps"],
+        "properties": {
+          "id": { "type": "string" },
+          "name": { "type": "string" },
+          "kind": { "enum": ["main", "side"] },
+          "summary": { "type": "string" },
+          "steps": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["id", "objective", "who", "where"],
+              "properties": {
+                "id": { "type": "string" },
+                "objective": { "type": "string" },
+                "who": { "type": "string" },
+                "where": { "type": "string" },
+                "journal": { "type": "string" }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

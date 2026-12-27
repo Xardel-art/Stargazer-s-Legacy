@@ -177,6 +177,24 @@ static func parish_prop_path(role: String) -> String:
 			return "res://assets/art/aquarius/props/parish_firewood.png"
 		"medallion":
 			return "res://assets/art/aquarius/props/parish_medallion.png"
+		"slate":
+			return "res://assets/art/aquarius/props/parish_slate.png"
+		"loaf":
+			return "res://assets/art/aquarius/props/parish_loaf.png"
+		"well":
+			return "res://assets/art/aquarius/props/parish_well.png"
+		"trough":
+			return "res://assets/art/aquarius/props/parish_trough.png"
+		"herbs":
+			return "res://assets/art/aquarius/props/parish_herbs.png"
+		"hymnal":
+			return "res://assets/art/aquarius/props/parish_hymnal.png"
+		"willow_beam":
+			return "res://assets/art/aquarius/props/parish_hymnal.png"
+		"rune_fire", "rune_shape", "rune_ward":
+			return "res://assets/art/aquarius/props/parish_rune.png"
+		"bucket":
+			return "res://assets/art/aquarius/props/parish_bucket.png"
 		_:
 			return ""
 
@@ -195,7 +213,7 @@ static func person_path(role: String) -> String:
 			return "res://assets/art/characters/npc_innkeeper.png"
 		"shrine":
 			return "res://assets/art/characters/npc_shrine.png"
-		"sluicewright", "cupbearer", "reedborn", "cisternkin", "warden", "customs", "villager", "guard", "aldric", "aldric_fallen", "garret", "cinderella", "cinderella_child", "milo", "tessa", "shrine_keeper":
+		"sluicewright", "cupbearer", "reedborn", "cisternkin", "warden", "customs", "villager", "guard", "aldric", "aldric_fallen", "garret", "garret_fallen", "cinderella", "cinderella_child", "milo", "milo_fallen", "tessa", "tessa_fallen", "shrine_keeper":
 			return L3Look.path(L3Look.npc_stem(role), "s")
 		_:
 			return "res://assets/art/characters/npc_greeter.png"

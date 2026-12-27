@@ -42,6 +42,46 @@ static func ensure(session: Dictionary) -> void:
 		world["cinderella_missing"] = false
 	if not world.has("skipped_prologue"):
 		world["skipped_prologue"] = false
+	if not world.has("prologue_created"):
+		world["prologue_created"] = false
+	if not world.has("prologue_hair_style"):
+		world["prologue_hair_style"] = "SHORT"
+	if not world.has("prologue_hair_color"):
+		world["prologue_hair_color"] = "INK"
+	if not world.has("prologue_skin"):
+		world["prologue_skin"] = "WARM"
+	if not world.has("prologue_tunic"):
+		world["prologue_tunic"] = "PARISH LINEN"
+	if typeof(world.get("journal_steps")) != TYPE_ARRAY:
+		world["journal_steps"] = []
+	if typeof(world.get("journal_entries")) != TYPE_ARRAY:
+		world["journal_entries"] = []
+	if typeof(world.get("dialogue_topics")) != TYPE_ARRAY:
+		world["dialogue_topics"] = []
+	if typeof(world.get("disposition")) != TYPE_DICTIONARY:
+		world["disposition"] = {}
+	if not world.has("carrying"):
+		world["carrying"] = ""
+	if not world.has("firewood_count"):
+		world["firewood_count"] = 0
+	if typeof(world.get("v1_met")) != TYPE_ARRAY:
+		world["v1_met"] = []
+	if typeof(world.get("v4_spoken")) != TYPE_ARRAY:
+		world["v4_spoken"] = []
+	if not world.has("chore_water"):
+		world["chore_water"] = false
+	if not world.has("chore_chapel"):
+		world["chore_chapel"] = false
+	if not world.has("chore_herbs"):
+		world["chore_herbs"] = false
+	if not world.has("willow_secret"):
+		world["willow_secret"] = false
+	if not world.has("kindness_done"):
+		world["kindness_done"] = false
+	if not world.has("slates_held"):
+		world["slates_held"] = 0
+	if not world.has("tracker_hidden"):
+		world["tracker_hidden"] = false
 
 
 static func stage(session: Dictionary) -> String:
@@ -65,6 +105,16 @@ static func begin(session: Dictionary) -> void:
 	session["world"]["parish_ruined"] = false
 	session["world"]["skipped_prologue"] = false
 	session["world"]["ashes_quest"] = "none"
+	session["world"]["prologue_created"] = false
+	session["world"]["kindness_done"] = false
+	session["world"]["carrying"] = ""
+	session["world"]["firewood_count"] = 0
+	session["world"]["v1_met"] = []
+	session["world"]["v4_spoken"] = []
+	session["world"]["chore_water"] = false
+	session["world"]["chore_chapel"] = false
+	session["world"]["chore_herbs"] = false
+	session["world"]["willow_secret"] = false
 	session["calendar"]["total_minutes"] = 600
 	session["location"]["zone_id"] = "saint_caelum"
 	session["location"]["overworld_node"] = "node_situla"
@@ -81,6 +131,8 @@ static func skip_to_situla(session: Dictionary) -> void:
 	session["world"]["medallion_found"] = true
 	session["world"]["ashes_quest"] = "started"
 	session["world"]["firewood_gathered"] = true
+	session["world"]["firewood_count"] = int(doc().get("firewood_needed", 3))
+	session["world"]["prologue_created"] = true
 	_grant_medallion(session)
 	session["location"]["zone_id"] = "situla"
 	session["location"]["overworld_node"] = "node_situla"
@@ -100,6 +152,39 @@ static func choose_name(session: Dictionary, chosen: String) -> void:
 static func choose_look(session: Dictionary, look: String) -> void:
 	ensure(session)
 	session["world"]["prologue_look"] = look
+	session["world"]["prologue_tunic"] = look
+
+
+static func apply_creation(session: Dictionary, name: String, hair_style: String, hair_color: String, skin: String, tunic: String) -> void:
+	choose_name(session, name)
+	choose_look(session, tunic)
+	ensure(session)
+	session["world"]["prologue_hair_style"] = hair_style
+	session["world"]["prologue_hair_color"] = hair_color
+	session["world"]["prologue_skin"] = skin
+	session["world"]["prologue_tunic"] = tunic
+	session["world"]["prologue_created"] = true
+	QuestRules.mark(session, "parish_arrival.create", "The parish book has a name.")
+
+
+static func note_met(session: Dictionary, role: String) -> void:
+	ensure(session)
+	_push_unique(session["world"]["v1_met"], role.replace("_child", ""))
+
+
+static func note_spoken_v4(session: Dictionary, role: String) -> void:
+	ensure(session)
+	_push_unique(session["world"]["v4_spoken"], role.replace("_child", ""))
+
+
+static func chores_complete(session: Dictionary) -> bool:
+	ensure(session)
+	return bool(session["world"].get("chore_water", false)) and bool(session["world"].get("chore_chapel", false)) and bool(session["world"].get("chore_herbs", false))
+
+
+static func firewood_ready(session: Dictionary) -> bool:
+	ensure(session)
+	return int(session["world"].get("firewood_count", 0)) >= int(doc().get("firewood_needed", 3))
 
 
 static func set_trait(session: Dictionary, trait_id: String) -> void:
@@ -205,7 +290,10 @@ static func send_for_firewood(session: Dictionary) -> void:
 
 static func gather_firewood(session: Dictionary) -> void:
 	ensure(session)
-	session["world"]["firewood_gathered"] = true
+	var cap := int(doc().get("firewood_max", 4))
+	session["world"]["firewood_count"] = mini(cap, int(session["world"].get("firewood_count", 0)) + 1)
+	session["world"]["firewood_gathered"] = firewood_ready(session)
+	session["world"]["carrying"] = "firewood"
 
 
 static func begin_aftermath(session: Dictionary) -> void:
@@ -214,15 +302,18 @@ static func begin_aftermath(session: Dictionary) -> void:
 	session["world"]["cinderella_missing"] = true
 	session["world"]["prologue_stage"] = "aftermath"
 	session["world"]["prologue_age"] = 18
+	session["world"]["carrying"] = ""
 	session["calendar"]["total_minutes"] = 1140
+	QuestRules.mark(session, "firewood_errand.return", "The yard is wrong. Smoke, and no voices.")
 
 
 static func take_medallion(session: Dictionary) -> void:
 	ensure(session)
 	session["world"]["medallion_found"] = true
 	session["world"]["ashes_quest"] = "started"
-	session["world"]["prologue_stage"] = "situla"
+	session["world"]["prologue_stage"] = "aftermath"
 	_grant_medallion(session)
+	QuestRules.mark(session, "ashes_of_the_scorched_moon.medallion", "The blackened-brass medallion is in your pack.")
 
 
 static func quest_started(session: Dictionary) -> bool:
@@ -252,6 +343,92 @@ static func parish_people(session: Dictionary) -> Array:
 	]
 
 
+static func world_markers(session: Dictionary, zone_id: String) -> Array:
+	ensure(session)
+	var out: Array = []
+	var stage := stage(session)
+	if zone_id == "saint_caelum" and stage == "v1" and not bool(session["world"].get("kindness_done", false)):
+		if int(session["world"].get("slates_held", 0)) < 1:
+			out.append({"x": 9, "y": 12, "role": "slate"})
+		if int(session["world"].get("slates_held", 0)) < 2:
+			out.append({"x": 14, "y": 11, "role": "slate"})
+		if int(session["world"].get("slates_held", 0)) < 3:
+			out.append({"x": 8, "y": 16, "role": "slate"})
+		if str(session["world"].get("carrying", "")) != "loaf":
+			out.append({"x": 7, "y": 14, "role": "loaf"})
+	if zone_id == "saint_caelum" and stage == "v2":
+		out.append({"x": 6, "y": 10, "role": "well"})
+		out.append({"x": 8, "y": 14, "role": "trough"})
+		if not bool(session["world"].get("chore_herbs", false)):
+			out.append({"x": 18, "y": 18, "role": "herbs"})
+	if zone_id == "saint_caelum_chapel" and stage == "v2" and not bool(session["world"].get("chore_chapel", false)):
+		out.append({"x": 2, "y": 4, "role": "hymnal"})
+		out.append({"x": 4, "y": 4, "role": "hymnal"})
+	if zone_id == "saint_caelum" and stage == "v3":
+		out.append({"x": 18, "y": 16, "role": "dummy"})
+		out.append({"x": 16, "y": 17, "role": "rune_fire"})
+		out.append({"x": 19, "y": 17, "role": "rune_shape"})
+		out.append({"x": 17, "y": 18, "role": "rune_ward"})
+	if zone_id == "saint_caelum_woods" and stage == "woods":
+		var taken := int(session["world"].get("firewood_count", 0))
+		var spots := [Vector2i(8, 8), Vector2i(12, 9), Vector2i(10, 13), Vector2i(14, 12)]
+		for i in spots.size():
+			if i >= taken:
+				out.append({"x": spots[i].x, "y": spots[i].y, "role": "firewood"})
+	if zone_id == "saint_caelum_woods" and stage == "v2" and not bool(session["world"].get("willow_secret", false)):
+		out.append({"x": 11, "y": 11, "role": "willow_beam"})
+	return out
+
+
+static func try_interact_prop(session: Dictionary, role: String) -> String:
+	ensure(session)
+	var world: Dictionary = session["world"]
+	if role == "slate" and stage(session) == "v1":
+		world["slates_held"] = int(world.get("slates_held", 0)) + 1
+		if int(world["slates_held"]) >= 3:
+			world["kindness_done"] = true
+			QuestRules.mark(session, "parish_arrival.kindness", "The prayer-slates are stacked by the chapel step.")
+			return "The last slate clicks into the stack. The chapel step is tidy."
+		return "You pick up a prayer-slate. %d of 3." % int(world["slates_held"])
+	if role == "loaf" and stage(session) == "v1":
+		world["carrying"] = "loaf"
+		return "The loaf is still warm. Cinderella will want it."
+	if role == "well" and stage(session) == "v2":
+		world["carrying"] = "bucket"
+		return "The bucket fills. Carry it to the kitchen trough."
+	if role == "trough" and stage(session) == "v2":
+		if str(world.get("carrying", "")) != "bucket":
+			return "The trough is low. Draw water at the well first."
+		world["carrying"] = ""
+		world["chore_water"] = true
+		QuestRules.mark(session, "parish_chores.water", "Well water fills the kitchen trough.")
+		return "You empty the bucket into the trough. The herbs will drink tonight."
+	if role == "hymnal" and stage(session) == "v2":
+		world["chore_chapel"] = true
+		QuestRules.mark(session, "parish_chores.chapel", "Pews dusted. Hymnals stacked.")
+		return "You dust the pews and stack the hymnals square."
+	if role == "herbs" and stage(session) == "v2":
+		world["chore_herbs"] = true
+		QuestRules.mark(session, "parish_chores.herbs", "Mint and damp soil. The beds are clean.")
+		return "You weed the beds and tie a small harvest."
+	if role == "willow_beam" and stage(session) == "v2":
+		world["willow_secret"] = true
+		QuestRules.mark(session, "willow_secret.willow", "Initials on the bell-beam. A stone skipped twice.")
+		return "Cinderella grins. You skip a stone, then carve two initials in the old beam."
+	if role.begins_with("rune_") and stage(session) == "v3":
+		var rune_id := role.trim_prefix("rune_")
+		learn_rune(session, rune_id)
+		return "You hold %s in the core. Brother Garret nods once." % rune_id.to_upper()
+	if role == "firewood" and stage(session) == "woods":
+		gather_firewood(session)
+		var have := int(world.get("firewood_count", 0))
+		var need := int(doc().get("firewood_needed", 3))
+		if have >= need:
+			return "Bundle %d. That is enough for the kitchen. Walk home before the lamps." % have
+		return "You bind a dry bundle. %d gathered." % have
+	return ""
+
+
 static func aftermath_marks(session: Dictionary) -> Array:
 	if not parish_ruined(session):
 		return []
@@ -260,10 +437,11 @@ static func aftermath_marks(session: Dictionary) -> Array:
 		{"x": 14, "y": 12, "role": "smoke"},
 		{"x": 10, "y": 14, "role": "bench"},
 		{"x": 13, "y": 16, "role": "bench"},
-		{"x": 12, "y": 10, "role": "shroud"},
-		{"x": 17, "y": 15, "role": "shroud"},
-		{"x": 10, "y": 15, "role": "shroud"},
-		{"x": 13, "y": 15, "role": "shroud"},
+		{"x": 12, "y": 10, "role": "aldric_fallen"},
+		{"x": 17, "y": 15, "role": "garret_fallen"},
+		{"x": 10, "y": 15, "role": "milo_fallen"},
+		{"x": 13, "y": 15, "role": "tessa_fallen"},
+		{"x": 15, "y": 14, "role": "shroud"},
 	]
 
 
@@ -271,7 +449,7 @@ static func chapel_marks(session: Dictionary) -> Array:
 	if not parish_ruined(session):
 		return [{"x": 2, "y": 3, "role": "aldric"}]
 	if bool(session["world"].get("medallion_found", false)):
-		return [{"x": 3, "y": 4, "role": "shroud"}]
+		return [{"x": 3, "y": 4, "role": "aldric_fallen"}]
 	return [{"x": 3, "y": 4, "role": "aldric_fallen"}, {"x": 3, "y": 3, "role": "medallion"}]
 
 

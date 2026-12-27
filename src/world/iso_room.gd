@@ -167,9 +167,8 @@ func place_markers(cells: Array) -> void:
 				sprite.position = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
 		if role in ["milo", "tessa", "cinderella_child"]:
 			sprite.scale = Vector2(0.78, 0.78)
-		if role == "aldric_fallen":
-			sprite.modulate = Color(0.55, 0.5, 0.48, 1)
-			sprite.rotation_degrees = 78
+		if role.ends_with("_fallen"):
+			sprite.modulate = Color(0.78, 0.72, 0.68, 1)
 		var shade := _contact_shadow_sprite(14.0)
 		shade.z_index = -3
 		host.add_child(shade)
@@ -394,7 +393,7 @@ func _place(t: float, a: Vector2i, b: Vector2i, elevation: int) -> void:
 	var my := lerpf(float(a.y), float(b.y), t)
 	var foot := IsoMath.project(mx, my, elevation, _origin, Balance.data)
 	_host.position = Vector2(roundf(foot.x), roundf(foot.y))
-	L3Look.apply(_sprite, "player", _facing)
+	PlayerLook.apply(_sprite, Game.session, _facing)
 
 
 func _build() -> void:
@@ -463,7 +462,7 @@ func _build() -> void:
 	_marker.z_index = -1
 	_host.add_child(_marker)
 	_sprite = Sprite2D.new()
-	L3Look.apply(_sprite, "player", _facing)
+	PlayerLook.apply(_sprite, Game.session, _facing)
 	_host.add_child(_sprite)
 	var contact := _contact_shadow_sprite(16.0)
 	contact.z_index = -3

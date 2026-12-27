@@ -4,6 +4,10 @@
   "default_name": "ROWAN",
   "name_choices": ["ROWAN", "ASH", "LENA", "TOMAS"],
   "appearance_choices": ["REED CLOAK", "PARISH LINEN", "TRAVEL GREY"],
+  "hair_styles": ["SHORT", "CROP", "TIED", "LONG"],
+  "hair_colors": ["INK", "CHESTNUT", "AUBURN", "FLAX"],
+  "skin_tones": ["FAIR", "WARM", "OLIVE", "DEEP"],
+  "tunic_palettes": ["PARISH LINEN", "REED CLOAK", "TRAVEL GREY", "NAVY WOOL"],
   "trait_choices": [
     {"id": "trait_far_sight", "label": "WATCH THE GATE"},
     {"id": "trait_forged_body", "label": "CARRY THE WATER"},
@@ -23,6 +27,8 @@
   "quest_id": "ashes_of_the_scorched_moon",
   "quest_name": "Ashes of the Scorched Moon",
   "medallion_id": "item_scorched_moon_medallion",
+  "firewood_needed": 3,
+  "firewood_max": 4,
   "lines": {
     "v1_aldric": [
       "Father Aldric",
@@ -36,8 +42,8 @@
     ],
     "v2_choice": [
       "Father Aldric",
-      "The afternoon is yours. Pick a chore, or do not.",
-      "Just be back before the bell."
+      "The afternoon is yours after the chores.",
+      "Scriptorium, workshop, garden, or creek. Then be back before the bell."
     ],
     "v3_garret": [
       "Brother Garret",
@@ -61,6 +67,10 @@
     "v4_tessa": [
       "Tessa",
       "Do not stay out when the willows go dark."
+    ],
+    "v4_garret": [
+      "Brother Garret",
+      "Keep the near path. Come back with dry wood, not stories."
     ],
     "aftermath": [
       "The yard is wrong.",
