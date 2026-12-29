@@ -49,6 +49,14 @@ static func greeting(session: Dictionary, role: String) -> String:
 	ensure(session)
 	var row := npc(role)
 	var text := str(row.get("greeting", "Well met."))
+	if role == "aldric":
+		var flavored := MoralityRules.line_for(session, "aldric_greet")
+		if flavored != "":
+			text = flavored
+	if role == "garret":
+		var yard := MoralityRules.line_for(session, "garret_yard")
+		if yard != "":
+			text = yard
 	if PrologueRules.has_medallion(session) and role in ["villager", "cupbearer", "sluicewright", "reedborn", "cisternkin", "shrine_keeper"]:
 		text = "%s Wait—that's blackened brass you're carrying. Show me the {blackened medallion} if you want to ask about it." % text
 	discover_from_text(session, role, text)
@@ -120,6 +128,59 @@ static func visible_topics(session: Dictionary, role: String) -> Array:
 				found = true
 		if not found:
 			out.append({"id": "blackened_medallion", "label": topic_label("blackened_medallion")})
+	return out
+
+
+static func wheel_options(session: Dictionary, role: String) -> Array:
+	ensure(session)
+	var out: Array = []
+	if role == "narrator":
+		out.append({"id": "leave", "label": "Leave"})
+		return out
+	out.append({"id": "talk", "label": "Talk"})
+	var topics: Array = _key_topics(session, role)
+	for topic in topics:
+		out.append({"id": "topic_%s" % str(topic.get("id", "")), "label": "Ask about %s" % str(topic.get("label", "")), "topic": str(topic.get("id", ""))})
+	for svc in services(session, role):
+		if out.size() >= 5:
+			break
+		var sid := str(svc.get("id", ""))
+		var kind := "quest" if sid in ["kindness_hint", "trait_talk", "leaning", "firewood", "spar", "train", "willow", "show_medallion"] else "trade"
+		var prefix := "Quest: " if kind == "quest" else "Trade: "
+		out.append({"id": "svc_%s" % sid, "label": "%s%s" % [prefix, str(svc.get("label", sid))], "kind": kind})
+	out.append({"id": "leave", "label": "Leave"})
+	return out
+
+
+static func _key_topics(session: Dictionary, role: String) -> Array:
+	var preferred: Array = []
+	var stage := PrologueRules.stage(session)
+	if role in ["aldric", "cinderella", "cinderella_child"]:
+		preferred = ["saint_caelum", "warm_loaf"] if stage == "v1" else ["herb_garden", "situla"]
+	elif role == "garret":
+		preferred = ["runes", "little_advice"]
+	elif role == "shrine_keeper":
+		preferred = ["blackened_medallion", "situla"] if PrologueRules.has_medallion(session) else ["situla", "little_advice"]
+	elif role in ["sluicewright", "cupbearer"]:
+		preferred = ["situla", "blackened_medallion"] if PrologueRules.has_medallion(session) else ["situla", "little_advice"]
+	else:
+		preferred = ["latest_rumors", "little_advice"]
+	var out: Array = []
+	for topic_id in preferred:
+		if npc_knows(role, str(topic_id)):
+			out.append({"id": str(topic_id), "label": topic_label(str(topic_id))})
+		if out.size() >= 2:
+			break
+	if out.size() < 2:
+		for topic_id in npc(role).get("topics", {}).keys():
+			if out.size() >= 2:
+				break
+			var already := false
+			for row in out:
+				if str(row.get("id", "")) == str(topic_id):
+					already = true
+			if not already:
+				out.append({"id": str(topic_id), "label": topic_label(str(topic_id))})
 	return out
 
 

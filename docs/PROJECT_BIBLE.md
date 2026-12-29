@@ -614,7 +614,7 @@ Every field below is the locked default. The `cluster` object **must** match §2
 ```json
 {
   "$schema": "schemas/item.schema.json",
-  "id": "item_crossroads_tonic",
+  "id": "crossroads_tonic",
   "display_name": "Crossroads Resistance Tonic",
   "phase": 1,
   "icon_id": "ui/icons/potion_cyan",
@@ -654,7 +654,7 @@ Every field below is the locked default. The `cluster` object **must** match §2
 
 **Combat state** (runtime / optional mid-fight save). `strain_state`: `safe` | `overload` | `rot`. `aura_state`: `none` | `gas` | `liquid` | `aura_sword` (Phase 2+ states must not appear in M4 content). Resources are `hp` and `strain` only.
 
-**Save state:** `version`, slot, calendar (`year: 1017`, `tod`), `gold`, `party` (array of **up to 3**; M1–M4 ships one PC, empty slots omitted), `location` (`overworld` | `exploration` | `combat`), `flags` (`lv9_wall_broken`, `verdant_monolith_cleared`, rumor bits), `adaptation`, `inventory`, optional `combat`. Hotbar example: `["tech_basic_slash", "power_cycle", "stance_0", "tech_guard", "item_crossroads_tonic"]`.
+**Save state:** `version`, slot, calendar (`year: 1017`, `tod`), `gold`, `party` (array of **up to 3**; M1–M4 ships one PC, empty slots omitted), `location` (`overworld` | `exploration` | `combat`), `flags` (`lv9_wall_broken`, `verdant_monolith_cleared`, rumor bits), `adaptation`, `inventory`, optional `combat`. Hotbar example: `["tech_basic_slash", "power_cycle", "stance_0", "tech_guard", "crossroads_tonic"]`.
 
 **HUD ViewModel — the only thing the HUD is allowed to render:**
 
@@ -668,7 +668,7 @@ Every field below is the locked default. The `cluster` object **must** match §2
   "portrait": { "id": "pc", "void_state": false, "mana_rot": false },
   "companion_slots": [null, null],
   "clock": { "period": "NIGHT", "display": "21:00" },
-  "quick_item": { "id": "item_crossroads_tonic", "qty": 1 },
+  "quick_item": { "id": "crossroads_tonic", "qty": 1 },
   "cluster_chip": { "visible": true, "density": "D1", "density_rank": 1, "resistance": 1, "gap_state": "safe" },
   "active_power": "strength",
   "weapon_art_stance": 0,

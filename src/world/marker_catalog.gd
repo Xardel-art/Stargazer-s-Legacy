@@ -15,7 +15,7 @@ const PICKUP_ROLES := [
 const SCENERY_ROLES := [
 	"smoke", "bench", "shroud", "aldric_fallen", "garret_fallen", "milo_fallen",
 	"tessa_fallen", "well", "trough", "dummy", "willow_beam", "kitchen_bench",
-	"rune_fire", "rune_shape", "rune_ward",
+	"rune_fire", "rune_shape", "rune_ward", "quest_marker", "garden_gate",
 ]
 
 

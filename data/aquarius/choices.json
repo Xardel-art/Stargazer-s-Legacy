@@ -1,0 +1,80 @@
+{
+  "$schema": "schemas/aquarius_choices.schema.json",
+  "id": "aquarius_choices",
+  "scenes": [
+    {
+      "id": "v1_share_loaf",
+      "trigger": "loaf_taken",
+      "stage": "v1",
+      "speaker": "You",
+      "prompt": "The loaf is still warm. What do you do?",
+      "options": [
+        { "id": "share", "label": "Take it to Cinderella.", "morality": 8, "reply": "You wrap the loaf and head for the yard." },
+        { "id": "keep", "label": "Keep the heel for yourself.", "morality": -6, "reply": "Hunger wins for a moment. The kitchen still smells of bread." },
+        { "id": "nibble", "label": "Break off a crust, then share the rest.", "morality": 3, "reply": "A small bite. The rest can still be a gift." }
+      ]
+    },
+    {
+      "id": "v1_slates",
+      "trigger": "first_slate",
+      "stage": "v1",
+      "speaker": "You",
+      "prompt": "Milo kicked the slates off the step. How do you answer?",
+      "options": [
+        { "id": "help", "label": "Pick them up without a fuss.", "morality": 7, "reply": "The chapel step looks cared for again." },
+        { "id": "scold", "label": "Tell Milo to do it himself.", "morality": -4, "reply": "He scowls, but the slates still need hands." },
+        { "id": "shrug", "label": "Leave them. Someone else can bother.", "morality": -8, "reply": "You walk on. The slates stay scattered." }
+      ]
+    },
+    {
+      "id": "v2_tessa",
+      "trigger": "v2_start",
+      "stage": "v2",
+      "speaker": "Tessa",
+      "flavor_key": "",
+      "prompt": "A hen is missing. Will you help me count them?",
+      "options": [
+        { "id": "help", "label": "Yes. Let's find her.", "morality": 6, "reply": "Tessa nods. The yard feels smaller and kinder." },
+        { "id": "later", "label": "After chores. I will look then.", "morality": 1, "reply": "She accepts that. Work first." },
+        { "id": "snap", "label": "Count your own hens.", "morality": -7, "reply": "Tessa goes quiet. The kindness is still there, just harder to reach." }
+      ]
+    },
+    {
+      "id": "aftermath_search",
+      "trigger": "aftermath_intro",
+      "stage": "aftermath",
+      "speaker": "You",
+      "flavor_key": "aftermath",
+      "prompt": "The yard is burned. What do you do first?",
+      "options": [
+        { "id": "search", "label": "Call for Cinderella. Search the chapel.", "morality": 8, "reply": "Your voice cracks. You still look." },
+        { "id": "curse", "label": "Swear at the empty yard.", "morality": -8, "reply": "The anger is real. So is the fear under it." },
+        { "id": "silent", "label": "Say nothing. Walk the ash.", "morality": -2, "reply": "Silence is easier than names." }
+      ]
+    },
+    {
+      "id": "aftermath_medallion",
+      "trigger": "medallion",
+      "stage": "aftermath",
+      "speaker": "You",
+      "prompt": "Father Aldric's hand is closed around the brass.",
+      "options": [
+        { "id": "gentle", "label": "Open his fingers gently.", "morality": 9, "reply": "You whisper a thanks he cannot hear." },
+        { "id": "yank", "label": "Take it. The dead do not need brass.", "morality": -9, "reply": "The metal is cold. Your mouth stays hard." },
+        { "id": "pause", "label": "Wait. Then take it, because he would want it kept.", "morality": 4, "reply": "Duty and grief sit in the same hand." }
+      ]
+    },
+    {
+      "id": "situla_ask",
+      "trigger": "situla_arrive",
+      "stage": "situla",
+      "speaker": "You",
+      "prompt": "Situla still has lamps. How do you ask about the mark?",
+      "options": [
+        { "id": "plain", "label": "Ask plainly. Someone may know.", "morality": 5, "reply": "You keep your voice steady." },
+        { "id": "accuse", "label": "Demand answers. They should have seen the smoke.", "morality": -7, "reply": "The canal folk step back from the heat in your words." },
+        { "id": "listen", "label": "Listen first. Then show the brass.", "morality": 3, "reply": "You wait. The village talks if you let it." }
+      ]
+    }
+  ]
+}

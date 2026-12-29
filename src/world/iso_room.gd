@@ -71,6 +71,7 @@ func _process(delta: float) -> void:
 	_sparkle_t += delta
 	_update_pickup_sparkle()
 	if Game.paused or Game.inventory_open:
+		_refresh_gate_plates()
 		return
 	# Base rate stays in balance.json. The settings pace is presentation only.
 	# Powers and Weapon Arts do not scale it.
@@ -99,6 +100,7 @@ func _process(delta: float) -> void:
 		_camera.position = IsoMath.clamp_camera(nxt, _camera_bounds(), _view())
 	else:
 		_camera.position = IsoMath.clamp_camera(_camera.position, _camera_bounds(), _view())
+	_refresh_gate_plates()
 
 
 func cell() -> Vector2i:
@@ -269,16 +271,23 @@ func place_gates(cells: Array) -> void:
 		host.set_meta("cell_x", at.x)
 		host.set_meta("cell_y", at.y)
 		host.set_meta("dest", str(entry.get("dest", "")))
+		host.z_index = 8
 		var arrow := _exit_arrow_sprite(str(entry.get("dir", "south")))
 		arrow.name = "Arrow"
 		host.add_child(arrow)
-		var plate := Label.new()
-		plate.name = "Nameplate"
-		plate.text = str(entry.get("label", "PATH"))
-		plate.position = Vector2(-36, -46)
-		plate.add_theme_color_override("font_color", Color(0.92, 0.82, 0.48, 1))
-		plate.add_theme_font_size_override("font_size", 10)
-		host.add_child(plate)
+		var label := str(entry.get("label", ""))
+		if label != "":
+			var plate := Label.new()
+			plate.name = "Nameplate"
+			plate.text = label
+			plate.position = Vector2(-36, -52)
+			plate.z_index = 9
+			plate.add_theme_color_override("font_color", Color(0.92, 0.82, 0.48, 1))
+			plate.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.05, 1))
+			plate.add_theme_constant_override("outline_size", 4)
+			plate.add_theme_font_size_override("font_size", 10)
+			host.add_child(plate)
+	_refresh_gate_plates()
 
 
 func place_plant(at: Vector2i, node_id: String, color_hex: String, sprite_path: String, is_ready: bool) -> void:
@@ -383,6 +392,25 @@ func _actors() -> Node:
 	if _host == null:
 		return null
 	return _host.get_parent()
+
+
+func _refresh_gate_plates() -> void:
+	var actors := _actors()
+	if actors == null or _camera == null:
+		return
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) != "gate":
+			continue
+		var plate := child.get_node_or_null("Nameplate") as Label
+		if plate == null:
+			continue
+		plate.visible = not Game.inventory_open
+		var at := Vector2i(int(child.get_meta("cell_x", 0)), int(child.get_meta("cell_y", 0)))
+		var screen := virtual_from_cell(at)
+		var text_w := float(plate.text.length() * 7 + 8)
+		var left := screen.x - text_w * 0.5
+		left = clampf(left, 8.0, 760.0 - text_w)
+		plate.position = Vector2(left - screen.x, -68.0)
 
 
 func _marker_host(at: Vector2i, kind: String, role: String) -> Node2D:

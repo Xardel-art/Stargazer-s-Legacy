@@ -66,7 +66,7 @@ static func _state(density: String) -> Dictionary:
 	return {
 		"hp": 40, "max_hp": 80, "strain": 10, "stream_pct": 5, "path": "martialist", "circle": 0,
 		"gold": 50, "density": density, "resistance": 1, "active_power": "strength", "stance": 0,
-		"period": "DAY", "clock_display": "10:00", "quick_id": "item_crossroads_tonic", "quick_qty": 1,
+		"period": "DAY", "clock_display": "10:00", "quick_id": "crossroads_tonic", "quick_qty": 1,
 	}
 
 

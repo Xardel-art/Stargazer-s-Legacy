@@ -40,7 +40,7 @@ static func run(balance: Dictionary) -> Array:
 	boot.press_key(KEY_ESCAPE)
 	_ok(str(boot._chrome.mode) == "", "talk space", failed)
 	boot._talk(["Hello."])
-	boot.click_at(boot._dialogue.target_center("goodbye") if boot._dialogue != null else boot._chrome.target_center("title"))
+	boot.click_at(boot._dialogue.target_center("leave") if boot._dialogue != null else boot._chrome.target_center("title"))
 	_ok(str(boot._chrome.mode) == "" and (boot._dialogue == null or not boot._dialogue.open), "talk click", failed)
 	boot._chrome.mode = "notes"
 	boot._refresh_notes()
@@ -102,23 +102,23 @@ static func run(balance: Dictionary) -> Array:
 	_ok(_index_dest(boot.travel_choices(), "node_ruins") >= 0, "ruins unlock", failed)
 	boot._node = "node_crossroads"
 	Game.session["flags"]["ford_cleared"] = false
-	boot.show_inventory(0)
+	boot.show_inventory(GameWindow.TAB_INVENTORY)
 	_ok(str(boot._chrome.mode) == "inventory", "inventory open", failed)
 	boot.click_at(boot._chrome.target_center("tab_2"))
 	_ok(int(boot._chrome.tab) == 2, "inventory tab click", failed)
-	boot.click_at(boot._chrome.target_center("tab_0"))
-	_ok(int(boot._chrome.tab) == 0, "satchel tab click", failed)
+	boot.click_at(boot._chrome.target_center("tab_1"))
+	_ok(int(boot._chrome.tab) == GameWindow.TAB_INVENTORY, "satchel tab click", failed)
 	boot._bag_i = 4
-	boot.click_at(boot._chrome.target_center("item_0"))
+	boot.click_at(boot._chrome.target_center("slot_0"))
 	_ok(int(boot._bag_i) == 0, "inventory item click", failed)
 	boot.click_at(boot._chrome.target_center("close"))
 	_ok(str(boot._chrome.mode) == "", "inventory close click", failed)
-	boot.show_inventory(0)
+	boot.show_inventory(GameWindow.TAB_INVENTORY)
 	_ok(boot.handle_esc(), "esc closes inventory", failed)
 	_ok(str(boot._chrome.mode) == "" and str(boot._menu.page()) == "", "pause stayed closed", failed)
-	_ok(not boot.shop_buy("item_void_pill"), "void pill refused", failed)
-	_ok(not boot.shop_buy("item_academy_sword"), "unsold weapon refused", failed)
-	_ok(not boot.shop_buy("item_refined_blooming_pill"), "null price refused", failed)
+	_ok(not boot.shop_buy("void_pill"), "void pill refused", failed)
+	_ok(not boot.shop_buy("parish_training_sword"), "unsold weapon refused", failed)
+	_ok(not boot.shop_buy("refined_blooming_pill"), "null price refused", failed)
 	boot._open_shop()
 	var goods: Array = WorldRules.shop_goods()
 	for _step in goods.size() + 3:
@@ -126,14 +126,14 @@ static func run(balance: Dictionary) -> Array:
 	_ok(int(boot._chrome.tab) == goods.size() - 1, "shop down clamps", failed)
 	var tonic := -1
 	for i in goods.size():
-		if str(goods[i]) == "item_crossroads_tonic":
+		if str(goods[i]) == "crossroads_tonic":
 			tonic = i
 	var gold_before := int(Game.session["gold"])
 	boot.click_at(boot._chrome.target_center("row_%d" % tonic))
 	_ok(int(Game.session["gold"]) < gold_before, "shop click buys", failed)
 	boot.click_at(boot._chrome.target_center("close"))
 	_ok(str(boot._chrome.mode) == "", "shop close click", failed)
-	_ok(boot.shop_buy("item_crossroads_tonic"), "tonic sold", failed)
+	_ok(boot.shop_buy("crossroads_tonic"), "tonic sold", failed)
 	var zone_before := str(Game.session["location"]["zone_id"])
 	_ok(boot.save_slot(1), "save slot", failed)
 	var verdant := _index_dest(boot.travel_choices(), "node_verdant")

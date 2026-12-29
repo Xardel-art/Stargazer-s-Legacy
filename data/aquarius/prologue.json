@@ -104,7 +104,7 @@
   "combo_id": "combo_fire_shape",
   "quest_id": "ashes_of_the_scorched_moon",
   "quest_name": "Ashes of the Scorched Moon",
-  "medallion_id": "item_scorched_moon_medallion",
+  "medallion_id": "scorched_moon_medallion",
   "firewood_needed": 3,
   "firewood_max": 4,
   "lines": {

@@ -48,7 +48,7 @@ static func area_for_zone(zone_id: String) -> Dictionary:
 
 
 static func is_aquarius_zone(zone_id: String) -> bool:
-	return zone_id in ["situla", "sadalsuud", "reed_flats", "canal_road", "saint_caelum", "saint_caelum_woods"] or is_interior(zone_id)
+	return zone_id in ["situla", "sadalsuud", "reed_flats", "canal_road", "saint_caelum", "saint_caelum_woods", "saint_caelum_garden"] or is_interior(zone_id)
 
 
 static func is_interior(zone_id: String) -> bool:

@@ -1,0 +1,74 @@
+{
+  "$schema": "schemas/zone.schema.json",
+  "id": "saint_caelum_garden",
+  "display_name": "East Garden",
+  "phase": 1,
+  "kind": "exploration",
+  "year_sc": 1017,
+  "size": {
+    "w": 24,
+    "h": 24
+  },
+  "tile_size": {
+    "w": 64,
+    "h": 32
+  },
+  "tileset_id": "tilesets/aquarius",
+  "density": "D0",
+  "day_night": true,
+  "stealth_enabled": false,
+  "exits": [
+    {
+      "id": "west_parish",
+      "x": 0,
+      "y": 11,
+      "to": "zone:saint_caelum"
+    },
+    {
+      "id": "west_parish_b",
+      "x": 0,
+      "y": 12,
+      "to": "zone:saint_caelum"
+    }
+  ],
+  "rows": [
+    "IIIIIIIIIIIIIIIIIIIIIIII",
+    "I,,,,,,,,,,,,,,,,,,,,,,I",
+    "I,,,,,,,,,,,,,,,,,,,,,,I",
+    "I,,,,..............,,,,I",
+    "I,,,,..............,,,,I",
+    "I,,,,..............,,,,I",
+    "I,,,,..............,,,,I",
+    "I,,,,..............,,,,I",
+    "I,,,,..............,,,,I",
+    "I,,,,,,,,,,,,,,,,,,,,,,I",
+    "I,,,,,,,,,,,,,,,,,,,,,,I",
+    "d,,,,,,,,,,,,,,,,,,,,,,I",
+    "d,,,,,,,,,,,,,,,,,,,,,,I",
+    "I,,,,,,,,,,,,,,,,,,,,,,I",
+    "I,,,,,,,,,,,,,,,,,,,,,,I",
+    "I,,,,..............,,,,I",
+    "I,,,,..............,,,,I",
+    "I,,,,..............,,,,I",
+    "I,,,,..............,,,,I",
+    "I,,,,..............,,,,I",
+    "I,,,,..............,,,,I",
+    "I,,,,,,,,,,,,,,,,,,,,,,I",
+    "I,,,,,,,,,,,,,,,,,,,,,,I",
+    "IIIIIIIIIIIIIIIIIIIIIIII"
+  ],
+  "spawn": {
+    "x": 2,
+    "y": 12
+  },
+  "blocked": [
+    "I"
+  ],
+  "elevation": {},
+  "tiles": {
+    "I": "willow",
+    ",": "grass",
+    ".": "dirt",
+    "d": "dirt"
+  }
+}

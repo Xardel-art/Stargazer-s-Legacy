@@ -2,11 +2,11 @@ extends RefCounted
 
 static func run(balance: Dictionary) -> Array:
 	var failed: Array = []
-	_ok(WorldRules.item_price("item_crossroads_tonic") == 20, "tonic", failed)
-	_ok(WorldRules.item_price("item_purifying_pill") == 15, "purifying", failed)
-	_ok(WorldRules.item_price("item_sisyphe_recovery_pill") == 25, "sisyphe", failed)
-	_ok(WorldRules.item_price("item_flowing_river_pill") == 40, "river", failed)
-	_ok(WorldRules.sell_price("item_herb_verdant_common") == 4, "herb", failed)
+	_ok(WorldRules.item_price("crossroads_tonic") == 20, "tonic", failed)
+	_ok(WorldRules.item_price("purifying_pill") == 15, "purifying", failed)
+	_ok(WorldRules.item_price("sisyphe_recovery_pill") == 25, "sisyphe", failed)
+	_ok(WorldRules.item_price("flowing_river_pill") == 40, "river", failed)
+	_ok(WorldRules.sell_price("herb_verdant_common") == 4, "herb", failed)
 	_ok(WorldRules.service_price("academy_rest", 50, balance) == 0, "dorm", failed)
 	_ok(WorldRules.service_price("hamlet_inn", 50, balance) == 10, "inn", failed)
 	_ok(WorldRules.service_price("church_shrine", 10, balance) == 10, "shrine poor", failed)

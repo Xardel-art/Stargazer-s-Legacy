@@ -84,6 +84,8 @@ static func ensure(session: Dictionary) -> void:
 		world["tracker_hidden"] = false
 	if not world.has("loaf_taken"):
 		world["loaf_taken"] = false
+	MoralityRules.ensure(session)
+	InventoryRules.ensure(session)
 	if not world.has("aftermath_intro_seen"):
 		world["aftermath_intro_seen"] = false
 	if typeof(world.get("looted_containers")) != TYPE_ARRAY:
@@ -302,6 +304,7 @@ static func gather_firewood(session: Dictionary) -> void:
 	session["world"]["firewood_count"] = mini(cap, int(session["world"].get("firewood_count", 0)) + 1)
 	session["world"]["firewood_gathered"] = firewood_ready(session)
 	session["world"]["carrying"] = "firewood"
+	InventoryRules.grant_role(session, "firewood")
 
 
 static func begin_aftermath(session: Dictionary) -> void:
@@ -375,8 +378,12 @@ static func world_markers(session: Dictionary, zone_id: String) -> Array:
 	if zone_id == "saint_caelum" and stage == "v2":
 		out.append({"x": 9, "y": 10, "role": "well", "kind": "scenery"})
 		out.append({"x": 8, "y": 14, "role": "trough", "kind": "scenery"})
+		out.append({"x": 22, "y": 18, "role": "quest_marker", "kind": "scenery"})
+		out.append({"x": 22, "y": 19, "role": "garden_gate", "kind": "scenery"})
+	if zone_id == "saint_caelum_garden" and stage == "v2":
 		if not bool(session["world"].get("chore_herbs", false)):
-			out.append({"x": 18, "y": 18, "role": "herbs", "kind": "pickup"})
+			out.append({"x": 12, "y": 6, "role": "herbs", "kind": "pickup"})
+			out.append({"x": 11, "y": 6, "role": "quest_marker", "kind": "scenery"})
 	if zone_id == "saint_caelum_chapel" and stage == "v2" and not bool(session["world"].get("chore_chapel", false)):
 		out.append({"x": 2, "y": 4, "role": "hymnal", "kind": "pickup"})
 		out.append({"x": 4, "y": 4, "role": "hymnal", "kind": "pickup"})
@@ -401,6 +408,7 @@ static func try_interact_prop(session: Dictionary, role: String) -> String:
 	var world: Dictionary = session["world"]
 	if role == "slate" and stage(session) == "v1":
 		world["slates_held"] = int(world.get("slates_held", 0)) + 1
+		InventoryRules.grant_role(session, "slate")
 		if int(world["slates_held"]) >= 3:
 			world["kindness_done"] = true
 			QuestRules.mark(session, "parish_arrival.kindness", "The prayer-slates are stacked by the chapel step.")
@@ -409,23 +417,28 @@ static func try_interact_prop(session: Dictionary, role: String) -> String:
 	if role == "loaf" and stage(session) == "v1":
 		world["carrying"] = "loaf"
 		world["loaf_taken"] = true
+		InventoryRules.grant_role(session, "loaf")
 		return "The loaf is still warm. Cinderella will want it."
 	if role == "well" and stage(session) == "v2":
 		world["carrying"] = "bucket"
+		InventoryRules.grant_role(session, "bucket")
 		return "The bucket fills. Carry it to the kitchen trough."
 	if role == "trough" and stage(session) == "v2":
 		if str(world.get("carrying", "")) != "bucket":
 			return "The trough is low. Draw water at the well first."
 		world["carrying"] = ""
+		InventoryRules.take(session, "well_bucket", 1)
 		world["chore_water"] = true
 		QuestRules.mark(session, "parish_chores.water", "Well water fills the kitchen trough.")
 		return "You empty the bucket into the trough. The herbs will drink tonight."
 	if role == "hymnal" and stage(session) == "v2":
 		world["chore_chapel"] = true
+		InventoryRules.grant_role(session, "hymnal")
 		QuestRules.mark(session, "parish_chores.chapel", "Pews dusted. Hymnals stacked.")
 		return "You dust the pews and stack the hymnals square."
 	if role == "herbs" and stage(session) == "v2":
 		world["chore_herbs"] = true
+		InventoryRules.grant_role(session, "herbs")
 		QuestRules.mark(session, "parish_chores.herbs", "Mint and damp soil. The beds are clean.")
 		return "You weed the beds and tie a small harvest."
 	if role == "willow_beam" and stage(session) == "v2":
@@ -554,13 +567,8 @@ static func _keep_starter_weapon(session: Dictionary) -> void:
 
 
 static func _grant_medallion(session: Dictionary) -> void:
-	var item_id := str(doc().get("medallion_id", "item_scorched_moon_medallion"))
-	if typeof(session.get("inventory")) != TYPE_ARRAY:
-		session["inventory"] = []
-	for row in session["inventory"]:
-		if str(row.get("item_id", "")) == item_id:
-			return
-	session["inventory"].append({"item_id": item_id, "qty": 1})
+	var item_id := str(doc().get("medallion_id", "scorched_moon_medallion"))
+	InventoryRules.grant(session, item_id, 1)
 
 
 static func _push_unique(list: Array, value: String) -> void:

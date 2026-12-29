@@ -120,7 +120,7 @@ static func custom_state(species: String, stats: Dictionary, balance: Dictionary
 		"stats": stats,
 		"heritage_trait": heritage,
 		"method": "method_basic_sword",
-		"weapon": "item_academy_sword",
+		"weapon": "parish_training_sword",
 		"grants_unique_power": false,
 	}
 	return {"ok": true, "save": start_state(preset, balance)}

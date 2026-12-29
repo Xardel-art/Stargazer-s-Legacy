@@ -51,6 +51,7 @@ func _initialize() -> void:
 		"test_qa_pass3",
 		"test_qa_pass4",
 		"test_playtest_overhaul",
+		"test_playtest_ux",
 		"test_cast_chibi",
 	]:
 		_run(contract, load("res://tests/contracts/%s.gd" % contract), balance, failures)

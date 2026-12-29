@@ -35,7 +35,7 @@ static func run(_balance: Dictionary) -> Array:
 		greet_blob += str(entry.get("text", ""))
 	_ok(greet_blob.contains("JO AN-LEE"), "aldric uses chosen name", failed)
 	_ok(not greet_blob.contains("Tell me what name") and not greet_blob.contains("name you want kept"), "does not re-ask name", failed)
-	var layout: Array = boot._dialogue.sidebar_layout()
+	var layout: Array = boot._dialogue.wheel_layout()
 	var topic_rects: Array = []
 	for row in boot._dialogue.targets():
 		if str(row["id"]).begins_with("topic_"):

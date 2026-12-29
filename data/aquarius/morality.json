@@ -1,0 +1,29 @@
+{
+  "$schema": "schemas/aquarius_morality.schema.json",
+  "id": "aquarius_morality",
+  "start": 8,
+  "bounds": { "min": -100, "max": 100 },
+  "bands": { "good_min": 25, "evil_max": -25 },
+  "lines": {
+    "aldric_greet": {
+      "good": "There you are. The yard is warm, and I am glad of your company.",
+      "mixed": "There you are. Keep close today.",
+      "evil": "There you are. Your face is harder than it was. Sit anyway."
+    },
+    "garret_yard": {
+      "good": "Feet first. Then the cut. You still listen.",
+      "mixed": "Feet first. Then the cut.",
+      "evil": "Feet first. Anger is a dull edge. Spend it on the dummy."
+    },
+    "aftermath": {
+      "good": "The yard is wrong. Someone still has to look for the living.",
+      "mixed": "Smoke. Silence. Cinderella is gone.",
+      "evil": "They burned the only home that was kind. Remember that."
+    }
+  },
+  "hooks": {
+    "kind_heart": "A small HP kindness from a warm disposition.",
+    "cold_edge": "A small STR edge from a hardened disposition.",
+    "held_middle": "Neither path has claimed the boy yet."
+  }
+}

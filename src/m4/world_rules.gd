@@ -16,7 +16,7 @@ static func _catalog() -> Dictionary:
 static func _item(item_id: String) -> Dictionary:
 	var catalog := _catalog()
 	for item in catalog.get("items", []):
-		if typeof(item) == TYPE_DICTIONARY and str(item.get("id", "")) == item_id:
+		if typeof(item) == TYPE_DICTIONARY and str(item.get("id", "")) == InventoryRules.canonical_id(item_id):
 			return item
 	return {}
 
@@ -109,7 +109,7 @@ static func buy(state: Dictionary, item_id: String, balance: Dictionary) -> Dict
 	if price < 0 or int(next["gold"]) < price:
 		return next
 	var stock: Dictionary = next["world"]["shop_stock"]
-	if item_id == "item_flowing_river_pill":
+	if item_id == "flowing_river_pill":
 		if int(stock.get(item_id, 0)) <= 0:
 			return next
 		stock[item_id] = int(stock[item_id]) - 1
@@ -182,7 +182,7 @@ static func shop_goods() -> Array:
 
 
 static func restock(state: Dictionary, balance: Dictionary) -> void:
-	state["world"]["shop_stock"]["item_flowing_river_pill"] = int(balance["economy"]["flowing_river_stock_per_day"])
+	state["world"]["shop_stock"]["flowing_river_pill"] = int(balance["economy"]["flowing_river_stock_per_day"])
 
 
 static func give_free_tonic(state: Dictionary, balance: Dictionary) -> Dictionary:
@@ -367,12 +367,12 @@ static func inventory_chrome(mode: String, balance: Dictionary) -> Dictionary:
 		"h": int(panel["h"]),
 		"view_only": false,
 		"pause_clock": true,
-		"tabs": ["SATCHEL", "ARMS", "PATH", "STATUS", "SKILLS", "HERBS"],
+		"tabs": ["STATUS", "INV", "ABIL", "SKILL", "QUEST", "TEAM"],
 	}
 
 
 static func ford_reward() -> Dictionary:
-	return {"xp": 40, "gold": 24, "items": ["item_ford_bandit_blade", "item_manual_heavy_sword"], "flag": "ford_cleared"}
+	return {"xp": 40, "gold": 24, "items": ["ford_bandit_blade", "manual_heavy_sword"], "flag": "ford_cleared"}
 
 
 static func clear_ford(state: Dictionary, balance: Dictionary) -> Dictionary:

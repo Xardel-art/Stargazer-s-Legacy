@@ -3,7 +3,7 @@ extends RefCounted
 
 ## Life-skills panel: four pillars, lock state, Level 1-5, Legend badge, tooltips.
 
-const TAB := 4
+const TAB := 3
 const COL_W := 154
 const ROW_H := 18
 const PILLAR_SHORT := {

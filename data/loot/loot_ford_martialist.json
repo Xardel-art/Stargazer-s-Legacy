@@ -4,11 +4,11 @@
   "phase": 1,
   "drops": [
     {
-      "item_id": "item_ford_bandit_blade",
+      "item_id": "ford_bandit_blade",
       "weight": 1
     },
     {
-      "item_id": "item_manual_heavy_sword",
+      "item_id": "manual_heavy_sword",
       "weight": 1
     }
   ]

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "item_copy.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "items"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string" },
+    "items": { "type": "object" }
+  }
+}

@@ -91,14 +91,14 @@
         "unlocked_power_tier": "novice"
       },
       "loadout": {
-        "weapon": "item_academy_sword"
+        "weapon": "parish_training_sword"
       },
       "hotbar": [
         "method_basic_sword",
         "power_cycle",
         "stance_0",
         "tech_guard",
-        "item_crossroads_tonic"
+        "crossroads_tonic"
       ],
       "bonus_max_hp": 0
     }
@@ -106,7 +106,7 @@
   "gold": 50,
   "inventory": [
     {
-      "item_id": "item_academy_sword",
+      "item_id": "parish_training_sword",
       "qty": 1
     }
   ],
@@ -136,7 +136,7 @@
     "encounters_cleared": [],
     "respawn_at_total_minutes": {},
     "shop_stock": {
-      "item_flowing_river_pill": 2
+      "flowing_river_pill": 2
     },
     "cluster_time_s": {},
     "combat_wins_in_5a": 0

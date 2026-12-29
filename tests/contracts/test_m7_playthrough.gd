@@ -90,13 +90,11 @@ static func run(balance: Dictionary) -> Array:
 	boot.press_key(KEY_ENTER)
 	_ok(str(boot._menu.page()) == "" and str(Game.mode) == "explore", "forfeit leaves fight", failed)
 	_ok(boot._fight == null and boot._board == null, "combat ui hidden", failed)
-	boot.press_key(KEY_P)
+	boot.press_key(KEY_C)
 	_ok(int(boot._chrome.tab) == StatusSheet.TAB, "status still opens", failed)
-	boot.press_key(KEY_P)
+	boot.press_key(KEY_C)
 	boot.press_key(KEY_I)
-	for _step in 4:
-		boot.press_key(KEY_RIGHT)
-	_ok(int(boot._chrome.tab) == 4, "herbs tab remains", failed)
+	_ok(int(boot._chrome.tab) == GameWindow.TAB_INVENTORY, "inventory tab remains", failed)
 	_reset(boot)
 	return failed
 

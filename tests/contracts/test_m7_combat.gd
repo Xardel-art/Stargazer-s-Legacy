@@ -192,7 +192,7 @@ static func _labels(balance: Dictionary, failed: Array) -> void:
 	var state := {
 		"hp": 10, "max_hp": 20, "mana": 67, "mana_max": 67, "path": "martialist", "circle": 0,
 		"gold": 50, "density": "D0", "resistance": 1, "active_power": "strength", "stance": 0,
-		"period": "DAY", "clock_display": "10:00", "quick_id": "item_crossroads_tonic", "quick_qty": 1,
+		"period": "DAY", "clock_display": "10:00", "quick_id": "crossroads_tonic", "quick_qty": 1,
 	}
 	var vm: Dictionary = HudViewModel.build(state, ui, balance)
 	var drawn := HudViewModel.drawn_strings(vm)

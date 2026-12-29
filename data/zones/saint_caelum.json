@@ -41,6 +41,18 @@
       "x": 23,
       "y": 12,
       "to": "zone:saint_caelum_woods"
+    },
+    {
+      "id": "east_garden",
+      "x": 23,
+      "y": 18,
+      "to": "zone:saint_caelum_garden"
+    },
+    {
+      "id": "east_garden_b",
+      "x": 23,
+      "y": 19,
+      "to": "zone:saint_caelum_garden"
     }
   ],
   "rows": [
@@ -59,14 +71,14 @@
     "I~~,,,,,........dddddd,d",
     "T~~,,,,,........ddddd,,I",
     "I~~,,,,,........ddddd,,T",
-    "T~~,,,,,........ddddd,,I",
-    "I~~,,,,,..ddddddddddd,,T",
-    "T,,,,,,,,,dddd,,,,,,,,,I",
-    "I,,,,,,,,,dddd,,,,,,,,,T",
-    "T,,,,,,,,,dddd,,,,,,,,,I",
-    "I,,,,,,,,,dddd,,,,,,,,,T",
-    "T,,,,,,,,,dddd,,,,,,,,,I",
-    "I,,,,,,,,,dddd,,,,,,,,,T",
+    "T~~,,,,,........ddddd,,d",
+    "I~~,,,,,..ddddddddddd,,d",
+    "T,,,,,,,,,dddd,,,,ddd,,d",
+    "I,,,,,,,,,dddd,,,,dddd,d",
+    "T,,,,,,,,,dddd,,,,dddd,d",
+    "I,,,,,,,,,dddd,,,,,,,,,d",
+    "T,,,,,,,,,dddd,,,,,,,,,d",
+    "I,,,,,,,,,dddd,,,,,,,,,d",
     "TITITITITITddITITITITITI"
   ],
   "spawn": {

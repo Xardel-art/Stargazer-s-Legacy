@@ -1,7 +1,7 @@
 {
   "$schema": "schemas/zone.schema.json",
   "id": "academy_courtyard",
-  "display_name": "Stargazer Academy Courtyard",
+  "display_name": "Valley Courtyard",
   "phase": 1,
   "kind": "hub",
   "year_sc": 1017,

@@ -25,7 +25,7 @@
     "display": "10:00"
   },
   "quick_item": {
-    "id": "item_crossroads_tonic",
+    "id": "crossroads_tonic",
     "qty": 1
   },
   "cluster_chip": {

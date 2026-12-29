@@ -18,7 +18,7 @@ static func run(balance: Dictionary) -> Array:
 	var state := {
 		"hp": 10, "max_hp": 20, "strain": 0, "stream_pct": 5, "path": "martialist", "circle": 0,
 		"gold": 50, "density": "D0", "resistance": 1, "active_power": "strength", "stance": 0,
-		"period": "DAY", "clock_display": "10:00", "quick_id": "item_crossroads_tonic", "quick_qty": 1,
+		"period": "DAY", "clock_display": "10:00", "quick_id": "crossroads_tonic", "quick_qty": 1,
 	}
 	var vm: Dictionary = HudViewModel.build(state, ui, balance)
 	var hit := HudViewModel.contains_forbidden(HudViewModel.drawn_strings(vm), vm["forbidden_labels"])

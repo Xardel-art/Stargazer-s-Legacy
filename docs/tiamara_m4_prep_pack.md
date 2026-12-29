@@ -46,7 +46,7 @@
 | A4 | Stealth constants (5/3/+2/1/1.5 s/+25% ATB) | **Approved** (Earth co-signed) |
 | A5 | Extraction, Adaptation, Defeat (10%, min 5, max 25) | **Approved with Amendment** — adaptation semantics clarified (R12) |
 | A6 | Stream shrine in Ley-Ruins back chamber; Monolith behind Lv 9 Alpha; sealed D3 | **Approved with Amendment** — shrine state machine (R9) |
-| A7 | Ford reward 40 XP / 24 g / drop | **Approved** — drop = `item_ford_bandit_blade` + `item_manual_heavy_sword` |
+| A7 | Ford reward 40 XP / 24 g / drop | **Approved** — drop = `ford_bandit_blade` + `manual_heavy_sword` |
 | A8 | Air approved Earth P1–P6 and Fire F1–F7 + manifest | **Recorded** |
 
 ### 1.4 Ledger — Water
@@ -75,7 +75,7 @@
 | ID | Conflict | Locked value |
 |---|---|---|
 | R1 | Walk Strain cap 85 (draft) vs 75 | **75**, exploration-only; tick **6 s real = 3 in-game min** [USER-LOCK]. Combat/cultivation/forced adders ignore the cap |
-| R2 | Void Pill 60 g optional (Earth) / F7 icon / Scorpio `phase:2` | **Not in Phase 1.** OUT list; `item_void_pill` may exist only as `phase:2` with `acquisition.kind:"not_obtainable_p1"`; never in a shop/loot/fixture [USER-LOCK] |
+| R2 | Void Pill 60 g optional (Earth) / F7 icon / Scorpio `phase:2` | **Not in Phase 1.** OUT list; `void_pill` may exist only as `phase:2` with `acquisition.kind:"not_obtainable_p1"`; never in a shop/loot/fixture [USER-LOCK] |
 | R3 | Resistance Tonic duration “1 Cluster run” vs 15 turns/180 min | **15 combat turns / 180 in-game minutes, either expires it** (`expires:"either"`); price **20 g** |
 | R4 | Power palette 3-way | **STR #B5332A ▲ · DEF #D4A64A ■ · SPD #3E8E41 ◆**; cyan only for Mana/Cluster/Quick-vial [USER-LOCK] (Pisces' #5FA65A and Earth's blue/cyan are dead) |
 | R5 | “Strain tonic” (Bible) vs Earth pills | **Strain tonic = Purifying Pill** (−30 Strain, 15 g). No other Strain item except Flowing River (−50) |
@@ -253,7 +253,7 @@ All files carry `$schema` and pass `tools/validate_data.py` (`additionalProperti
         "breakthrough_ritual"
       ]
     },
-    "atb_item_use_cost_frac": 0.5
+    "atb_use_cost_frac": 0.5
   },
   "circles": {
     "capacity_model": "binary_pips",
@@ -424,11 +424,11 @@ All files carry `$schema` and pass `tools/validate_data.py` (`additionalProperti
         "dorm_rest",
         "inn_rest",
         "church_shrine",
-        "item_flowing_river_pill"
+        "flowing_river_pill"
       ],
       "severe": [
         "church_shrine",
-        "item_flowing_river_pill"
+        "flowing_river_pill"
       ]
     }
   },
@@ -438,7 +438,7 @@ All files carry `$schema` and pass `tools/validate_data.py` (`additionalProperti
     "clears": [
       "dorm_rest",
       "inn_rest",
-      "item_sisyphe_recovery_pill",
+      "sisyphe_recovery_pill",
       "church_shrine"
     ]
   },
@@ -458,7 +458,7 @@ All files carry `$schema` and pass `tools/validate_data.py` (`additionalProperti
       "max": 25,
       "capped_by_gold": true
     },
-    "tutorial_free_item": "item_crossroads_tonic",
+    "tutorial_free_item": "crossroads_tonic",
     "tutorial_free_qty": 1,
     "flowing_river_stock_per_day": 2,
     "restock_at_tod": "07:00"
@@ -542,7 +542,7 @@ All files carry `$schema` and pass `tools/validate_data.py` (`additionalProperti
   },
   "phase_gates": {
     "forbidden_in_p1_content": [
-      "item_void_pill",
+      "void_pill",
       "method_exploding_heart",
       "method_gentle_sword",
       "method_fallen_leaves",
@@ -559,8 +559,8 @@ All files carry `$schema` and pass `tools/validate_data.py` (`additionalProperti
   },
   "hud": {
     "max_chars_per_line": 26,
-    "max_item_display_name_chars": 24,
-    "max_item_short_name_chars": 16,
+    "max_display_name_chars": 24,
+    "max_short_name_chars": 16,
     "max_toast_lines": 2,
     "status_icons_max": 4,
     "banner_max_s": 3,
@@ -587,7 +587,7 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
   "phase": 1,
   "items": [
     {
-      "id": "item_crossroads_tonic",
+      "id": "crossroads_tonic",
       "display_name": "Cluster Resistance Tonic",
       "short_name": "Resist. Tonic",
       "phase": 1,
@@ -631,7 +631,7 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
       ]
     },
     {
-      "id": "item_purifying_pill",
+      "id": "purifying_pill",
       "display_name": "Purifying Pill",
       "short_name": "Purifying",
       "phase": 1,
@@ -668,7 +668,7 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
       ]
     },
     {
-      "id": "item_sisyphe_recovery_pill",
+      "id": "sisyphe_recovery_pill",
       "display_name": "Sisyphe Recovery Pill",
       "short_name": "Sisyphe Pill",
       "phase": 1,
@@ -709,7 +709,7 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
       ]
     },
     {
-      "id": "item_flowing_river_pill",
+      "id": "flowing_river_pill",
       "display_name": "Flowing River Pill",
       "short_name": "Flowing River",
       "phase": 1,
@@ -755,7 +755,7 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
       ]
     },
     {
-      "id": "item_refined_blooming_pill",
+      "id": "refined_blooming_pill",
       "display_name": "Refined Blooming Pill",
       "short_name": "Blooming Pill",
       "phase": 1,
@@ -797,7 +797,7 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
       ]
     },
     {
-      "id": "item_herb_verdant_common",
+      "id": "herb_verdant_common",
       "display_name": "Verdant Herb",
       "short_name": "Verdant Herb",
       "phase": 1,
@@ -815,7 +815,7 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
       ]
     },
     {
-      "id": "item_herb_verdant_rare",
+      "id": "herb_verdant_rare",
       "display_name": "Rare Verdant Herb",
       "short_name": "Rare Verdant Her",
       "phase": 1,
@@ -833,7 +833,7 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
       ]
     },
     {
-      "id": "item_magic_crystal",
+      "id": "magic_crystal",
       "display_name": "Magic Crystal",
       "short_name": "Magic Crystal",
       "phase": 1,
@@ -851,7 +851,7 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
       ]
     },
     {
-      "id": "item_academy_sword",
+      "id": "parish_training_sword",
       "display_name": "Academy Sword",
       "short_name": "Academy Sword",
       "phase": 1,
@@ -869,7 +869,7 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
       ]
     },
     {
-      "id": "item_ford_bandit_blade",
+      "id": "ford_bandit_blade",
       "display_name": "Bandit Blade",
       "short_name": "Bandit Blade",
       "phase": 1,
@@ -894,7 +894,7 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
       ]
     },
     {
-      "id": "item_manual_heavy_sword",
+      "id": "manual_heavy_sword",
       "display_name": "Heavy Sword Manual",
       "short_name": "Heavy Manual",
       "phase": 1,
@@ -922,7 +922,7 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
       ]
     },
     {
-      "id": "item_manual_forge_god",
+      "id": "manual_forge_god",
       "display_name": "Forge God Primer",
       "short_name": "Forge Primer",
       "phase": 1,
@@ -958,10 +958,10 @@ Effect types: `cluster_resistance`, `strain_delta`, `heal_hp_frac`, `clear_statu
       "display_name": "Traveling Apothecary",
       "zone_id": "crossroads",
       "stock": [
-        "item_crossroads_tonic",
-        "item_purifying_pill",
-        "item_sisyphe_recovery_pill",
-        "item_flowing_river_pill"
+        "crossroads_tonic",
+        "purifying_pill",
+        "sisyphe_recovery_pill",
+        "flowing_river_pill"
       ],
       "buys_slots": [
         "material"
@@ -1950,18 +1950,18 @@ Migration v1→v2 (pure `migrate_save`): `version=2, migrated_from=1`; `trait_gu
   "year_sc": 1017,
   "IN": {
     "items": [
-      "item_crossroads_tonic",
-      "item_purifying_pill",
-      "item_sisyphe_recovery_pill",
-      "item_flowing_river_pill",
-      "item_refined_blooming_pill",
-      "item_herb_verdant_common",
-      "item_herb_verdant_rare",
-      "item_magic_crystal",
-      "item_academy_sword",
-      "item_ford_bandit_blade",
-      "item_manual_heavy_sword",
-      "item_manual_forge_god"
+      "crossroads_tonic",
+      "purifying_pill",
+      "sisyphe_recovery_pill",
+      "flowing_river_pill",
+      "refined_blooming_pill",
+      "herb_verdant_common",
+      "herb_verdant_rare",
+      "magic_crystal",
+      "parish_training_sword",
+      "ford_bandit_blade",
+      "manual_heavy_sword",
+      "manual_forge_god"
     ],
     "methods": [
       "method_basic_sword",
@@ -2012,19 +2012,19 @@ Migration v1→v2 (pure `migrate_save`): `version=2, migrated_from=1`; `trait_gu
   },
   "OUT": {
     "items": [
-      "item_void_pill",
-      "item_frost_walker_pill",
-      "item_emerald_gourd",
-      "item_secret_journal",
-      "item_explosive_dagger",
-      "item_iron_sand",
-      "item_drought_darts",
-      "item_seven_sorrows",
-      "item_river_blockade",
-      "item_soul_breaker_sand",
-      "item_bone_sword",
-      "item_star_edge",
-      "item_sword_of_destruction"
+      "void_pill",
+      "frost_walker_pill",
+      "emerald_gourd",
+      "secret_journal",
+      "explosive_dagger",
+      "iron_sand",
+      "drought_darts",
+      "seven_sorrows",
+      "river_blockade",
+      "soul_breaker_sand",
+      "bone_sword",
+      "star_edge",
+      "sword_of_destruction"
     ],
     "methods": [
       "method_gentle_sword",
@@ -2172,7 +2172,7 @@ Migration v1→v2 (pure `migrate_save`): `version=2, migrated_from=1`; `trait_gu
         "luk": 5
       },
       "method": "method_basic_sword",
-      "weapon": "item_academy_sword",
+      "weapon": "parish_training_sword",
       "heritage_trait": "trait_forged_body"
     },
     {
@@ -2334,8 +2334,8 @@ Migration v1→v2 (pure `migrate_save`): `version=2, migrated_from=1`; `trait_gu
         "gold": 24,
         "loot_table_id": "loot_ford_martialist",
         "drops": [
-          "item_ford_bandit_blade",
-          "item_manual_heavy_sword"
+          "ford_bandit_blade",
+          "manual_heavy_sword"
         ]
       },
       "on_clear_set_flag": "ford_cleared"
@@ -2416,7 +2416,7 @@ The Bible's M3/M4 clause “feel Pressured Strain in 5B without a tonic” is re
 | T1 | `test_schema_and_refs` | Every `data/**/*.json` validates against its schema (2020-12, no unknown keys); ids unique; all refs resolve (items, shops, methods, weapon arts, loot tables, zones) |
 | T2 | `test_no_mp_steam` | No key `mp/steam` at any depth; no drawn/UI string `MP`, `Mana Points`, `Steam`; HUD ViewModel never emits forbidden labels |
 | T3 | `test_lore_denylist` | `data/ src/ ui/` contain none of the `lore_denylist` names/terms (except the exempt file); the Lemegeton pattern matches only `Lemegeton`/`lemegeton`; `Defence` is the UI spelling; no year > 1017 |
-| T4 | `test_phase1_whitelist` | Shops, loot, encounters, creation, fixtures reference only IN items; `item_void_pill` unreachable (and any `force_void_state` effect rejected); no Circle>3, Stance>3 on the scripted path, Stream>79, tier>Advanced |
+| T4 | `test_phase1_whitelist` | Shops, loot, encounters, creation, fixtures reference only IN items; `void_pill` unreachable (and any `force_void_state` effect rejected); no Circle>3, Stance>3 on the scripted path, Stream>79, tier>Advanced |
 | T5 | `test_walk_cap_and_tick` | Exploration tick = 6 s; Strain from exploration ticks never exceeds **75** (Pressured/Harsh/Lethal); combat adder still reaches 100; Harsh chip never drops HP below 1 outside combat; Resistance worked starter (CON 6, ML 4) = 1 with **every** Heritage Trait |
 | T6 | `test_mage_budget_and_burst` | binary pips: C3 budget 4; legal {1×C3, 2×C2, 1×C2+1–2×C1, 3×C1}; **4×C1 rejected by the 3-cast cap**; flipping `linear_rank` still passes its own set; relative-burst fixture C3 6.36 > 2×C2 6.00 > 3×C1 4.24; `spell_base_mult.enabled=false` removes the multiplier only; `category` never read by damage |
 | T7 | `test_mana_reversal` | C1 never triggers; C2/C3 apply exactly 5%+15 / 10%+25 once per interrupted windup; DoT never triggers; ≥15% single hit and Ward break do; HP floor 1; Strain clamps at 100 |

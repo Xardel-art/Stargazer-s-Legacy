@@ -461,11 +461,11 @@
         "dorm_rest",
         "inn_rest",
         "church_shrine",
-        "item_flowing_river_pill"
+        "flowing_river_pill"
       ],
       "severe": [
         "church_shrine",
-        "item_flowing_river_pill"
+        "flowing_river_pill"
       ]
     }
   },
@@ -475,7 +475,7 @@
     "clears": [
       "dorm_rest",
       "inn_rest",
-      "item_sisyphe_recovery_pill",
+      "sisyphe_recovery_pill",
       "church_shrine"
     ]
   },
@@ -495,7 +495,7 @@
       "max": 25,
       "capped_by_gold": true
     },
-    "tutorial_free_item": "item_crossroads_tonic",
+    "tutorial_free_item": "crossroads_tonic",
     "tutorial_free_qty": 1,
     "flowing_river_stock_per_day": 2,
     "restock_at_tod": "07:00"
@@ -579,7 +579,7 @@
   },
   "phase_gates": {
     "forbidden_in_p1_content": [
-      "item_void_pill",
+      "void_pill",
       "method_exploding_heart",
       "method_gentle_sword",
       "method_fallen_leaves",

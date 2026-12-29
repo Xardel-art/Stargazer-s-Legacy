@@ -1,0 +1,335 @@
+{
+  "crossroads_tonic": {
+    "name": "Cluster Resistance Tonic",
+    "category": "consumable",
+    "file32": "assets/art/icons/items/crossroads_tonic.png",
+    "file64": "icons_64/crossroads_tonic.png",
+    "source_file32": "icons_32/crossroads_tonic.png"
+  },
+  "purifying_pill": {
+    "name": "Purifying Pill",
+    "category": "consumable",
+    "file32": "assets/art/icons/items/purifying_pill.png",
+    "file64": "icons_64/purifying_pill.png",
+    "source_file32": "icons_32/purifying_pill.png"
+  },
+  "sisyphe_recovery_pill": {
+    "name": "Sisyphe Recovery Pill",
+    "category": "consumable",
+    "file32": "assets/art/icons/items/sisyphe_recovery_pill.png",
+    "file64": "icons_64/sisyphe_recovery_pill.png",
+    "source_file32": "icons_32/sisyphe_recovery_pill.png"
+  },
+  "flowing_river_pill": {
+    "name": "Flowing River Pill",
+    "category": "consumable",
+    "file32": "assets/art/icons/items/flowing_river_pill.png",
+    "file64": "icons_64/flowing_river_pill.png",
+    "source_file32": "icons_32/flowing_river_pill.png"
+  },
+  "refined_blooming_pill": {
+    "name": "Refined Blooming Pill",
+    "category": "consumable",
+    "file32": "assets/art/icons/items/refined_blooming_pill.png",
+    "file64": "icons_64/refined_blooming_pill.png",
+    "source_file32": "icons_32/refined_blooming_pill.png"
+  },
+  "herb_verdant_common": {
+    "name": "Verdant Herb",
+    "category": "material",
+    "file32": "assets/art/icons/items/herb_verdant_common.png",
+    "file64": "icons_64/herb_verdant_common.png",
+    "source_file32": "icons_32/herb_verdant_common.png"
+  },
+  "herb_verdant_rare": {
+    "name": "Rare Verdant Herb",
+    "category": "material",
+    "file32": "assets/art/icons/items/herb_verdant_rare.png",
+    "file64": "icons_64/herb_verdant_rare.png",
+    "source_file32": "icons_32/herb_verdant_rare.png"
+  },
+  "magic_crystal": {
+    "name": "Magic Crystal",
+    "category": "material",
+    "file32": "assets/art/icons/items/magic_crystal.png",
+    "file64": "icons_64/magic_crystal.png",
+    "source_file32": "icons_32/magic_crystal.png"
+  },
+  "parish_training_sword": {
+    "name": "Parish Training Sword",
+    "category": "weapon",
+    "file32": "assets/art/icons/items/parish_training_sword.png",
+    "file64": "icons_64/parish_training_sword.png",
+    "source_file32": "icons_32/parish_training_sword.png"
+  },
+  "ford_bandit_blade": {
+    "name": "Bandit Blade",
+    "category": "weapon",
+    "file32": "assets/art/icons/items/ford_bandit_blade.png",
+    "file64": "icons_64/ford_bandit_blade.png",
+    "source_file32": "icons_32/ford_bandit_blade.png"
+  },
+  "manual_heavy_sword": {
+    "name": "Heavy Sword Manual",
+    "category": "manual",
+    "file32": "assets/art/icons/items/manual_heavy_sword.png",
+    "file64": "icons_64/manual_heavy_sword.png",
+    "source_file32": "icons_32/manual_heavy_sword.png"
+  },
+  "manual_forge_god": {
+    "name": "Forge God Primer",
+    "category": "manual",
+    "file32": "assets/art/icons/items/manual_forge_god.png",
+    "file64": "icons_64/manual_forge_god.png",
+    "source_file32": "icons_32/manual_forge_god.png"
+  },
+  "scorched_moon_medallion": {
+    "name": "Black Brass Medallion",
+    "category": "quest",
+    "file32": "assets/art/icons/items/scorched_moon_medallion.png",
+    "file64": "icons_64/scorched_moon_medallion.png",
+    "source_file32": "icons_32/scorched_moon_medallion.png"
+  },
+  "parish_loaf": {
+    "name": "Warm Loaf (bread)",
+    "category": "quest",
+    "file32": "assets/art/icons/items/parish_loaf.png",
+    "file64": "icons_64/loaf.png",
+    "note": "Mapped from prologue pickup role id loaf to inventory item id parish_loaf.",
+    "source_file32": "icons_32/loaf.png",
+    "pickup_role": "loaf"
+  },
+  "prayer_slate": {
+    "name": "Prayer-Slate",
+    "category": "quest",
+    "file32": "assets/art/icons/items/prayer_slate.png",
+    "file64": "icons_64/slate.png",
+    "note": "Mapped from prologue pickup role id slate to inventory item id prayer_slate.",
+    "source_file32": "icons_32/slate.png",
+    "pickup_role": "slate"
+  },
+  "well_bucket": {
+    "name": "Water Bucket",
+    "category": "quest",
+    "file32": "assets/art/icons/items/well_bucket.png",
+    "file64": "icons_64/bucket.png",
+    "note": "Mapped from prologue pickup role id bucket to inventory item id well_bucket.",
+    "source_file32": "icons_32/bucket.png",
+    "pickup_role": "bucket"
+  },
+  "firewood_bundle": {
+    "name": "Firewood Bundle",
+    "category": "quest",
+    "file32": "assets/art/icons/items/firewood_bundle.png",
+    "file64": "icons_64/firewood.png",
+    "note": "Mapped from prologue pickup role id firewood to inventory item id firewood_bundle.",
+    "source_file32": "icons_32/firewood.png",
+    "pickup_role": "firewood"
+  },
+  "parish_herbs": {
+    "name": "Parish Garden Herbs",
+    "category": "quest",
+    "file32": "assets/art/icons/items/parish_herbs.png",
+    "file64": "icons_64/herbs.png",
+    "note": "Mapped from prologue pickup role id herbs to inventory item id parish_herbs.",
+    "source_file32": "icons_32/herbs.png",
+    "pickup_role": "herbs"
+  },
+  "parish_hymnal": {
+    "name": "Hymnal",
+    "category": "quest",
+    "file32": "assets/art/icons/items/parish_hymnal.png",
+    "file64": "icons_64/hymnal.png",
+    "note": "Mapped from prologue pickup role id hymnal to inventory item id parish_hymnal.",
+    "source_file32": "icons_32/hymnal.png",
+    "pickup_role": "hymnal"
+  },
+  "plant_dewcap_moss": {
+    "name": "Dewcap Moss",
+    "category": "plant",
+    "file32": "assets/art/icons/items/plant_dewcap_moss.png",
+    "file64": "icons_64/plant_dewcap_moss.png",
+    "source_file32": "icons_32/plant_dewcap_moss.png"
+  },
+  "plant_scholars_sage": {
+    "name": "Scholar's Sage",
+    "category": "plant",
+    "file32": "assets/art/icons/items/plant_scholars_sage.png",
+    "file64": "icons_64/plant_scholars_sage.png",
+    "source_file32": "icons_32/plant_scholars_sage.png"
+  },
+  "plant_hearthroot": {
+    "name": "Hearthroot",
+    "category": "plant",
+    "file32": "assets/art/icons/items/plant_hearthroot.png",
+    "file64": "icons_64/plant_hearthroot.png",
+    "source_file32": "icons_32/plant_hearthroot.png"
+  },
+  "plant_ferrymans_reed": {
+    "name": "Ferryman's Reed",
+    "category": "plant",
+    "file32": "assets/art/icons/items/plant_ferrymans_reed.png",
+    "file64": "icons_64/plant_ferrymans_reed.png",
+    "source_file32": "icons_32/plant_ferrymans_reed.png"
+  },
+  "plant_riverglass_lily": {
+    "name": "Riverglass Lily",
+    "category": "plant",
+    "file32": "assets/art/icons/items/plant_riverglass_lily.png",
+    "file64": "icons_64/plant_riverglass_lily.png",
+    "source_file32": "icons_32/plant_riverglass_lily.png"
+  },
+  "plant_bitter_ash_fern": {
+    "name": "Bitter Ash-Fern",
+    "category": "plant",
+    "file32": "assets/art/icons/items/plant_bitter_ash_fern.png",
+    "file64": "icons_64/plant_bitter_ash_fern.png",
+    "source_file32": "icons_32/plant_bitter_ash_fern.png"
+  },
+  "plant_lantern_fungus": {
+    "name": "Lantern Fungus",
+    "category": "plant",
+    "file32": "assets/art/icons/items/plant_lantern_fungus.png",
+    "file64": "icons_64/plant_lantern_fungus.png",
+    "source_file32": "icons_32/plant_lantern_fungus.png"
+  },
+  "plant_runevine": {
+    "name": "Runevine",
+    "category": "plant",
+    "file32": "assets/art/icons/items/plant_runevine.png",
+    "file64": "icons_64/plant_runevine.png",
+    "source_file32": "icons_32/plant_runevine.png"
+  },
+  "plant_verdant_breathleaf": {
+    "name": "Verdant Breathleaf",
+    "category": "plant",
+    "file32": "assets/art/icons/items/plant_verdant_breathleaf.png",
+    "file64": "icons_64/plant_verdant_breathleaf.png",
+    "source_file32": "icons_32/plant_verdant_breathleaf.png"
+  },
+  "plant_mantis_thorn_orchid": {
+    "name": "Mantis Thorn Orchid",
+    "category": "plant",
+    "file32": "assets/art/icons/items/plant_mantis_thorn_orchid.png",
+    "file64": "icons_64/plant_mantis_thorn_orchid.png",
+    "source_file32": "icons_32/plant_mantis_thorn_orchid.png"
+  },
+  "plant_heartbloom": {
+    "name": "Heartbloom",
+    "category": "plant",
+    "file32": "assets/art/icons/items/plant_heartbloom.png",
+    "file64": "icons_64/plant_heartbloom.png",
+    "source_file32": "icons_32/plant_heartbloom.png"
+  },
+  "plant_clotshade_mushroom": {
+    "name": "Clotshade Mushroom",
+    "category": "plant",
+    "file32": "assets/art/icons/items/plant_clotshade_mushroom.png",
+    "file64": "icons_64/plant_clotshade_mushroom.png",
+    "source_file32": "icons_32/plant_clotshade_mushroom.png"
+  },
+  "void_pill": {
+    "name": "Void Pill",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/void_pill.png",
+    "file64": "icons_64/void_pill.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/void_pill.png"
+  },
+  "frost_walker_pill": {
+    "name": "Frost Walker Pill",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/frost_walker_pill.png",
+    "file64": "icons_64/frost_walker_pill.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/frost_walker_pill.png"
+  },
+  "emerald_gourd": {
+    "name": "Emerald Gourd",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/emerald_gourd.png",
+    "file64": "icons_64/emerald_gourd.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/emerald_gourd.png"
+  },
+  "secret_journal": {
+    "name": "Secret Journal",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/secret_journal.png",
+    "file64": "icons_64/secret_journal.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/secret_journal.png"
+  },
+  "explosive_dagger": {
+    "name": "Explosive Dagger",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/explosive_dagger.png",
+    "file64": "icons_64/explosive_dagger.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/explosive_dagger.png"
+  },
+  "iron_sand": {
+    "name": "Iron Sand",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/iron_sand.png",
+    "file64": "icons_64/iron_sand.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/iron_sand.png"
+  },
+  "drought_darts": {
+    "name": "Drought Darts",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/drought_darts.png",
+    "file64": "icons_64/drought_darts.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/drought_darts.png"
+  },
+  "seven_sorrows": {
+    "name": "Seven Sorrows",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/seven_sorrows.png",
+    "file64": "icons_64/seven_sorrows.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/seven_sorrows.png"
+  },
+  "river_blockade": {
+    "name": "River Blockade",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/river_blockade.png",
+    "file64": "icons_64/river_blockade.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/river_blockade.png"
+  },
+  "soul_breaker_sand": {
+    "name": "Soul Breaker Sand",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/soul_breaker_sand.png",
+    "file64": "icons_64/soul_breaker_sand.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/soul_breaker_sand.png"
+  },
+  "bone_sword": {
+    "name": "Bone Sword",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/bone_sword.png",
+    "file64": "icons_64/bone_sword.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/bone_sword.png"
+  },
+  "star_edge": {
+    "name": "Star Edge",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/star_edge.png",
+    "file64": "icons_64/star_edge.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/star_edge.png"
+  },
+  "sword_of_destruction": {
+    "name": "Sword of Destruction",
+    "category": "phase2_out",
+    "file32": "assets/art/icons/items/sword_of_destruction.png",
+    "file64": "icons_64/sword_of_destruction.png",
+    "note": "Listed under OUT in data/phase1_whitelist.json (not obtainable in phase 1); display name derived from the id.",
+    "source_file32": "icons_32/sword_of_destruction.png"
+  }
+}

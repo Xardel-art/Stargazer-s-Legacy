@@ -20,7 +20,7 @@
     "xp": 36,
     "gold": 18,
     "loot_table_id": "loot_ford_martialist",
-    "drops": ["item_ford_bandit_blade"]
+    "drops": ["ford_bandit_blade"]
   },
   "on_clear_set_flag": "reed_flats_cleared"
 }
