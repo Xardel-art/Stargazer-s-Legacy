@@ -344,6 +344,9 @@
         "debug_vault": { "type": "boolean" },
         "looted_containers": { "type": "array", "items": { "type": "string" } },
         "stolen_ids": { "type": "array", "items": { "type": "string" } },
+        "morality": { "type": "integer", "minimum": -100, "maximum": 100 },
+        "choice_log": { "type": "array" },
+        "morality_flags": { "type": "array", "items": { "type": "string" } },
         "plants": {
           "type": "object",
           "additionalProperties": false,

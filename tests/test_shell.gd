@@ -198,7 +198,7 @@ static func _copy(balance: Dictionary, failed: Array) -> void:
 		"hp": 96, "max_hp": 142, "mana": 67, "mana_max": 67, "strain": 24, "rot_stacks": 0, "stream_pct": 17,
 		"path": "martialist", "circle": 0, "gold": 48, "density": "D0", "resistance": 1,
 		"active_power": "strength", "stance": 0, "period": "DAY", "clock_display": "10:00",
-		"quick_id": "item_crossroads_tonic", "quick_qty": 1, "void_state": false, "portrait_id": "pc",
+		"quick_id": "crossroads_tonic", "quick_qty": 1, "void_state": false, "portrait_id": "pc",
 	}
 	var vm: Dictionary = HudViewModel.build(state, ui, balance)
 	var drawn := HudViewModel.drawn_strings(vm)

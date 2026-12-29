@@ -1,0 +1,18 @@
+{
+  "$schema": "schemas/item_copy.schema.json",
+  "id": "item_copy",
+  "items": {
+    "parish_loaf": { "description": "A warm parish loaf from the kitchen bench." },
+    "prayer_slate": { "description": "A chapel prayer-slate. Stack it, or keep it safe." },
+    "parish_herbs": { "description": "Mint and garden herbs from the east beds." },
+    "parish_hymnal": { "description": "A chapel hymnal, dusted and stacked." },
+    "firewood_bundle": { "description": "Dry willow branches bound for the kitchen." },
+    "well_bucket": { "description": "A parish bucket, still wet from the well." },
+    "scorched_moon_medallion": { "description": "Blackened brass. A crescent over a cracked sun." },
+    "crossroads_tonic": { "description": "A bitter tonic that helps in dense clusters." },
+    "purifying_pill": { "description": "A clan pill that eases circuit strain." },
+    "parish_training_sword": { "description": "The yard blade Brother Garret uses to train the parish children." },
+    "herb_verdant_common": { "description": "A common Verdant herb." },
+    "herb_verdant_rare": { "description": "A rare Verdant herb." }
+  }
+}

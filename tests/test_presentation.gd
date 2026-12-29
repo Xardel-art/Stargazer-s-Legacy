@@ -125,7 +125,7 @@ static func _state(path: String, density: String, resist: int, power: String, ci
 		"stance": 0,
 		"period": "DAY",
 		"clock_display": "10:00",
-		"quick_id": "item_crossroads_tonic",
+		"quick_id": "crossroads_tonic",
 		"quick_qty": 1,
 		"void_state": false,
 		"portrait_id": "pc",

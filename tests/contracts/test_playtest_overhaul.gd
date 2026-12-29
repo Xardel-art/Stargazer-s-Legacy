@@ -127,6 +127,8 @@ static func _test_bread(failed: Array) -> void:
 	boot.talk_at_for_test(Vector2i(4, 3))
 	_ok(str(Game.session["world"]["carrying"]) == "loaf", "picked up bread", failed)
 	_ok(InteractRules.carrying_label(Game.session).contains("BREAD"), "carrying indicator copy", failed)
+	_ok(boot._dialogue == null or not boot._dialogue.open, "bread pickup does not open dialogue", failed)
+	_ok(InventoryRules.qty(Game.session, "parish_loaf") >= 1, "bread enters inventory", failed)
 	_cleanup(boot)
 
 

@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "aquarius_morality.schema.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["$schema", "id", "start", "bounds", "bands"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "type": "string" },
+    "start": { "type": "integer" },
+    "bounds": { "type": "object" },
+    "bands": { "type": "object" },
+    "lines": { "type": "object" },
+    "hooks": { "type": "object" }
+  }
+}

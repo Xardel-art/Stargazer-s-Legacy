@@ -95,7 +95,7 @@ static func _legend_machine(failed: Array) -> void:
 	_ok(int(state["legend_stage"]) == 2, "discover completes after lore", failed)
 	var walk_block := ImmersionRules.advance_legend(session, "smithing_brasscraft")
 	_ok(not bool(walk_block.get("ok", true)), "walk blocked before kit", failed)
-	session["inventory"].append({"item_id": "item_academy_sword", "qty": 1})
+	session["inventory"].append({"item_id": "parish_training_sword", "qty": 1})
 	ImmersionRules.note_zone(session, "situla")
 	while int(state["practice_count"]) < 40:
 		ImmersionRules.practice(session, "smithing_brasscraft")

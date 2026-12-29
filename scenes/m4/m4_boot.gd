@@ -189,6 +189,8 @@ func _on_pointer(virtual_position: Vector2) -> void:
 		return
 	_chrome.hover_id = _chrome.hit_id(virtual_position)
 	_chrome.hover_point = virtual_position
+	if _chrome.has_method("note_hover_item"):
+		_chrome.note_hover_item(virtual_position)
 
 
 func _on_map_pointer(virtual_position: Vector2) -> void:
@@ -221,7 +223,7 @@ func _on_click(virtual_position: Vector2) -> void:
 		return
 	if _chrome != null and str(_chrome.mode) != "":
 		var panel := Rect2(_chrome._panel_rect())
-		if str(_chrome.mode) == "talk" or str(_chrome.mode) == "notes":
+		if str(_chrome.mode) == "talk" or str(_chrome.mode) == "notes" or str(_chrome.mode) == "loot":
 			if panel.has_point(virtual_position):
 				_close_modal()
 			return
@@ -353,6 +355,9 @@ func handle_esc() -> bool:
 		return true
 	if _journal != null and _journal.open:
 		_journal.close_log()
+		return true
+	if str(_chrome.mode) == "inventory" or str(_chrome.mode) == "combat_bag":
+		_close_modal()
 		return true
 	if _dialogue != null and _dialogue.open:
 		_close_dialogue()
@@ -577,8 +582,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if _create.handle_key(key) == "confirm":
 			_confirm_creation_look()
 		return
-	if key == KEY_J and not Game.session.is_empty() and Game.mode != "combat" and str(_chrome.mode) == "":
-		_toggle_journal()
+	if key == KEY_J and _can_open_window() and Game.mode != "combat":
+		_open_game_tab(GameWindow.TAB_QUESTS)
 		return
 	if _dialogue != null and _dialogue.open:
 		_dialogue.handle_key(key)
@@ -593,8 +598,23 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _is_move_key(key) and Game.mode != "combat" and str(_chrome.mode) == "":
 		_pending_use = ""
 		_pending_cell = Vector2i(-1, -1)
-	if key == KEY_P:
-		_toggle_status()
+	if key == KEY_P and _can_open_window():
+		_open_game_tab(GameWindow.TAB_TEAM)
+		return
+	if key == KEY_TAB and _can_open_window():
+		_toggle_inventory()
+		return
+	if key == KEY_K and _can_open_window() and Game.mode != "combat":
+		_open_game_tab(GameWindow.TAB_ABILITIES)
+		return
+	if key == KEY_L and _can_open_window() and Game.mode != "combat":
+		_open_game_tab(GameWindow.TAB_SKILLS)
+		return
+	if key == KEY_I and _can_open_window():
+		_open_game_tab(GameWindow.TAB_INVENTORY)
+		return
+	if key == KEY_C and _can_open_window():
+		_open_game_tab(GameWindow.TAB_STATUS)
 		return
 	if _on_roads and str(_chrome.mode) == "":
 		_road_key(key)
@@ -602,11 +622,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _chrome.mode == "inventory" or _chrome.mode == "combat_bag":
 		_bag_key(key)
 		return
-	if _chrome.mode == "talk":
-		if key == KEY_ENTER or key == KEY_SPACE or key == KEY_E:
+	if _chrome.mode == "talk" or _chrome.mode == "loot":
+		if key == KEY_ENTER or key == KEY_SPACE or key == KEY_E or key == KEY_ESCAPE:
 			_close_modal()
 		return
-	if _chrome.mode == "choice":
+	if _chrome.mode == "choice" or _chrome.mode == "story_choice":
 		if key == KEY_1 or key == KEY_2 or key == KEY_3 or key == KEY_4 or key == KEY_5:
 			_resolve_choice(key - KEY_1)
 		elif key == KEY_UP or key == KEY_DOWN:
@@ -643,14 +663,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if key == KEY_M:
 		_open_map()
-		return
-	if key == KEY_I:
-		_toggle_inventory()
-		return
-	if key == KEY_C:
-		_chrome.mode = "" if _chrome.mode == "notes" else "notes"
-		Game.inventory_open = _chrome.mode == "notes"
-		_refresh_notes()
 		return
 	if key == KEY_H:
 		if not Game.session.is_empty():
@@ -736,21 +748,22 @@ func _nudge_stat(dir: int) -> void:
 
 
 func _bag_key(key: Key) -> void:
-	var tabs := StatusSheet.TAB + 1
-	if _chrome.mode == "inventory":
-		tabs += 2
+	var tabs := 2 if _chrome.mode == "combat_bag" else GameWindow.TAB_COUNT
 	if key == KEY_RIGHT:
-		_chrome.tab = (_chrome.tab + 1) % tabs
+		_chrome.tab = (_chrome.tab + 1) % tabs if _chrome.mode != "combat_bag" else (GameWindow.TAB_STATUS if _chrome.tab == GameWindow.TAB_INVENTORY else GameWindow.TAB_INVENTORY)
 	elif key == KEY_LEFT:
-		_chrome.tab = (_chrome.tab + tabs - 1) % tabs
+		_chrome.tab = (_chrome.tab + GameWindow.TAB_COUNT - 1) % GameWindow.TAB_COUNT if _chrome.mode != "combat_bag" else (GameWindow.TAB_STATUS if _chrome.tab == GameWindow.TAB_INVENTORY else GameWindow.TAB_INVENTORY)
 	elif key == KEY_UP:
 		_bag_i = maxi(0, _bag_i - 1)
 	elif key == KEY_DOWN:
 		_bag_i = mini(_bag_limit(), _bag_i + 1)
 	elif key == KEY_ENTER or key == KEY_E:
 		_use_selected_item()
-	elif _chrome.tab == 1 and key >= KEY_1 and key <= KEY_3:
+	elif _chrome.tab == GameWindow.TAB_INVENTORY and key >= KEY_1 and key <= KEY_3:
 		_assign_belt(key - KEY_1)
+	var direct := GameWindow.tab_for_key(key)
+	if direct >= 0 and _chrome.mode == "inventory":
+		_chrome.tab = direct
 	_refresh_bag()
 
 
@@ -766,18 +779,37 @@ func _toggle_inventory() -> void:
 	if _chrome.mode == "inventory" or _chrome.mode == "combat_bag":
 		_close_modal()
 		return
-	show_inventory(0)
+	show_inventory(GameWindow.TAB_INVENTORY)
 	_mark("beat_inventory")
 
 
 func _toggle_status() -> void:
+	_open_game_tab(GameWindow.TAB_STATUS)
+
+
+func _can_open_window() -> bool:
+	if Game.session.is_empty():
+		return false
+	if _create != null and _create.open:
+		return false
+	if _dialogue != null and _dialogue.open:
+		return false
+	var mode := str(_chrome.mode)
+	return mode == "" or mode == "inventory" or mode == "combat_bag"
+
+
+func _open_game_tab(tab: int) -> void:
 	if Game.session.is_empty() or not _ritual.is_empty():
 		return
-	var open: bool = (_chrome.mode == "inventory" or _chrome.mode == "combat_bag") and int(_chrome.tab) == StatusSheet.TAB
+	if _dialogue != null and _dialogue.open:
+		_close_dialogue()
+	if _journal != null and _journal.open:
+		_journal.close_log()
+	var open: bool = (_chrome.mode == "inventory" or _chrome.mode == "combat_bag") and int(_chrome.tab) == tab
 	if open:
 		_close_modal()
 		return
-	show_inventory(StatusSheet.TAB)
+	show_inventory(tab)
 
 
 func _set_power(power: String) -> void:
@@ -1023,7 +1055,7 @@ func _learn_primer() -> void:
 	if not _primer_known():
 		arts["learned"].append({"weapon_art_id": "wa_forge_god", "highest_stance": 0})
 	arts["equipped_id"] = "wa_forge_god"
-	WorldRules._add_item(Game.session, "item_manual_forge_god", 1)
+	WorldRules._add_item(Game.session, "manual_forge_god", 1)
 
 
 func _start_fight(encounter_id: String) -> void:
@@ -1251,14 +1283,14 @@ func _activate(id: String) -> void:
 	if id == "close" or id == "dismiss":
 		_close_modal()
 		return
-	if _chrome.mode == "talk" or _chrome.mode == "notes":
+	if _chrome.mode == "talk" or _chrome.mode == "notes" or _chrome.mode == "loot":
 		_close_modal()
 		return
 	if _chrome.mode == "creation":
 		_activate_creation(id)
 	elif _chrome.mode == "travel" and id.begins_with("row_"):
 		travel_to(int(id.trim_prefix("row_")))
-	elif _chrome.mode == "choice" and id.begins_with("row_"):
+	elif (_chrome.mode == "choice" or _chrome.mode == "story_choice") and id.begins_with("row_"):
 		_resolve_choice(int(id.trim_prefix("row_")))
 	elif _chrome.mode == "shop" and id.begins_with("row_"):
 		_chrome.tab = int(id.trim_prefix("row_"))
@@ -1307,18 +1339,31 @@ func _activate_bag(id: String) -> void:
 		_bag_i = 0
 		_refresh_bag()
 		return
+	if id.begins_with("filter_"):
+		_chrome.inv_filter = id.trim_prefix("filter_")
+		_bag_i = 0
+		_refresh_bag()
+		return
+	if id.begins_with("quest_"):
+		_chrome.quest_selected = id.trim_prefix("quest_")
+		_refresh_bag()
+		return
+	if id.begins_with("slot_"):
+		var index := int(id.trim_prefix("slot_"))
+		if index == _bag_i:
+			_use_selected_item()
+			return
+		_bag_i = index
+		_refresh_bag()
+		return
+	if id.begins_with("method_"):
+		M7Methods.set_main(Game.session["party"][0], id.trim_prefix("method_"))
+		_refresh_bag()
+		return
 	if not id.begins_with("item_"):
 		return
 	var index := int(id.trim_prefix("item_"))
-	if _chrome.tab == 2:
-		var pc: Dictionary = Game.session["party"][0]
-		var known := M7Methods.known(pc)
-		var method_index := int(index / 3)
-		if method_index >= 0 and method_index < known.size():
-			M7Methods.set_main(pc, str(known[method_index]))
-			_refresh_bag()
-		return
-	if index == _bag_i and _chrome.tab == 0:
+	if index == _bag_i and _chrome.tab == GameWindow.TAB_INVENTORY:
 		_use_selected_item()
 		return
 	_bag_i = index
@@ -1343,7 +1388,7 @@ func _bag_limit() -> int:
 
 
 func _use_selected_item() -> void:
-	if Game.session.is_empty() or _chrome.tab != 0:
+	if Game.session.is_empty() or _chrome.tab != GameWindow.TAB_INVENTORY:
 		return
 	var items := _satchel_rows()
 	if _bag_i < 0 or _bag_i >= items.size():
@@ -1480,7 +1525,25 @@ func _open_resolution() -> void:
 	Game.inventory_open = true
 
 
+func _open_story_choice(scene_id: String) -> void:
+	if _dialogue != null and _dialogue.open:
+		_close_dialogue()
+	_choice_kind = "story:%s" % scene_id
+	_chrome.mode = "story_choice"
+	_chrome.lines = ChoiceRules.option_labels(scene_id)
+	_chrome.tab = 0
+	Game.inventory_open = true
+
+
 func _resolve_choice(index: int) -> void:
+	if _choice_kind.begins_with("story:"):
+		var scene_id := _choice_kind.trim_prefix("story:")
+		var result: Dictionary = ChoiceRules.apply(Game.session, scene_id, index)
+		_choice_kind = ""
+		_close_modal()
+		if bool(result.get("ok", false)) and str(result.get("reply", "")) != "":
+			_narrate(str(result.get("reply", "")))
+		return
 	if _choice_kind.begins_with("prologue_"):
 		_resolve_prologue_choice(index)
 		return
@@ -1521,6 +1584,9 @@ func _talk(lines: Array) -> void:
 	var role := "villager"
 	if lines.size() > 0:
 		var head := str(lines[0]).to_lower()
+		if head.contains("parish") or head.contains("narrator"):
+			_narrate(_join_lines(lines))
+			return
 		if head.contains("aldric"):
 			role = "aldric"
 		elif head.contains("garret"):
@@ -1563,7 +1629,7 @@ func _close_dialogue() -> void:
 
 func _click_dialogue(point: Vector2) -> void:
 	var id := str(_dialogue.click_at(point))
-	if id == "close":
+	if id == "close" or id == "leave" or id == "goodbye":
 		_close_dialogue()
 		return
 	if id.begins_with("svc_"):
@@ -1571,13 +1637,7 @@ func _click_dialogue(point: Vector2) -> void:
 
 
 func _toggle_journal() -> void:
-	if Game.session.is_empty() or (_create != null and _create.open):
-		return
-	if Game.mode == "combat" or str(_chrome.mode) != "":
-		return
-	if _dialogue != null and _dialogue.open:
-		_close_dialogue()
-	_journal.toggle()
+	_open_game_tab(GameWindow.TAB_QUESTS)
 
 
 func _open_char_create() -> void:
@@ -1697,20 +1757,20 @@ func _refresh_shop() -> void:
 	var lines: Array = []
 	for item_id in WorldRules.shop_goods():
 		var qty := ""
-		if str(item_id) == "item_flowing_river_pill":
+		if str(item_id) == "flowing_river_pill":
 			qty = " x%d" % int(Game.session["world"]["shop_stock"].get(item_id, 0))
-		lines.append("%s %dg%s" % [str(item_id).trim_prefix("item_"), WorldRules.item_price(str(item_id)), qty])
+		lines.append("%s %dg%s" % [InventoryRules.display_name(str(item_id)), WorldRules.item_price(str(item_id)), qty])
 	_chrome.lines = lines
 
 
 func _refresh_bag() -> void:
 	var lines: Array = []
 	_chrome.cursor = _bag_i
-	if _chrome.tab == StatusSheet.TAB:
+	if _chrome.tab == GameWindow.TAB_STATUS:
 		_chrome.sheet = StatusSheet.build(Game.session, Balance.data)
 		_chrome.lines = []
 		return
-	if _chrome.tab == ImmersionSheet.TAB:
+	if _chrome.tab == GameWindow.TAB_SKILLS:
 		_chrome.sheet = ImmersionSheet.build(Game.session)
 		_chrome.lines = []
 		return
@@ -1718,30 +1778,19 @@ func _refresh_bag() -> void:
 	if Game.session.is_empty():
 		_chrome.lines = lines
 		return
-	if _chrome.tab == 0 or _chrome.mode == "combat_bag":
-		for row in _satchel_rows():
-			lines.append("%s x%d" % [str(row["item_id"]).trim_prefix("item_"), int(row["qty"])])
-	elif _chrome.tab == 5:
-		for row in Game.session["inventory"]:
-			var item_id := str(row.get("item_id", ""))
-			if not PlantRules.is_plant_item(item_id):
-				continue
-			var flora := PlantRules.plant(item_id.trim_prefix("plant_"))
-			lines.append("%s x%d" % [str(flora.get("name", item_id)), int(row["qty"])])
-	elif _chrome.tab == 1:
-		var slots: Array = Game.session["belt"]["slots"]
-		for i in slots.size():
-			var name := "-" if slots[i] == null else str(slots[i]).trim_prefix("item_")
-			lines.append("%d %s" % [i + 1, name])
-	else:
-		var pc: Dictionary = Game.session["party"][0]
-		M7Methods.ensure(pc)
-		for method_id in M7Methods.known(pc):
-			var doc := M7Data.method(str(method_id))
-			var tag := "MAIN" if str(method_id) == M7Methods.main_id(pc) else "KNOWN"
-			lines.append("%s %s" % [tag, str(doc.get("name", method_id)).to_upper()])
-			lines.append("PASS %s" % M7Methods.bonus_line(doc.get("passive_stats", {})))
-			lines.append("MAIN %s  %s" % [M7Methods.bonus_line(doc.get("main_stats", {})), M7Methods.effect_line(str(method_id))])
+	if _chrome.tab == GameWindow.TAB_INVENTORY or _chrome.mode == "combat_bag":
+		for row in InventoryRules.rows_for(Game.session, str(_chrome.inv_filter)):
+			lines.append("%s x%d" % [InventoryRules.display_name(str(row["item_id"])), int(row["qty"])])
+	elif _chrome.tab == GameWindow.TAB_ABILITIES:
+		for row in GameWindow.ability_rows(Game.session):
+			lines.append(str(row.get("label", "")))
+	elif _chrome.tab == GameWindow.TAB_QUESTS:
+		var snap: Dictionary = QuestRules.snapshot(Game.session, str(Game.session["location"]["zone_id"]))
+		for quest in snap.get("active", []):
+			lines.append(str(quest.get("name", "")))
+	elif _chrome.tab == GameWindow.TAB_TEAM:
+		for row in GameWindow.team_rows(Game.session):
+			lines.append(str(row.get("label", "")))
 	_chrome.lines = lines
 
 
@@ -2232,14 +2281,7 @@ func _ui(id: String) -> String:
 
 
 func _satchel_rows() -> Array:
-	var out: Array = []
-	for row in Game.session.get("inventory", []):
-		if typeof(row) != TYPE_DICTIONARY:
-			continue
-		if PlantRules.is_plant_item(str(row.get("item_id", ""))):
-			continue
-		out.append(row)
-	return out
+	return InventoryRules.rows_for(Game.session, str(_chrome.inv_filter) if _chrome != null else "all")
 
 
 func _place_plants(zone_id: String) -> void:
@@ -2551,23 +2593,25 @@ func _talk_parish_at(cell: Vector2i) -> bool:
 			return true
 		if role in ["well", "trough", "willow_beam", "rune_fire", "rune_shape", "rune_ward"]:
 			return _use_parish_prop_role(role)
-		_talk(["Parish", InteractRules.scenery_line(role)])
+		_narrate(InteractRules.scenery_line(role))
 		return true
 	if kind == "pickup" or MarkerCatalog.is_pickup(role):
 		if role == "medallion":
 			if not PrologueRules.has_medallion(Game.session):
 				PrologueRules.take_medallion(Game.session)
-				_talk(["Parish", _join_lines(PrologueRules.stage_lines("medallion"))])
+				Game.show_toast(InventoryRules.pickup_toast("scorched_moon_medallion"))
+				_maybe_choice("medallion")
 			else:
-				_talk(["Parish", InteractRules.scenery_line("aldric_fallen")])
+				_narrate(InteractRules.scenery_line("aldric_fallen"))
 			return true
-		return _use_parish_prop_role(role)
+		return _pickup_role(role)
 	if kind != "npc" or not MarkerCatalog.is_living_npc(role):
 		return false
 	if PrologueRules.stage(Game.session) == "v1":
 		PrologueRules.note_met(Game.session, role)
 		if role == "cinderella_child" and str(Game.session["world"].get("carrying", "")) == "loaf":
 			Game.session["world"]["carrying"] = ""
+			InventoryRules.take(Game.session, "parish_loaf", 1)
 			Game.session["world"]["kindness_done"] = true
 			QuestRules.mark(Game.session, "parish_arrival.kindness", "Cinderella takes the warm loaf.")
 			_open_dialogue(role, ["Cinderella", "Still warm. Thank you.", "If they write your name wrong, I will fix it."])
@@ -2603,10 +2647,51 @@ func _use_parish_prop_role(role: String) -> bool:
 		return true
 	elif role == "dummy" or (PrologueRules.stage(Game.session) == "v3" and role.begins_with("rune_")):
 		pass
-	_open_dialogue("garret" if PrologueRules.stage(Game.session) == "v3" else ("cinderella" if role in ["loaf", "willow_beam"] else "aldric"), ["Parish", line])
+	if MarkerCatalog.is_pickup(role):
+		return _pickup_role(role)
+	if role == "dummy" or (PrologueRules.stage(Game.session) == "v3" and role.begins_with("rune_")):
+		_open_dialogue("garret", ["Brother Garret", line])
+	else:
+		_narrate(line)
 	if _room != null:
 		_place_people(str(Game.session["location"]["zone_id"]))
 	return true
+
+
+func _pickup_role(role: String) -> bool:
+	if Game.session.is_empty():
+		return false
+	var before := InventoryRules.qty(Game.session, str(InventoryRules.ROLE_ITEMS.get(role, "")))
+	var line := PrologueRules.try_interact_prop(Game.session, role)
+	if line == "":
+		return false
+	var item_id := str(InventoryRules.ROLE_ITEMS.get(role, ""))
+	if item_id != "":
+		Game.show_toast(InventoryRules.pickup_toast(item_id))
+	else:
+		Game.show_toast(line)
+	if _dialogue != null and _dialogue.open:
+		_close_dialogue()
+	if _room != null:
+		_place_people(str(Game.session["location"]["zone_id"]))
+	if role == "loaf":
+		_maybe_choice("loaf_taken")
+	elif role == "slate" and before == 0:
+		_maybe_choice("first_slate")
+	return true
+
+
+func _narrate(text: String) -> void:
+	_open_dialogue("narrator", ["Narrator", text])
+
+
+func _maybe_choice(trigger: String) -> void:
+	if Game.session.is_empty():
+		return
+	var scene_id := ChoiceRules.due_scene(Game.session, trigger)
+	if scene_id == "":
+		return
+	_open_story_choice(scene_id)
 
 
 func _marker_role_at(cell: Vector2i) -> String:
@@ -2626,7 +2711,10 @@ func _after_zone_enter(zone_id: String) -> void:
 		set_clock_minutes(1140)
 		if not bool(Game.session["world"].get("aftermath_intro_seen", false)):
 			Game.session["world"]["aftermath_intro_seen"] = true
-			_talk(["Parish", _join_lines(PrologueRules.stage_lines("aftermath"))])
+			_narrate(_join_lines(PrologueRules.stage_lines("aftermath")))
+			_maybe_choice("aftermath_intro")
+	elif zone_id == "saint_caelum" and PrologueRules.stage(Game.session) == "v2":
+		_maybe_choice("v2_start")
 	elif zone_id == "saint_caelum_woods" and PrologueRules.stage(Game.session) == "v4":
 		PrologueRules.send_for_firewood(Game.session)
 		_place_people(zone_id)
@@ -2636,6 +2724,8 @@ func _after_zone_enter(zone_id: String) -> void:
 		QuestRules.mark(Game.session, "ashes_of_the_scorched_moon.situla", "Situla keeps its lamps.")
 		if PrologueRules.stage(Game.session) != "situla":
 			Game.session["world"]["prologue_stage"] = "situla"
+		if not bool(Game.session["world"].get("skipped_prologue", false)):
+			_maybe_choice("situla_arrive")
 
 
 func _on_pan_drag(delta: Vector2) -> void:
@@ -2858,8 +2948,21 @@ func _search_container_at(cell: Vector2i) -> bool:
 		if bool(theft.get("theft", false)):
 			Game.show_toast(str(theft.get("line", "")))
 	var result := InteractRules.search_container(Game.session, str(row.get("id", "")))
-	_talk(["Parish", str(result.get("line", "Nothing of use."))])
+	_open_loot(result)
 	return true
+
+
+func _open_loot(result: Dictionary) -> void:
+	_chrome.mode = "loot"
+	_chrome.tab = 0
+	var lines: Array = ["CONTAINER"]
+	var item_id := str(result.get("item_id", ""))
+	if item_id != "":
+		lines.append(InventoryRules.pickup_toast(item_id))
+		Game.show_toast(InventoryRules.pickup_toast(item_id))
+	lines.append(str(result.get("line", "Nothing of use.")))
+	_chrome.lines = lines
+	Game.inventory_open = true
 
 
 func _witness_near(cell: Vector2i) -> bool:

@@ -4,7 +4,7 @@ extends RefCounted
 ## Character sheet for the STATUS tab. Derived numbers are read from Formulas,
 ## Balance, and Resistance. Display words are read from data.
 
-const TAB := 3
+const TAB := 0
 const COL_W := 312
 
 static var _catalog: Dictionary = {}
@@ -57,6 +57,7 @@ static func build(session: Dictionary, balance: Dictionary) -> Array:
 	_add(out, rows, 1, "pen", "ARMOUR PEN %d%%" % int(round((M7Formulas.armour_pen(int(stats["str"]), rules) + float(method_bonus["pen"])) * 100.0)))
 	_add(out, rows, 1, "status_res", "STATUS RES %d%%" % int(round((M7Formulas.status_res(int(stats["con"]), rules) + float(method_bonus["status_res"])) * 100.0)))
 	_add(out, rows, 1, "guard_break", "GUARD BREAK %d%%" % int(round((M7Formulas.guard_break(int(stats["str"]), rules) + float(method_bonus["guard_break"])) * 100.0)))
+	_add(out, rows, 0, "temper", MoralityRules.indicator(session))
 	return out
 
 
@@ -97,6 +98,7 @@ static func tooltip(session: Dictionary, field_id: String) -> Dictionary:
 		"pen": ["ARMOUR PEN", "STR above 5 ignores part of Defence, plus Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["pen"]) * 100.0))],
 		"status_res": ["STATUS RES", "CON resists wounds and status effects, plus Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["status_res"]) * 100.0))],
 		"guard_break": ["GUARD BREAK", "STR above 6 lowers enemy shield block, plus Methods.", "+%d%% from Methods" % int(round(float(M7Methods.bonuses(pc)["guard_break"]) * 100.0))],
+		"temper": ["TEMPER", MoralityRules.indicator(session), "The surface and the buried kindness both count."],
 	}
 	if not tips.has(field_id):
 		return {}

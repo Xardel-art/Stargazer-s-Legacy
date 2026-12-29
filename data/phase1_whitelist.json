@@ -3,18 +3,18 @@
   "year_sc": 1017,
   "IN": {
     "items": [
-      "item_crossroads_tonic",
-      "item_purifying_pill",
-      "item_sisyphe_recovery_pill",
-      "item_flowing_river_pill",
-      "item_refined_blooming_pill",
-      "item_herb_verdant_common",
-      "item_herb_verdant_rare",
-      "item_magic_crystal",
-      "item_academy_sword",
-      "item_ford_bandit_blade",
-      "item_manual_heavy_sword",
-      "item_manual_forge_god"
+      "crossroads_tonic",
+      "purifying_pill",
+      "sisyphe_recovery_pill",
+      "flowing_river_pill",
+      "refined_blooming_pill",
+      "herb_verdant_common",
+      "herb_verdant_rare",
+      "magic_crystal",
+      "parish_training_sword",
+      "ford_bandit_blade",
+      "manual_heavy_sword",
+      "manual_forge_god"
     ],
     "methods": [
       "method_basic_sword",
@@ -65,19 +65,19 @@
   },
   "OUT": {
     "items": [
-      "item_void_pill",
-      "item_frost_walker_pill",
-      "item_emerald_gourd",
-      "item_secret_journal",
-      "item_explosive_dagger",
-      "item_iron_sand",
-      "item_drought_darts",
-      "item_seven_sorrows",
-      "item_river_blockade",
-      "item_soul_breaker_sand",
-      "item_bone_sword",
-      "item_star_edge",
-      "item_sword_of_destruction"
+      "void_pill",
+      "frost_walker_pill",
+      "emerald_gourd",
+      "secret_journal",
+      "explosive_dagger",
+      "iron_sand",
+      "drought_darts",
+      "seven_sorrows",
+      "river_blockade",
+      "soul_breaker_sand",
+      "bone_sword",
+      "star_edge",
+      "sword_of_destruction"
     ],
     "methods": [
       "method_gentle_sword",

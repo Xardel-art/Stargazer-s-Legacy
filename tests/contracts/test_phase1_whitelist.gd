@@ -13,12 +13,12 @@ static func run(_balance: Dictionary) -> Array:
 		for effect in item.get("effects", []):
 			if str(effect.get("type", "")) == "force_void_state":
 				failed.append("void effect")
-		if str(item["id"]) == "item_void_pill" and int(item.get("phase", 1)) == 1:
+		if str(item["id"]) == "void_pill" and int(item.get("phase", 1)) == 1:
 			failed.append("void pill in phase 1")
 	var blob := FileAccess.get_file_as_string("res://data/items.json")
 	blob += FileAccess.get_file_as_string("res://data/creation_presets.json")
 	blob += FileAccess.get_file_as_string("res://data/encounters/enc_ford_bandit_bridge.json")
-	if blob.find("item_void_pill") >= 0:
+	if blob.find("void_pill") >= 0:
 		failed.append("void pill reachable")
 	var files: Array = []
 	_collect("res://data/units", files)

@@ -199,6 +199,8 @@ static func parish_prop_path(role: String) -> String:
 			return "res://assets/art/aquarius/props/parish_rune.png"
 		"bucket":
 			return "res://assets/art/aquarius/props/parish_bucket.png"
+		"quest_marker", "garden_gate":
+			return "res://assets/art/aquarius/props/parish_herbs.png"
 		_:
 			return ""
 

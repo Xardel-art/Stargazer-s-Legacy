@@ -60,10 +60,10 @@
         },
         {
           "id": "herbs",
-          "objective": "Weed and harvest herbs in the garden beds.",
+          "objective": "Walk east from the courtyard through the garden gate, then weed the herb beds.",
           "who": "Herb garden",
-          "where": "East garden",
-          "journal": "My hands smell of mint and damp soil. It's quiet, useful work."
+          "where": "East Garden, east of the courtyard",
+          "journal": "The east garden sits past the courtyard gate. Mint and damp soil wait in the beds."
         },
         {
           "id": "leaning",

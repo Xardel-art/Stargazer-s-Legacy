@@ -60,7 +60,7 @@
       "y": 7,
       "kind": "crate",
       "owner": "situla",
-      "item_id": "item_crossroads_tonic",
+      "item_id": "crossroads_tonic",
       "found_line": "A forgotten tonic sits under the crate lid.",
       "empty_line": "The crate is empty now.",
       "flavor": "Nails, twine, and river grit."
@@ -101,6 +101,8 @@
     "dummy": "Garret's sparring dummy. Straw shows through the hide.",
     "willow_beam": "Old initials wait on the willow beam.",
     "kitchen_bench": "The kitchen bench. Warm crumbs, and a place set for bread.",
+    "quest_marker": "A small brass pin marks the way the quest wants you to walk.",
+    "garden_gate": "The east garden gate. Herb beds wait beyond the dirt path.",
     "default": "You look more closely. The parish keeps its quiet."
   },
   "copy": {

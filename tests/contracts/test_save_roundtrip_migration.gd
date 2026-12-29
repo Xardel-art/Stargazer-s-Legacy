@@ -36,7 +36,16 @@ static func run(balance: Dictionary) -> Array:
 	_ok(int(mid["party"][0]["strain"]) == 45, "strain kept", failed)
 	_ok(int(mid["party"][0]["active_effects"][0]["remaining_turns"]) == 9, "turns kept", failed)
 	_ok(int(mid["calendar"]["total_minutes"]) == 900, "clock kept", failed)
-	_ok(str(mid["belt"]["slots"][0]) == "item_crossroads_tonic", "belt kept", failed)
+	_ok(str(mid["belt"]["slots"][0]) == "crossroads_tonic", "belt kept", failed)
+	var legacy := SaveCodec._blank()
+	legacy["inventory"] = [{"item_id": "item_crossroads_tonic", "qty": 2}, {"item_id": "item_academy_sword", "qty": 1}]
+	legacy["belt"]["slots"] = ["item_crossroads_tonic", null, null]
+	legacy["party"][0]["loadout"]["weapon"] = "item_academy_sword"
+	var migrated: Dictionary = SaveCodec.accept_loaded(legacy)
+	_ok(bool(migrated.get("ok", false)), "legacy item ids load", failed)
+	_ok(str(migrated["save"]["inventory"][0]["item_id"]) == "crossroads_tonic", "tonic id migrated", failed)
+	_ok(str(migrated["save"]["inventory"][1]["item_id"]) == "parish_training_sword", "sword id migrated", failed)
+	_ok(str(migrated["save"]["belt"]["slots"][0]) == "crossroads_tonic", "belt id migrated", failed)
 	_ok(mid["tutorial_seen"][0] == "scout_note" and int(mid["adaptation"]["verdant"]) == 1, "flags kept", failed)
 	return failed
 
@@ -48,9 +57,9 @@ static func _fresh() -> Dictionary:
 static func _mid() -> Dictionary:
 	var state := SaveCodec._blank()
 	state["party"][0]["strain"] = 45
-	state["party"][0]["active_effects"] = [{"effect_id": "cluster_resistance", "source_item_id": "item_crossroads_tonic", "type": "cluster_resistance", "bonus": 1, "remaining_turns": 9, "remaining_minutes": 120}]
+	state["party"][0]["active_effects"] = [{"effect_id": "cluster_resistance", "source_item_id": "crossroads_tonic", "type": "cluster_resistance", "bonus": 1, "remaining_turns": 9, "remaining_minutes": 120}]
 	state["calendar"]["total_minutes"] = 900
-	state["belt"]["slots"] = ["item_crossroads_tonic", null, null]
+	state["belt"]["slots"] = ["crossroads_tonic", null, null]
 	state["tutorial_seen"] = ["scout_note"]
 	state["adaptation"]["verdant"] = 1
 	state["explore_tick_accum_s"] = 2.5

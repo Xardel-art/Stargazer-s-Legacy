@@ -28,6 +28,7 @@ static func run(_balance: Dictionary) -> Array:
 	for row in boot._dialogue.targets():
 		ids.append(str(row["id"]))
 	_ok("goodbye" in ids and "close" in ids, "goodbye and close", failed)
+	_ok("talk" in ids and "leave" in ids, "wheel talk and leave", failed)
 	_ok(DialogueRules.disposition(Game.session, "aldric") >= 0, "disposition", failed)
 	var topics: Array = DialogueRules.visible_topics(Game.session, "aldric")
 	_ok(topics.size() >= 1, "discovered topics", failed)

@@ -88,7 +88,7 @@ static func search_container(session: Dictionary, container_id: String) -> Dicti
 	session["world"]["looted_containers"].append(container_id)
 	var item_id := str(row.get("item_id", ""))
 	if item_id != "":
-		_grant(session, item_id)
+		InventoryRules.grant(session, item_id, 1)
 		return {"ok": true, "item_id": item_id, "line": str(row.get("found_line", "You find something useful."))}
 	return {"ok": true, "line": str(row.get("flavor", row.get("empty_line", "Dust and a dry crust. Nothing worth taking.")))}
 

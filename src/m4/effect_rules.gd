@@ -7,7 +7,7 @@ extends RefCounted
 static func tonic_effect(balance: Dictionary) -> Dictionary:
 	return {
 		"effect_id": "cluster_resistance",
-		"source_item_id": "item_crossroads_tonic",
+		"source_item_id": "crossroads_tonic",
 		"type": "cluster_resistance",
 		"bonus": 1,
 		"remaining_turns": 15,

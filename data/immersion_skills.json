@@ -171,7 +171,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "situla",
-              "item_id": "item_academy_sword",
+              "item_id": "parish_training_sword",
               "item_qty": 1
             }
           },
@@ -447,7 +447,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "situla_tea_hearth",
-              "item_id": "item_crossroads_tonic",
+              "item_id": "crossroads_tonic",
               "item_qty": 1
             }
           },
@@ -585,7 +585,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "situla_elder_cottage",
-              "item_id": "item_academy_sword",
+              "item_id": "parish_training_sword",
               "item_qty": 1
             }
           },
@@ -723,7 +723,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "situla_mill_interior",
-              "item_id": "item_academy_sword",
+              "item_id": "parish_training_sword",
               "item_qty": 1
             }
           },
@@ -1005,7 +1005,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "situla",
-              "item_id": "item_crossroads_tonic",
+              "item_id": "crossroads_tonic",
               "item_qty": 1
             }
           },
@@ -1149,7 +1149,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "situla",
-              "item_id": "item_crossroads_tonic",
+              "item_id": "crossroads_tonic",
               "item_qty": 1
             }
           },
@@ -1287,7 +1287,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "sadalsuud",
-              "item_id": "item_crossroads_tonic",
+              "item_id": "crossroads_tonic",
               "item_qty": 1
             }
           },
@@ -1425,7 +1425,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "situla_elder_cottage",
-              "item_id": "item_academy_sword",
+              "item_id": "parish_training_sword",
               "item_qty": 1
             }
           },
@@ -1563,7 +1563,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "situla",
-              "item_id": "item_crossroads_tonic",
+              "item_id": "crossroads_tonic",
               "item_qty": 1
             }
           },
@@ -1701,7 +1701,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "sadalsuud",
-              "item_id": "item_crossroads_tonic",
+              "item_id": "crossroads_tonic",
               "item_qty": 1
             }
           },
@@ -1977,7 +1977,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "situla_elder_cottage",
-              "item_id": "item_crossroads_tonic",
+              "item_id": "crossroads_tonic",
               "item_qty": 1
             }
           },
@@ -2115,7 +2115,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "situla_elder_cottage",
-              "item_id": "item_academy_sword",
+              "item_id": "parish_training_sword",
               "item_qty": 1
             }
           },
@@ -2253,7 +2253,7 @@
               "min_level": 5,
               "min_practice": 40,
               "visit_zone": "reed_flats",
-              "item_id": "item_crossroads_tonic",
+              "item_id": "crossroads_tonic",
               "item_qty": 1
             }
           },

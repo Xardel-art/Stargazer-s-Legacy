@@ -4,7 +4,7 @@
   "phase": 1,
   "items": [
     {
-      "id": "item_crossroads_tonic",
+      "id": "crossroads_tonic",
       "display_name": "Cluster Resistance Tonic",
       "short_name": "Resist. Tonic",
       "phase": 1,
@@ -48,7 +48,7 @@
       ]
     },
     {
-      "id": "item_purifying_pill",
+      "id": "purifying_pill",
       "display_name": "Purifying Pill",
       "short_name": "Purifying",
       "phase": 1,
@@ -85,7 +85,7 @@
       ]
     },
     {
-      "id": "item_sisyphe_recovery_pill",
+      "id": "sisyphe_recovery_pill",
       "display_name": "Sisyphe Recovery Pill",
       "short_name": "Sisyphe Pill",
       "phase": 1,
@@ -126,7 +126,7 @@
       ]
     },
     {
-      "id": "item_flowing_river_pill",
+      "id": "flowing_river_pill",
       "display_name": "Flowing River Pill",
       "short_name": "Flowing River",
       "phase": 1,
@@ -172,7 +172,7 @@
       ]
     },
     {
-      "id": "item_refined_blooming_pill",
+      "id": "refined_blooming_pill",
       "display_name": "Refined Blooming Pill",
       "short_name": "Blooming Pill",
       "phase": 1,
@@ -214,7 +214,7 @@
       ]
     },
     {
-      "id": "item_herb_verdant_common",
+      "id": "herb_verdant_common",
       "display_name": "Verdant Herb",
       "short_name": "Verdant Herb",
       "phase": 1,
@@ -232,7 +232,7 @@
       ]
     },
     {
-      "id": "item_herb_verdant_rare",
+      "id": "herb_verdant_rare",
       "display_name": "Rare Verdant Herb",
       "short_name": "Rare Verdant Her",
       "phase": 1,
@@ -250,7 +250,7 @@
       ]
     },
     {
-      "id": "item_magic_crystal",
+      "id": "magic_crystal",
       "display_name": "Magic Crystal",
       "short_name": "Magic Crystal",
       "phase": 1,
@@ -268,11 +268,11 @@
       ]
     },
     {
-      "id": "item_academy_sword",
-      "display_name": "Academy Sword",
-      "short_name": "Academy Sword",
+      "id": "parish_training_sword",
+      "display_name": "Parish Training Sword",
+      "short_name": "Training Sword",
       "phase": 1,
-      "icon_id": "ui_icon_sword",
+      "icon_id": "parish_training_sword",
       "slot": "weapon",
       "weapon_class": "sword",
       "stack": 1,
@@ -286,7 +286,7 @@
       ]
     },
     {
-      "id": "item_ford_bandit_blade",
+      "id": "ford_bandit_blade",
       "display_name": "Bandit Blade",
       "short_name": "Bandit Blade",
       "phase": 1,
@@ -311,7 +311,7 @@
       ]
     },
     {
-      "id": "item_manual_heavy_sword",
+      "id": "manual_heavy_sword",
       "display_name": "Heavy Sword Manual",
       "short_name": "Heavy Manual",
       "phase": 1,
@@ -339,7 +339,7 @@
       ]
     },
     {
-      "id": "item_manual_forge_god",
+      "id": "manual_forge_god",
       "display_name": "Forge God Primer",
       "short_name": "Forge Primer",
       "phase": 1,
@@ -369,7 +369,7 @@
       ]
     },
     {
-      "id": "item_scorched_moon_medallion",
+      "id": "scorched_moon_medallion",
       "display_name": "Black Brass Medallion",
       "short_name": "Black Medal",
       "phase": 1,
@@ -391,6 +391,78 @@
         "quest",
         "medallion"
       ]
+    },
+    {
+      "id": "parish_loaf",
+      "display_name": "Warm Parish Loaf",
+      "short_name": "Warm Loaf",
+      "phase": 1,
+      "icon_id": "parish_loaf",
+      "slot": "consumable",
+      "stack": 1,
+      "effects": [],
+      "acquisition": { "kind": "quest" },
+      "tags": ["quest", "parish"]
+    },
+    {
+      "id": "prayer_slate",
+      "display_name": "Prayer-Slate",
+      "short_name": "Prayer-Slate",
+      "phase": 1,
+      "icon_id": "prayer_slate",
+      "slot": "material",
+      "stack": 3,
+      "effects": [],
+      "acquisition": { "kind": "quest" },
+      "tags": ["quest", "parish"]
+    },
+    {
+      "id": "parish_herbs",
+      "display_name": "Parish Garden Herbs",
+      "short_name": "Garden Herbs",
+      "phase": 1,
+      "icon_id": "parish_herbs",
+      "slot": "material",
+      "stack": 9,
+      "effects": [],
+      "acquisition": { "kind": "quest" },
+      "tags": ["quest", "parish"]
+    },
+    {
+      "id": "parish_hymnal",
+      "display_name": "Parish Hymnal",
+      "short_name": "Hymnal",
+      "phase": 1,
+      "icon_id": "parish_hymnal",
+      "slot": "material",
+      "stack": 2,
+      "effects": [],
+      "acquisition": { "kind": "quest" },
+      "tags": ["quest", "parish"]
+    },
+    {
+      "id": "firewood_bundle",
+      "display_name": "Firewood Bundle",
+      "short_name": "Firewood",
+      "phase": 1,
+      "icon_id": "firewood_bundle",
+      "slot": "material",
+      "stack": 4,
+      "effects": [],
+      "acquisition": { "kind": "quest" },
+      "tags": ["quest", "parish"]
+    },
+    {
+      "id": "well_bucket",
+      "display_name": "Well Bucket",
+      "short_name": "Bucket",
+      "phase": 1,
+      "icon_id": "well_bucket",
+      "slot": "material",
+      "stack": 1,
+      "effects": [],
+      "acquisition": { "kind": "quest" },
+      "tags": ["quest", "parish"]
     }
   ],
   "shops": [
@@ -399,10 +471,10 @@
       "display_name": "Traveling Apothecary",
       "zone_id": "crossroads",
       "stock": [
-        "item_crossroads_tonic",
-        "item_purifying_pill",
-        "item_sisyphe_recovery_pill",
-        "item_flowing_river_pill"
+        "crossroads_tonic",
+        "purifying_pill",
+        "sisyphe_recovery_pill",
+        "flowing_river_pill"
       ],
       "buys_slots": [
         "material"

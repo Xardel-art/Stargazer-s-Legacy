@@ -60,9 +60,9 @@ static func run(balance: Dictionary) -> Array:
 	_ok(str(Game.mode) == "combat" and str(boot._fight.units[1]["name"]) == "Armoured Guard", "spar starts", failed)
 	_forfeit_menu(boot, failed)
 	_ok(str(Game.mode) == "explore" and str(Game.zone_id) == "academy_yard", "spar forfeit", failed)
-	boot.press_key(KEY_P)
+	boot.press_key(KEY_C)
 	_ok(int(boot._chrome.tab) == StatusSheet.TAB and str(boot._chrome.mode) == "inventory", "status still opens", failed)
-	boot.press_key(KEY_P)
+	boot.press_key(KEY_C)
 	_reset(boot)
 	return failed
 

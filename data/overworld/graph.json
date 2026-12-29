@@ -7,7 +7,7 @@
   "nodes": [
     {
       "id": "node_academy",
-      "display_name": "Stargazer Academy",
+      "display_name": "Valley Courtyard",
       "zones": [
         "academy_courtyard",
         "academy_yard"

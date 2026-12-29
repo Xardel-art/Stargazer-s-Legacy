@@ -48,7 +48,48 @@ static func accept_loaded(doc: Dictionary) -> Dictionary:
 		var incoming: Dictionary = coerced["world"]
 		if typeof(incoming.get("plants")) == TYPE_DICTIONARY:
 			save["world"]["plants"] = _plants_from(incoming["plants"])
+	_migrate_item_ids(save)
 	return {"ok": true, "save": save}
+
+
+static func canonical_item_id(item_id: String) -> String:
+	return InventoryRules.canonical_id(item_id)
+
+
+static func _migrate_item_ids(save: Dictionary) -> void:
+	if typeof(save.get("inventory")) == TYPE_ARRAY:
+		for row in save["inventory"]:
+			if typeof(row) == TYPE_DICTIONARY and row.has("item_id"):
+				row["item_id"] = canonical_item_id(str(row["item_id"]))
+			elif typeof(row) == TYPE_DICTIONARY and row.has("id"):
+				row["id"] = canonical_item_id(str(row["id"]))
+	if typeof(save.get("belt")) == TYPE_DICTIONARY:
+		var slots: Array = save["belt"].get("slots", [])
+		for i in slots.size():
+			if slots[i] != null:
+				slots[i] = canonical_item_id(str(slots[i]))
+		save["belt"]["slots"] = slots
+	if typeof(save.get("world")) == TYPE_DICTIONARY and typeof(save["world"].get("shop_stock")) == TYPE_DICTIONARY:
+		var stock: Dictionary = save["world"]["shop_stock"]
+		var next := {}
+		for key in stock.keys():
+			next[canonical_item_id(str(key))] = stock[key]
+		save["world"]["shop_stock"] = next
+	if typeof(save.get("party")) == TYPE_ARRAY and not save["party"].is_empty():
+		var pc: Dictionary = save["party"][0]
+		if typeof(pc.get("loadout")) == TYPE_DICTIONARY and pc["loadout"].get("weapon") != null:
+			pc["loadout"]["weapon"] = canonical_item_id(str(pc["loadout"]["weapon"]))
+		if typeof(pc.get("active_effects")) == TYPE_ARRAY:
+			for effect in pc["active_effects"]:
+				if typeof(effect) == TYPE_DICTIONARY and effect.has("source_item_id"):
+					effect["source_item_id"] = canonical_item_id(str(effect["source_item_id"]))
+		if typeof(pc.get("hotbar")) == TYPE_ARRAY:
+			var bar: Array = pc["hotbar"]
+			for i in bar.size():
+				var token := str(bar[i])
+				if token.begins_with("item_") or token == "academy_sword" or token == "item_academy_sword":
+					bar[i] = canonical_item_id(token)
+			pc["hotbar"] = bar
 
 
 static func _overlay(base: Dictionary, incoming: Dictionary) -> void:
@@ -65,7 +106,9 @@ static func _overlay(base: Dictionary, incoming: Dictionary) -> void:
 
 static func load_document(doc: Dictionary) -> Dictionary:
 	var parsed = JSON.parse_string(JSON.stringify(doc))
-	return _coerce(parsed)
+	var coerced: Dictionary = _coerce(parsed)
+	_migrate_item_ids(coerced)
+	return coerced
 
 
 static func roundtrip(state: Dictionary) -> Dictionary:
@@ -317,6 +360,9 @@ static func _blank() -> Dictionary:
 			"debug_vault": false,
 			"looted_containers": [],
 			"stolen_ids": [],
+			"morality": 8,
+			"choice_log": [],
+			"morality_flags": [],
 		},
 		"tutorial_seen": [],
 		"cultivation": null,

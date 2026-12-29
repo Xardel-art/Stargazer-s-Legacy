@@ -254,6 +254,8 @@ static func _place_name(zone_id: String) -> String:
 			return "Saint-Caelum Dormitory"
 		if zone_id == "saint_caelum_woods":
 			return "Willow-Weald Edge"
+		if zone_id == "saint_caelum_garden":
+			return "East Garden"
 		return "Parish of Saint-Caelum"
 	if zone_id.begins_with("situla"):
 		return "Situla Village"
