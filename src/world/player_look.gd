@@ -9,11 +9,8 @@ static var _cache := {}
 static func apply(sprite: Sprite2D, session: Dictionary, facing: String, walking: bool = false, step_t: float = 0.0) -> void:
 	if sprite == null:
 		return
-	if Cast96.apply(sprite, "player", facing, walking, step_t):
-		var age := 18
-		if not session.is_empty():
-			age = int(session.get("world", {}).get("prologue_age", 18))
-		sprite.scale = Vector2(0.78, 0.78) if age <= 11 and PrologueRules.in_prologue(session) else Vector2.ONE
+	if CastChibi.apply(sprite, "player", facing, walking, step_t):
+		sprite.scale = Vector2.ONE
 		return
 	var tex := texture_for(session, facing)
 	sprite.texture = tex
@@ -32,8 +29,8 @@ static func apply(sprite: Sprite2D, session: Dictionary, facing: String, walking
 
 
 static func texture_for(session: Dictionary, facing: String) -> Texture2D:
-	if Cast96.has_id("player"):
-		return Cast96.texture("player", facing, false, 0.0)
+	if CastChibi.has_id("player"):
+		return CastChibi.texture("player")
 	var style := "SHORT"
 	var hair := "INK"
 	var skin := "WARM"

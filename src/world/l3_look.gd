@@ -21,11 +21,11 @@ static func flip_for(facing: String) -> bool:
 
 
 static func path(stem: String, facing: String) -> String:
-	var cast_id := Cast96.id_for_role(stem)
-	if cast_id == "" and Cast96.has_id(stem):
+	var cast_id := CastChibi.id_for_role(stem)
+	if cast_id == "" and CastChibi.has_id(stem):
 		cast_id = stem
 	if cast_id != "":
-		return Cast96.frame_path(cast_id, facing, false, 0.0)
+		return CastChibi.path_for(cast_id)
 	var sheet := FigureAnim.sheet_path(stem, facing)
 	if sheet != "":
 		return sheet
@@ -42,10 +42,10 @@ static func path(stem: String, facing: String) -> String:
 static func apply(sprite: Sprite2D, stem: String, facing: String, walking: bool = false, step_t: float = 0.0) -> void:
 	if sprite == null:
 		return
-	var cast_id := Cast96.id_for_role(stem)
-	if cast_id == "" and Cast96.has_id(stem):
+	var cast_id := CastChibi.id_for_role(stem)
+	if cast_id == "" and CastChibi.has_id(stem):
 		cast_id = stem
-	if cast_id != "" and Cast96.apply(sprite, cast_id, facing, walking, step_t):
+	if cast_id != "" and CastChibi.apply(sprite, cast_id, facing, walking, step_t):
 		return
 	var tex_path := path(stem, facing)
 	if FileAccess.file_exists(tex_path):

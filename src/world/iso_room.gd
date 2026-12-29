@@ -195,7 +195,7 @@ func place_markers(cells: Array) -> void:
 			if sprite.texture != null:
 				sprite.position = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
 		sprite.name = "Sprite"
-		if role in ["milo", "tessa", "cinderella_child"] and not Cast96.has_id(Cast96.id_for_role(role)):
+		if role in ["milo", "tessa", "cinderella_child"] and not CastChibi.has_id(CastChibi.id_for_role(role)):
 			sprite.scale = Vector2(0.78, 0.78)
 		if role.ends_with("_fallen"):
 			sprite.modulate = Color(0.78, 0.72, 0.68, 1)
