@@ -1531,6 +1531,8 @@ func _open_story_choice(scene_id: String) -> void:
 	_choice_kind = "story:%s" % scene_id
 	_chrome.mode = "story_choice"
 	_chrome.lines = ChoiceRules.option_labels(scene_id)
+	var prompt: Array = ChoiceRules.prompt_lines(Game.session, scene_id)
+	_chrome.choice_context = " ".join(prompt)
 	_chrome.tab = 0
 	Game.inventory_open = true
 
@@ -2104,6 +2106,7 @@ func _person_glyph(ch: String, zone_id: String) -> Dictionary:
 func _gate_cells(zone: Dictionary) -> Array:
 	var cells: Array = []
 	var seen := {}
+	var labeled := {}
 	for exit_row in zone.get("exits", []):
 		var key := "%d,%d" % [int(exit_row.get("x", -1)), int(exit_row.get("y", -1))]
 		seen[key] = true
@@ -2113,12 +2116,17 @@ func _gate_cells(zone: Dictionary) -> Array:
 			label = "OUT"
 		elif dest.begins_with("zone:") and DataIndex.zones.has(dest.trim_prefix("zone:")):
 			label = str(DataIndex.zone(dest.trim_prefix("zone:")).get("display_name", label)).to_upper()
+		var plate := label
+		if labeled.has(dest):
+			plate = ""
+		else:
+			labeled[dest] = true
 		cells.append({
 			"x": int(exit_row.get("x", 0)),
 			"y": int(exit_row.get("y", 0)),
 			"role": str(exit_row.get("id", "gate")),
 			"dest": dest,
-			"label": label,
+			"label": plate,
 			"dir": _exit_dir(zone, int(exit_row.get("x", 0)), int(exit_row.get("y", 0))),
 		})
 	var rows: Array = zone.get("rows", [])

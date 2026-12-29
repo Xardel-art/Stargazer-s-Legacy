@@ -1,6 +1,6 @@
 extends SceneTree
 
-## Capture inventory, status, quests, dialogue wheel, story choice, and east garden.
+## Capture dialogue wheel, story choice, East Garden, inventory tooltip, status, and team.
 
 
 var _frames := 0
@@ -17,7 +17,7 @@ func _initialize() -> void:
 
 func _process(_delta: float) -> bool:
 	_frames += 1
-	if _frames > 1400:
+	if _frames > 1600:
 		quit(1)
 		return true
 	if _frames < 12:
@@ -40,34 +40,13 @@ func _process(_delta: float) -> bool:
 				_boot._confirm_creation_look()
 			_boot._close_dialogue()
 			_boot._close_modal()
-			_boot.enter_door_for_test(Vector2i(6, 13))
-			_boot.talk_at_for_test(Vector2i(4, 3))
-			if str(_boot._chrome.mode) == "story_choice":
-				_boot._resolve_choice(0)
-				_boot._close_dialogue()
-			var session: Dictionary = _boot.get_node("/root/Game").session
-			InventoryRules.grant(session, "crossroads_tonic", 2)
-			InventoryRules.grant(session, "parish_training_sword", 1)
-			InventoryRules.grant(session, "plant_dewcap_moss", 3)
-			_boot.show_inventory(GameWindow.TAB_INVENTORY)
-			_boot._chrome.inv_filter = "all"
-			_boot._refresh_bag()
-		1:
-			_save(image, folder, "ux_inventory_icons.png")
-			_boot.show_inventory(GameWindow.TAB_STATUS)
-		2:
-			_save(image, folder, "ux_status_tab.png")
-			_boot.show_inventory(GameWindow.TAB_QUESTS)
-		3:
-			_save(image, folder, "ux_quest_tab.png")
-			_boot.handle_esc()
 			_boot._open_dialogue("cinderella_child")
 			_boot._dialogue.finish_typewriter()
-		4:
+		1:
 			_save(image, folder, "ux_dialogue_wheel.png")
 			_boot._close_dialogue()
 			_boot._open_story_choice("v1_share_loaf")
-		5:
+		2:
 			_save(image, folder, "ux_story_choice.png")
 			_boot._close_modal()
 			var session: Dictionary = _boot.get_node("/root/Game").session
@@ -78,8 +57,31 @@ func _process(_delta: float) -> bool:
 			if _boot._room != null:
 				_boot._room.warp_to(Vector2i(20, 18))
 				_boot._room.recenter_camera()
-		6:
+		3:
 			_save(image, folder, "ux_east_garden_entrance.png")
+			var bag: Dictionary = _boot.get_node("/root/Game").session
+			InventoryRules.grant(bag, "parish_training_sword", 1)
+			InventoryRules.grant(bag, "crossroads_tonic", 2)
+			InventoryRules.grant(bag, "parish_loaf", 1)
+			_boot.show_inventory(GameWindow.TAB_INVENTORY)
+			_boot._chrome.inv_filter = "all"
+			_boot._refresh_bag()
+			var hover := Vector2(-1, -1)
+			for row in _boot._chrome.targets():
+				if str(row.get("item_id", "")) == "parish_training_sword":
+					var rect: Rect2 = row["rect"]
+					hover = rect.position + rect.size * 0.5
+					break
+			_boot._chrome.hover_point = hover
+			_boot._chrome.note_hover_item(hover)
+		4:
+			_save(image, folder, "ux_inventory_tooltip.png")
+			_boot.show_inventory(GameWindow.TAB_STATUS)
+		5:
+			_save(image, folder, "ux_status_tab.png")
+			_boot.show_inventory(GameWindow.TAB_TEAM)
+		6:
+			_save(image, folder, "ux_team_tab.png")
 			quit(0)
 			return true
 	_phase += 1

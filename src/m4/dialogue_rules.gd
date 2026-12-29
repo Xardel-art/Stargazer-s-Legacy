@@ -140,11 +140,14 @@ static func wheel_options(session: Dictionary, role: String) -> Array:
 	out.append({"id": "talk", "label": "Talk"})
 	var topics: Array = _key_topics(session, role)
 	for topic in topics:
-		out.append({"id": "topic_%s" % str(topic.get("id", "")), "label": "Ask: %s" % str(topic.get("label", "")), "topic": str(topic.get("id", ""))})
+		out.append({"id": "topic_%s" % str(topic.get("id", "")), "label": "Ask about %s" % str(topic.get("label", "")), "topic": str(topic.get("id", ""))})
 	for svc in services(session, role):
+		if out.size() >= 5:
+			break
 		var sid := str(svc.get("id", ""))
 		var kind := "quest" if sid in ["kindness_hint", "trait_talk", "leaning", "firewood", "spar", "train", "willow", "show_medallion"] else "trade"
-		out.append({"id": "svc_%s" % sid, "label": str(svc.get("label", sid)), "kind": kind})
+		var prefix := "Quest: " if kind == "quest" else "Trade: "
+		out.append({"id": "svc_%s" % sid, "label": "%s%s" % [prefix, str(svc.get("label", sid))], "kind": kind})
 	out.append({"id": "leave", "label": "Leave"})
 	return out
 

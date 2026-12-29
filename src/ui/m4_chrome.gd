@@ -19,6 +19,7 @@ var kingdom_note := ""
 var inv_filter := "all"
 var hover_item := ""
 var quest_selected := ""
+var choice_context := ""
 const HINT := "CLICK OR ENTER. ESC CLOSE"
 const SHEET_PITCH := 18
 
@@ -36,7 +37,7 @@ func _process(_delta: float) -> void:
 
 
 func _draw() -> void:
-	if mode == "":
+	if mode == "" or mode == "talk":
 		return
 	var panel := _panel_rect()
 	_panel(panel)
@@ -107,7 +108,9 @@ func _panel_rect() -> Rect2i:
 		return Rect2i(48, 40, 672, 352)
 	if mode == "ritual":
 		return Rect2i(96, 56, 576, 312)
-	if mode == "travel" or mode == "shop" or mode == "talk" or mode == "choice" or mode == "loot" or mode == "story_choice":
+	if mode == "story_choice":
+		return Rect2i(132, 196, 504, 196)
+	if mode == "travel" or mode == "shop" or mode == "talk" or mode == "choice" or mode == "loot":
 		return Rect2i(96, 56, 576, 320)
 	return Rect2i()
 
@@ -242,8 +245,14 @@ func _note_targets(out: Array, panel: Rect2i) -> void:
 
 func _list_targets(out: Array, panel: Rect2i) -> void:
 	var title := "WHAT DO YOU DO" if mode == "story_choice" else ("CONTAINER" if mode == "loot" else mode.to_upper())
-	out.append({"id": "title", "rect": Rect2(panel.position.x + 16, panel.position.y + 16, 320, 24), "label": title, "hot": false})
-	var y := panel.position.y + 56
+	out.append({"id": "title", "rect": Rect2(panel.position.x + 16, panel.position.y + 12, panel.size.x - 56, 20), "label": title, "hot": false})
+	var y := panel.position.y + 40
+	if mode == "story_choice" and choice_context != "":
+		var context_wrap := PixelFont.wrap(choice_context.to_upper(), panel.size.x - 40)
+		for i in mini(2, context_wrap.size()):
+			out.append({"id": "choice_context" if i == 0 else "choice_context_%d" % i, "rect": Rect2(panel.position.x + 16, y, panel.size.x - 40, 16), "label": context_wrap[i], "hot": false})
+			y += 16
+		y += 6
 	for i in lines.size():
 		out.append({"id": "row_%d" % i, "rect": Rect2(panel.position.x + 16, y, panel.size.x - 40, 24), "label": str(lines[i]), "hot": i == tab})
 		y += 24
@@ -257,7 +266,7 @@ func _paint_target(row: Dictionary) -> void:
 		PixelChrome.panel(self, Rect2i(int(rect.position.x), int(rect.position.y), int(rect.size.x), int(rect.size.y)), DataIndex.art["palette"], hot)
 		_text(int(rect.position.x) + 4, int(rect.position.y) + 4, str(row["label"]), _col("brass_hi") if hot else _col("brass"))
 		return
-	if id == "title" or id == "odds" or id == "note" or id == "badge" or id == "empty" or id == "kingdom_title" or id == "kingdom_note" or id == "quest_header" or id.begins_with("quest_obj") or id == "quest_where" or id == "item_name" or id.begins_with("item_desc") or id == "abil_empty":
+	if id == "title" or id == "odds" or id == "note" or id == "badge" or id == "empty" or id == "kingdom_title" or id == "kingdom_note" or id == "quest_header" or id.begins_with("quest_obj") or id == "quest_where" or id == "item_name" or id.begins_with("item_desc") or id.begins_with("choice_context") or id == "abil_empty":
 		var quiet: Rect2 = row["rect"]
 		_text(int(quiet.position.x), int(quiet.position.y), str(row["label"]), _col("brass_hi"))
 		return
@@ -327,9 +336,9 @@ func _bag_grid_targets(out: Array, panel: Rect2i, combat: bool) -> void:
 			"hot": false,
 		})
 		var desc := InventoryRules.description(chosen)
-		var wrapped := PixelFont.wrap(desc.to_upper(), 240)
+		var wrapped := PixelFont.wrap(desc.to_upper(), 250)
 		var desc_y := panel.position.y + 88
-		for i in mini(3, wrapped.size()):
+		for i in mini(5, wrapped.size()):
 			out.append({
 				"id": "item_desc" if i == 0 else "item_desc_%d" % i,
 				"rect": Rect2(panel.position.x + 360, desc_y, 250, 16),
@@ -432,35 +441,35 @@ func _status_tooltip() -> void:
 		return
 	if tip.is_empty() or hover_point.x < 0.0:
 		return
-	var lines: PackedStringArray = [str(tip.get("title", ""))]
+	var panel := _panel_rect()
+	var wrap_w := 240
+	if panel.size.x > 0:
+		wrap_w = mini(240, panel.size.x - 28)
+	var lines: PackedStringArray = [str(tip.get("title", "")).to_upper()]
 	for chunk in str(tip.get("body", "")).split("\n"):
-		for wrapped in PixelFont.wrap(chunk, 280):
+		for wrapped in PixelFont.wrap(chunk.to_upper(), wrap_w):
 			lines.append(wrapped)
 	if str(tip.get("detail", "")) != "":
-		lines.append(str(tip.get("detail", "")))
+		lines.append(str(tip.get("detail", "")).to_upper())
 	var width := 0
 	for line in lines:
-		width = maxi(width, PixelFont.width(line, 1))
+		width = maxi(width, PixelFont.width(line))
 	width += 12
-	var height := 8 + lines.size() * 10
+	var height := 8 + lines.size() * 16
 	var x := int(hover_point.x) + 14
 	var y := int(hover_point.y) + 16
-	if tab == ImmersionSheet.TAB:
-		var panel := _panel_rect()
-		x = panel.position.x + panel.size.x - width - 12
-		y = panel.position.y + panel.size.y - height - 28
-	if x + width > 764:
-		x = 764 - width
-	if y + height > 428:
-		y = 428 - height
-	x = maxi(4, x)
-	y = maxi(4, y)
+	if panel.size.x > 0:
+		x = clampi(x, panel.position.x + 8, panel.position.x + panel.size.x - width - 8)
+		y = clampi(y, panel.position.y + 8, panel.position.y + panel.size.y - height - 8)
+	else:
+		x = clampi(x, 4, 764 - width)
+		y = clampi(y, 4, 428 - height)
 	draw_rect(Rect2(x, y, width, height), Color(0.08, 0.07, 0.09, 0.94), true)
 	draw_rect(Rect2(x, y, width, height), Color(0.72, 0.58, 0.28, 1), false)
 	var text_y := y + 4
 	for i in lines.size():
-		PixelFont.draw(self, Vector2i(x + 6, text_y), lines[i], Color(0.9, 0.84, 0.68, 1) if i > 0 else Color(0.86, 0.72, 0.38, 1), 1)
-		text_y += 10
+		PixelFont.draw(self, Vector2i(x + 6, text_y), lines[i], Color(0.9, 0.84, 0.68, 1) if i > 0 else Color(0.86, 0.72, 0.38, 1))
+		text_y += 16
 
 
 func _paint_slot_icons() -> void:

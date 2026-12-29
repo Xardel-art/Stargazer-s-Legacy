@@ -144,7 +144,7 @@ static func _test_hud(failed: Array) -> void:
 	var mana_w := PixelFont.width("MANA")
 	_ok(mana_w + 8 > 28, "mana value offsets past label", failed)
 	var dialogue_src := FileAccess.get_file_as_string("res://src/ui/morrowind_dialogue.gd")
-	_ok(dialogue_src.find("PANEL.position.x + 168") >= 0, "disposition moved off crest", failed)
+	_ok(dialogue_src.find("REGARD") >= 0 and dialogue_src.find("regard_x") >= 0, "disposition moved off crest", failed)
 	_ok(dialogue_src.find("y < int(chrome_layout()[\"transcript\"].position.y)") >= 0, "transcript clips to frame", failed)
 	var boot := _boot()
 	boot.confirm_preset(0)

@@ -40,7 +40,7 @@ static func run(balance: Dictionary) -> Array:
 	boot.press_key(KEY_ESCAPE)
 	_ok(str(boot._chrome.mode) == "", "talk space", failed)
 	boot._talk(["Hello."])
-	boot.click_at(boot._dialogue.target_center("goodbye") if boot._dialogue != null else boot._chrome.target_center("title"))
+	boot.click_at(boot._dialogue.target_center("leave") if boot._dialogue != null else boot._chrome.target_center("title"))
 	_ok(str(boot._chrome.mode) == "" and (boot._dialogue == null or not boot._dialogue.open), "talk click", failed)
 	boot._chrome.mode = "notes"
 	boot._refresh_notes()

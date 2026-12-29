@@ -25,12 +25,14 @@ var _blip: AudioStreamPlayer
 var _blip_stream: AudioStreamWAV
 var _audio_ok := false
 
-const PANEL := Rect2i(20, 18, 728, 396)
+const PANEL := Rect2i(28, 292, 712, 124)
 const TYPE_CPS := 40.0
 const MOUTH_HZ := 11.0
 const BLIP_BASE_HZ := 260.0
-const PORTRAIT_SIZE := 112
+const PORTRAIT_SIZE := 104
 const TOPIC_ROW_H := 22
+const WHEEL_CENTER := Vector2(310, 128)
+const WHEEL_SCALE := 1
 
 
 func _ready() -> void:
@@ -152,10 +154,10 @@ func handle_key(key: Key) -> String:
 	if key == KEY_ESCAPE:
 		close_talk()
 		return "close"
-	if key == KEY_UP or key == KEY_W:
+	if key == KEY_W:
 		scroll = clampi(scroll - 1, 0, max_scroll())
 		return "scroll"
-	if key == KEY_DOWN or key == KEY_S:
+	if key == KEY_S:
 		scroll = clampi(scroll + 1, 0, max_scroll())
 		return "scroll"
 	if key == KEY_TAB or key == KEY_RIGHT or key == KEY_DOWN:
@@ -289,37 +291,29 @@ func targets() -> Array:
 		return out
 	var layout := chrome_layout()
 	out.append({"id": "close", "rect": layout["close"]})
-	out.append({"id": "goodbye", "rect": layout["goodbye"]})
-	out.append({"id": "leave", "rect": layout["goodbye"]})
 	for row in wheel_layout():
 		out.append(row)
-	for row in sidebar_layout():
-		if str(row.get("id", "")) != "":
-			out.append(row)
 	_keyword_targets(out)
 	return out
 
 
 func chrome_layout() -> Dictionary:
-	var split := _split_x()
-	var close := Rect2(PANEL.position.x + PANEL.size.x - 40, PANEL.position.y + 8, 28, 22)
-	var goodbye := Rect2(PANEL.position.x + PANEL.size.x - 132, PANEL.position.y + PANEL.size.y - 36, 112, 24)
-	var portrait := Rect2(PANEL.position.x + PANEL.size.x - PORTRAIT_SIZE - 20, PANEL.position.y + 16, PORTRAIT_SIZE, PORTRAIT_SIZE)
+	var close := Rect2(PANEL.position.x + PANEL.size.x - 36, PANEL.position.y + 8, 28, 22)
+	var portrait := Rect2(648, 16, PORTRAIT_SIZE, PORTRAIT_SIZE)
 	var transcript_rect := Rect2(
 		PANEL.position.x + 16,
-		PANEL.position.y + 148,
+		PANEL.position.y + 46,
 		PANEL.size.x - 32,
-		PANEL.size.y - 196
+		PANEL.size.y - 58
 	)
-	var sidebar := Rect2(split, PANEL.position.y + 40, PANEL.position.x + PANEL.size.x - split, PANEL.size.y - 48)
 	return {
-		"split": split,
+		"split": PANEL.position.x + PANEL.size.x,
 		"close": close,
-		"goodbye": goodbye,
+		"goodbye": close,
 		"portrait": portrait,
 		"transcript": transcript_rect,
-		"sidebar": sidebar,
-		"topics_y": 148,
+		"sidebar": Rect2(),
+		"topics_y": int(transcript_rect.position.y),
 	}
 
 
@@ -330,21 +324,27 @@ func wheel_layout() -> Array:
 	var options: Array = DialogueRules.wheel_options(Game.session, role) if not Game.session.is_empty() else [{"id": "leave", "label": "Leave"}]
 	if narrator:
 		options = [{"id": "leave", "label": "Leave"}]
-	var start_x := 36
-	var start_y := 58
-	for i in options.size():
+	var count := options.size()
+	for i in count:
 		var opt: Dictionary = options[i]
 		var oid := str(opt.get("id", "leave"))
 		var label := str(opt.get("label", oid)).to_upper()
-		if label.length() > 16:
-			label = label.substr(0, 16)
-		var col := i % 3
-		var row := int(i / 3)
+		var text_w := PixelFont.width(label, WHEEL_SCALE)
+		var btn_w := maxi(72, text_w + 16)
+		var btn_h := 22
+		var angle := -PI * 0.5 + (TAU * float(i) / float(maxi(1, count)))
+		var radius_x := 168.0 if count >= 5 else 148.0
+		var radius_y := 86.0
+		var cx := WHEEL_CENTER.x + cos(angle) * radius_x
+		var cy := WHEEL_CENTER.y + sin(angle) * radius_y
+		var rect := Rect2(cx - btn_w * 0.5, cy - btn_h * 0.5, btn_w, btn_h)
+		rect.position.x = clampf(rect.position.x, 8.0, 760.0 - rect.size.x)
+		rect.position.y = clampf(rect.position.y, 8.0, float(PANEL.position.y) - rect.size.y - 8.0)
 		out.append({
 			"id": oid if oid.begins_with("topic_") or oid.begins_with("svc_") or oid in ["talk", "leave"] else "wheel_%s" % oid,
 			"kind": "wheel",
 			"label": label,
-			"rect": Rect2(start_x + col * 150, start_y + row * 26, 142, 22),
+			"rect": rect,
 			"hot": i == _wheel_i,
 		})
 	return out
@@ -405,25 +405,27 @@ func visible_entry_text(index: int) -> String:
 func _draw() -> void:
 	if not open:
 		return
-	draw_rect(Rect2(0, 0, 768, 432), Color(0.05, 0.04, 0.05, 0.50), true)
+	draw_rect(Rect2(0, 0, 768, 432), Color(0.05, 0.04, 0.05, 0.18), true)
 	var layout := chrome_layout()
 	UiKit.draw_dialogue_frame(self, Rect2(PANEL))
-	draw_rect(Rect2(PANEL.position.x + 18, PANEL.position.y + 48, PANEL.size.x - 36, PANEL.size.y - 66), Color(0.07, 0.06, 0.07, 0.82), true)
+	draw_rect(Rect2(PANEL.position.x + 14, PANEL.position.y + 42, PANEL.size.x - 28, PANEL.size.y - 52), Color(0.07, 0.06, 0.07, 0.88), true)
 	var row := DialogueRules.npc(role)
 	var name := "NARRATOR" if narrator else str(row.get("name", role)).to_upper()
 	var title := "" if narrator else str(row.get("role", "")).to_upper()
-	_label(PANEL.position.x + 20, PANEL.position.y + 14, name, _col("brass_hi"))
-	_label(PANEL.position.x + 20, PANEL.position.y + 30, title, _col("brass"))
+	draw_rect(Rect2(PANEL.position.x + 12, PANEL.position.y + 8, 250, 32), Color(0.07, 0.06, 0.07, 0.92), true)
+	_label(PANEL.position.x + 16, PANEL.position.y + 10, name, _col("brass_hi"))
+	_label(PANEL.position.x + 16, PANEL.position.y + 26, title, _col("brass"))
 	if not narrator:
 		var disp := DialogueRules.disposition(Game.session, role) if not Game.session.is_empty() else 50
-		_label(PANEL.position.x + 168, PANEL.position.y + 14, "REGARD %d" % disp, _col("brass"))
-		draw_rect(Rect2(PANEL.position.x + 168, PANEL.position.y + 30, 120, 8), Color(0.12, 0.11, 0.10, 1), true)
-		draw_rect(Rect2(PANEL.position.x + 168, PANEL.position.y + 30, int(120.0 * float(disp) / 100.0), 8), _col("brass_hi"), true)
+		var regard_x := PANEL.position.x + PANEL.size.x - 196
+		draw_rect(Rect2(regard_x - 8, PANEL.position.y + 8, 150, 32), Color(0.07, 0.06, 0.07, 0.92), true)
+		_label(regard_x, PANEL.position.y + 10, "REGARD %d" % disp, _col("brass"))
+		draw_rect(Rect2(regard_x, PANEL.position.y + 28, 120, 8), Color(0.12, 0.11, 0.10, 1), true)
+		draw_rect(Rect2(regard_x, PANEL.position.y + 28, int(120.0 * float(disp) / 100.0), 8), _col("brass_hi"), true)
 		UiKit.draw_portrait(self, layout["portrait"], role, mouth_open)
-	_label(PANEL.position.x + PANEL.size.x - 36, PANEL.position.y + 12, "[X]", _col("brass_hi"))
+	_label(int(layout["close"].position.x) + 4, int(layout["close"].position.y) + 4, "[X]", _col("brass_hi"))
 	_draw_wheel()
 	_draw_transcript()
-	_button(layout["goodbye"], "LEAVE", hover_id == "goodbye" or hover_id == "leave", pressed_id == "goodbye")
 
 
 func _draw_transcript() -> void:
@@ -598,9 +600,9 @@ func _draw_wheel() -> void:
 		var hot: bool = bool(row.get("hot", false)) or hover_id == str(row.get("id", ""))
 		UiKit.draw_button(self, rect, "hover" if hot else "normal")
 		var shown := str(row.get("label", ""))
-		if PixelFont.width(shown) > int(rect.size.x) - 8:
-			shown = shown.substr(0, maxi(3, int((rect.size.x - 8) / PixelFont.ADVANCE)))
-		PixelFont.draw(self, Vector2i(int(rect.position.x) + 4, int(rect.position.y) + 5), shown, _col("brass_hi"), 1)
+		var text_w := PixelFont.width(shown, WHEEL_SCALE)
+		var tx := int(rect.position.x + (rect.size.x - text_w) * 0.5)
+		PixelFont.draw(self, Vector2i(tx, int(rect.position.y) + 7), shown, _col("brass_hi"), WHEEL_SCALE)
 
 
 func _cycle_wheel(delta: int) -> void:

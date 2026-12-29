@@ -132,6 +132,12 @@ static func _test_wheel(failed: Array) -> void:
 		ids.append(str(row["id"]))
 	_ok("talk" in ids and "leave" in ids, "wheel talk leave", failed)
 	_ok("topic_saint_caelum" in ids, "wheel ask topic", failed)
+	_ok(not ("goodbye" in ids), "wheel has one leave", failed)
+	for row in boot._dialogue.wheel_layout():
+		var label := str(row.get("label", ""))
+		var rect: Rect2 = row["rect"]
+		_ok(PixelFont.width(label, 1) <= int(rect.size.x) - 8, "wheel label fits %s" % label, failed)
+		_ok(rect.position.x >= 0.0 and rect.position.x + rect.size.x <= 768.0, "wheel on screen %s" % label, failed)
 	boot.press_key(KEY_ESCAPE)
 	_ok(not boot._dialogue.open, "wheel esc", failed)
 	_cleanup(boot)
