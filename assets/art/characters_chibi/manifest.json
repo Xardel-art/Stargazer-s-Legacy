@@ -1,0 +1,208 @@
+{
+  "style": "hero_adventure_chibi_2d_70_30",
+  "canvas_size": [
+    48,
+    64
+  ],
+  "anchor": [
+    24,
+    62
+  ],
+  "sprites": {
+    "player": {
+      "file": "player.png",
+      "category": "named_cast",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        29,
+        54
+      ],
+      "is_child": false
+    },
+    "cinderella_adult": {
+      "file": "cinderella_adult.png",
+      "category": "named_cast",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        28,
+        53
+      ],
+      "is_child": false
+    },
+    "cinderella_child": {
+      "file": "cinderella_child.png",
+      "category": "named_cast",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        23,
+        45
+      ],
+      "is_child": true
+    },
+    "aldric": {
+      "file": "aldric.png",
+      "category": "named_cast",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        29,
+        55
+      ],
+      "is_child": false
+    },
+    "garret": {
+      "file": "garret.png",
+      "category": "named_cast",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        33,
+        58
+      ],
+      "is_child": false
+    },
+    "milo": {
+      "file": "milo.png",
+      "category": "named_cast",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        20,
+        47
+      ],
+      "is_child": true
+    },
+    "tessa": {
+      "file": "tessa.png",
+      "category": "named_cast",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        24,
+        49
+      ],
+      "is_child": true
+    },
+    "npc_sluicewright": {
+      "file": "npc_sluicewright.png",
+      "category": "situla_npc",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        26,
+        56
+      ],
+      "is_child": false
+    },
+    "npc_cupbearer": {
+      "file": "npc_cupbearer.png",
+      "category": "situla_npc",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        26,
+        56
+      ],
+      "is_child": false
+    },
+    "npc_guard": {
+      "file": "npc_guard.png",
+      "category": "situla_npc",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        29,
+        55
+      ],
+      "is_child": false
+    },
+    "npc_blacksmith": {
+      "file": "npc_blacksmith.png",
+      "category": "situla_npc",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        30,
+        55
+      ],
+      "is_child": false
+    },
+    "npc_innkeeper_f": {
+      "file": "npc_innkeeper_f.png",
+      "category": "situla_npc",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        23,
+        53
+      ],
+      "is_child": false
+    },
+    "npc_merchant_f": {
+      "file": "npc_merchant_f.png",
+      "category": "situla_npc",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        24,
+        55
+      ],
+      "is_child": false
+    },
+    "npc_herbalist_f": {
+      "file": "npc_herbalist_f.png",
+      "category": "situla_npc",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        23,
+        53
+      ],
+      "is_child": false
+    },
+    "npc_villager_m": {
+      "file": "npc_villager_m.png",
+      "category": "situla_npc",
+      "canvas": [
+        48,
+        64
+      ],
+      "content_size": [
+        25,
+        56
+      ],
+      "is_child": false
+    }
+  }
+}

@@ -1,0 +1,115 @@
+{
+  "$schema": "schemas/world_play.schema.json",
+  "id": "world_play",
+  "vault_zone": "asset_vault",
+  "theft_disposition_drop": 8,
+  "bread_spawn": {
+    "zone_id": "saint_caelum_dormitory",
+    "x": 4,
+    "y": 3,
+    "role": "loaf"
+  },
+  "item_owners": {
+    "parish_shelf": "parish",
+    "situla_crate": "situla",
+    "shop_crate": "shop"
+  },
+  "carrying_labels": {
+    "loaf": "CARRYING BREAD",
+    "bucket": "CARRYING BUCKET",
+    "firewood": "CARRYING FIREWOOD"
+  },
+  "containers": [
+    {
+      "id": "parish_dorm_shelf",
+      "zone_id": "saint_caelum_dormitory",
+      "x": 5,
+      "y": 2,
+      "kind": "shelf",
+      "owner": "parish",
+      "item_id": "",
+      "flavor": "Parish linens and a chipped cup. Nothing you should pocket.",
+      "empty_line": "The shelf is already tidy."
+    },
+    {
+      "id": "parish_chapel_shelf",
+      "zone_id": "saint_caelum_chapel",
+      "x": 5,
+      "y": 1,
+      "kind": "shelf",
+      "owner": "parish",
+      "item_id": "",
+      "flavor": "Hymnals and a stub of candle. The chapel keeps its own stores.",
+      "empty_line": "The shelf has already been looked over."
+    },
+    {
+      "id": "parish_chapel_barrels",
+      "zone_id": "saint_caelum_chapel",
+      "x": 1,
+      "y": 2,
+      "kind": "barrels",
+      "owner": "parish",
+      "item_id": "",
+      "flavor": "Lamp oil and a coil of wick. Not yours to take.",
+      "empty_line": "The barrels are empty of anything useful."
+    },
+    {
+      "id": "situla_yard_crate",
+      "zone_id": "situla",
+      "x": 7,
+      "y": 7,
+      "kind": "crate",
+      "owner": "situla",
+      "item_id": "item_crossroads_tonic",
+      "found_line": "A forgotten tonic sits under the crate lid.",
+      "empty_line": "The crate is empty now.",
+      "flavor": "Nails, twine, and river grit."
+    },
+    {
+      "id": "situla_dock_crate",
+      "zone_id": "situla",
+      "x": 27,
+      "y": 27,
+      "kind": "crate",
+      "owner": "situla",
+      "item_id": "",
+      "flavor": "Reed cord and a cracked float. The dockhands already claimed the rest.",
+      "empty_line": "Nothing left in the crate."
+    },
+    {
+      "id": "situla_tea_shelf",
+      "zone_id": "situla_tea_hearth",
+      "x": 5,
+      "y": 1,
+      "kind": "shelf",
+      "owner": "shop",
+      "item_id": "",
+      "flavor": "Tea tins with the lids pressed shut. Taking one would be theft.",
+      "empty_line": "The shelf is already searched."
+    }
+  ],
+  "scenery": {
+    "smoke": "Smoke hangs over the yard. No voices answer.",
+    "bench": "The bench lies overturned. The yard is wrong.",
+    "shroud": "A still shape under cloth. You do not lift it.",
+    "aldric_fallen": "Father Aldric lies still. His hands are closed around something brass.",
+    "garret_fallen": "Brother Garret fell where he stood. The yard stays silent.",
+    "milo_fallen": "Milo's boat-stick lies beside him. The creek can wait.",
+    "tessa_fallen": "Tessa's shawl is scorched at the hem.",
+    "well": "The parish well. The bucket rope is dry.",
+    "trough": "The kitchen trough. Water rings the stone.",
+    "dummy": "Garret's sparring dummy. Straw shows through the hide.",
+    "willow_beam": "Old initials wait on the willow beam.",
+    "kitchen_bench": "The kitchen bench. Warm crumbs, and a place set for bread.",
+    "default": "You look more closely. The parish keeps its quiet."
+  },
+  "copy": {
+    "enter": "Enter",
+    "already_looted": "Already searched.",
+    "empty_search": "Nothing of use.",
+    "theft_witnessed": "Someone saw that. The taking sits poorly with the parish.",
+    "theft_unseen": "You take it quickly. It is not yours.",
+    "vault_locked": "The vault stays sealed.",
+    "carrying_prefix": "CARRYING"
+  }
+}

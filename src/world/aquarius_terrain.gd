@@ -123,6 +123,7 @@ func _place_canvas(baked: Dictionary) -> void:
 	if not Game.session.is_empty():
 		tint = AquariusRules.water_tint(Game.session)
 	mat.set_shader_parameter("water_tint", tint)
+	mat.set_shader_parameter("ambient_tint", Color.WHITE)
 	sprite.material = mat
 	add_child(sprite)
 
@@ -280,6 +281,12 @@ func _place_decals(zone_id: String, tiles: Dictionary, rows: PackedStringArray) 
 				_add_decal(host, "decal_clover.png", foot + Vector2(ox * 0.5, oy))
 			if kind == "grass" and h % 9 == 0 and not _path_center(zone_id, x, y, kind):
 				_add_decal(host, "decal_pebbles.png", foot + Vector2(ox, oy))
+			if zone_id in ["saint_caelum", "situla"] and kind == "grass" and not in_building and h % 3 == 0:
+				_add_decal(host, "decal_tuft.png", foot + Vector2(ox * 0.6, oy * 0.5))
+			if zone_id in ["saint_caelum", "situla"] and kind in ["grass", "dirt"] and not in_building and h % 5 == 0:
+				_add_decal(host, "decal_leaves.png", foot + Vector2(-ox * 0.4, oy + 2.0))
+			if zone_id in ["saint_caelum", "situla"] and kind == "dirt" and h % 4 == 0 and not _path_center(zone_id, x, y, kind):
+				_add_decal(host, "decal_pebbles.png", foot + Vector2(ox * 0.5, oy * 0.4))
 			if kind in ["cobble", "stone"] and h % 15 == 0 and not _path_center(zone_id, x, y, kind):
 				_add_decal(host, "decal_crack.png", foot + Vector2(ox * 0.4, oy * 0.3))
 

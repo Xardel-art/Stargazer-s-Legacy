@@ -508,6 +508,7 @@ func _enter_zone(zone_id: String, autosave: bool) -> void:
 	_place_people(zone_id)
 	if _schedules != null:
 		_schedules.on_zone_entered(zone_id)
+	_stamp_live_solids()
 	Game.mode = "explore"
 	if autosave:
 		SaveSystem.request_save()
@@ -667,6 +668,9 @@ func _unhandled_input(event: InputEvent) -> void:
 			_cycle_belt()
 		else:
 			_use_belt()
+		return
+	if key == KEY_F8:
+		enter_asset_vault()
 		return
 	if Game.mode != "combat":
 		return
@@ -847,7 +851,7 @@ func _interact() -> void:
 		return
 	var origin := _room.cell()
 	var spots: Array = [origin]
-	for delta in [Vector2i.ZERO, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN, Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1), Vector2i(1, 1)]:
+	for delta in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 		spots.append(origin + delta)
 	for spot in spots:
 		if _apply_building_door(spot):
@@ -859,15 +863,15 @@ func _interact() -> void:
 			_start_fight(enc)
 			return
 		if _schedules != null:
-			var live := _schedules.npc_near(spot) if spot == origin else _schedules.npc_at(spot)
-			if live.is_empty() and spot == origin:
-				live = _schedules.npc_at(spot)
-			if not live.is_empty():
+			var live := _schedules.npc_at(spot)
+			if not live.is_empty() and bool(live.get("visible", false)):
 				_talk_scheduled(live)
 				return
 		var ch := _room.char_at(spot)
 		if _schedules != null and _schedules.is_home_glyph(str(Game.session["location"]["zone_id"]), spot):
 			continue
+		if _search_container_at(spot):
+			return
 		if ch != "" and ch != "." and ch != "," and _apply_char(ch, spot):
 			return
 		if _talk_parish_at(spot):
@@ -930,6 +934,9 @@ func _apply_exit(cell: Vector2i) -> bool:
 			return true
 		if dest.begins_with("zone:"):
 			var zone_id := dest.trim_prefix("zone:")
+			if zone_id == InteractRules.vault_zone_id() and not bool(Game.session["world"].get("debug_vault", false)):
+				Game.show_toast(str(InteractRules.doc().get("copy", {}).get("vault_locked", "The vault stays sealed.")))
+				return true
 			if str(exit_row.get("id", "")) == "retreat_to_outer":
 				Game.session = WorldRules.retreat_heart(Game.session)
 			if str(Game.session["location"]["zone_id"]) == "saint_caelum" and zone_id == "situla":
@@ -941,7 +948,7 @@ func _apply_exit(cell: Vector2i) -> bool:
 					return true
 			if zone_id == "saint_caelum" and PrologueRules.stage(Game.session) == "woods" and PrologueRules.firewood_ready(Game.session):
 				PrologueRules.begin_aftermath(Game.session)
-			_enter_zone(zone_id, true)
+			_fade_to_zone(zone_id)
 			return true
 		if dest.begins_with("overworld:"):
 			Game.session = WorldRules.extract_adaptation(Game.session, "to_overworld", Balance.data)
@@ -1953,6 +1960,11 @@ func _read_json(path: String) -> Dictionary:
 func _place_people(zone_id: String) -> void:
 	if _room == null:
 		return
+	_room.clear_kind("npc")
+	_room.clear_kind("pickup")
+	_room.clear_kind("scenery")
+	_room.clear_kind("person")
+	_room.clear_kind("gate")
 	var zone: Dictionary = DataIndex.zone(zone_id)
 	var markers: Array = []
 	var rows: Array = zone.get("rows", [])
@@ -1966,6 +1978,7 @@ func _place_people(zone_id: String) -> void:
 				continue
 			person["x"] = x
 			person["y"] = y
+			person["kind"] = "npc"
 			markers.append(person)
 	if zone_id == "academy_courtyard":
 		markers.append({"x": 12, "y": 10, "role": "greeter", "color": Color(0.85, 0.75, 0.45)})
@@ -2045,7 +2058,20 @@ func _gate_cells(zone: Dictionary) -> Array:
 	for exit_row in zone.get("exits", []):
 		var key := "%d,%d" % [int(exit_row.get("x", -1)), int(exit_row.get("y", -1))]
 		seen[key] = true
-		cells.append({"x": int(exit_row.get("x", 0)), "y": int(exit_row.get("y", 0)), "role": str(exit_row.get("id", "gate"))})
+		var dest := str(exit_row.get("to", ""))
+		var label := dest.trim_prefix("zone:").trim_prefix("overworld:").replace("_", " ").to_upper()
+		if dest == "interior:exit":
+			label = "OUT"
+		elif dest.begins_with("zone:") and DataIndex.zones.has(dest.trim_prefix("zone:")):
+			label = str(DataIndex.zone(dest.trim_prefix("zone:")).get("display_name", label)).to_upper()
+		cells.append({
+			"x": int(exit_row.get("x", 0)),
+			"y": int(exit_row.get("y", 0)),
+			"role": str(exit_row.get("id", "gate")),
+			"dest": dest,
+			"label": label,
+			"dir": _exit_dir(zone, int(exit_row.get("x", 0)), int(exit_row.get("y", 0))),
+		})
 	var rows: Array = zone.get("rows", [])
 	for y in rows.size():
 		var row := str(rows[y])
@@ -2116,6 +2142,8 @@ func set_clock_minutes(total_minutes: int) -> void:
 	Game.session["calendar"]["total_minutes"] = total_minutes
 	_sync_clock()
 	_snap_schedules()
+	if _room != null:
+		_room._update_day_night()
 
 
 func advance_clock_minutes(total_minutes: int) -> void:
@@ -2510,42 +2538,47 @@ func _resolve_prologue_choice(index: int) -> void:
 func _talk_parish_at(cell: Vector2i) -> bool:
 	if Game.session.is_empty() or _room == null:
 		return false
-	var zone_id := str(Game.session["location"]["zone_id"])
-	var role := _marker_role_at(cell)
+	var mark: Dictionary = _room.marker_at(cell)
+	if mark.is_empty() or not bool(mark.get("visible", false)):
+		return false
+	var role := str(mark.get("role", ""))
+	var kind := str(mark.get("kind", MarkerCatalog.kind_for(role)))
 	if role == "":
 		return false
-	if role == "dummy" and PrologueRules.stage(Game.session) == "v3":
-		_open_dialogue("garret", PrologueRules.stage_lines("v3_garret"))
+	if kind == "scenery" or MarkerCatalog.is_scenery(role):
+		if role == "dummy" and PrologueRules.stage(Game.session) == "v3":
+			_open_dialogue("garret", PrologueRules.stage_lines("v3_garret"))
+			return true
+		if role in ["well", "trough", "willow_beam", "rune_fire", "rune_shape", "rune_ward"]:
+			return _use_parish_prop_role(role)
+		_talk(["Parish", InteractRules.scenery_line(role)])
 		return true
-	if role in ["slate", "loaf", "well", "trough", "herbs", "hymnal", "willow_beam", "firewood", "rune_fire", "rune_shape", "rune_ward"]:
+	if kind == "pickup" or MarkerCatalog.is_pickup(role):
+		if role == "medallion":
+			if not PrologueRules.has_medallion(Game.session):
+				PrologueRules.take_medallion(Game.session)
+				_talk(["Parish", _join_lines(PrologueRules.stage_lines("medallion"))])
+			else:
+				_talk(["Parish", InteractRules.scenery_line("aldric_fallen")])
+			return true
 		return _use_parish_prop_role(role)
-	if role == "medallion" or (role == "aldric_fallen" and str(Game.session["location"]["zone_id"]) == "saint_caelum_chapel"):
-		if not PrologueRules.has_medallion(Game.session):
-			PrologueRules.take_medallion(Game.session)
-			_open_dialogue("aldric", PrologueRules.stage_lines("medallion"))
-		else:
-			_open_dialogue("aldric", ["Father Aldric", "The chapel is quiet now.", "Situla is south, if you can walk it."])
-		return true
-	if role in ["aldric", "garret", "cinderella", "cinderella_child", "milo", "tessa", "shrine_keeper", "smoke", "bench", "shroud", "aldric_fallen", "garret_fallen", "milo_fallen", "tessa_fallen"]:
-		if PrologueRules.stage(Game.session) == "v1":
-			PrologueRules.note_met(Game.session, role)
-			if role == "cinderella_child" and str(Game.session["world"].get("carrying", "")) == "loaf":
-				Game.session["world"]["carrying"] = ""
-				Game.session["world"]["kindness_done"] = true
-				QuestRules.mark(Game.session, "parish_arrival.kindness", "Cinderella takes the warm loaf.")
-				_open_dialogue(role, ["Cinderella", "Still warm. Thank you.", "If they write your name wrong, I will fix it."])
-				return true
-		if PrologueRules.stage(Game.session) == "v4":
-			PrologueRules.note_spoken_v4(Game.session, role)
-		if PrologueRules.parish_ruined(Game.session) and role in ["smoke", "bench", "shroud", "aldric_fallen", "garret_fallen", "milo_fallen", "tessa_fallen"]:
-			_open_dialogue("aldric", PrologueRules.stage_lines("aftermath"))
+	if kind != "npc" or not MarkerCatalog.is_living_npc(role):
+		return false
+	if PrologueRules.stage(Game.session) == "v1":
+		PrologueRules.note_met(Game.session, role)
+		if role == "cinderella_child" and str(Game.session["world"].get("carrying", "")) == "loaf":
+			Game.session["world"]["carrying"] = ""
+			Game.session["world"]["kindness_done"] = true
+			QuestRules.mark(Game.session, "parish_arrival.kindness", "Cinderella takes the warm loaf.")
+			_open_dialogue(role, ["Cinderella", "Still warm. Thank you.", "If they write your name wrong, I will fix it."])
 			return true
-		if role == "shrine_keeper":
-			_open_dialogue("shrine_keeper")
-			return true
-		_open_dialogue(role.replace("_child", "_child") if role == "cinderella_child" else role.replace("_fallen", ""))
+	if PrologueRules.stage(Game.session) == "v4":
+		PrologueRules.note_spoken_v4(Game.session, role)
+	if role == "shrine_keeper":
+		_open_dialogue("shrine_keeper")
 		return true
-	return false
+	_open_dialogue(role if role == "cinderella_child" else role.replace("_fallen", ""))
+	return true
 
 
 func _use_parish_prop(cell: Vector2i) -> bool:
@@ -2566,14 +2599,12 @@ func _use_parish_prop_role(role: String) -> bool:
 			_close_dialogue()
 		_open_choice("prologue_combo", ["FIRE + SHAPE", "WAIT"])
 		if _room != null:
-			_room.clear_kind("person")
 			_place_people(str(Game.session["location"]["zone_id"]))
 		return true
 	elif role == "dummy" or (PrologueRules.stage(Game.session) == "v3" and role.begins_with("rune_")):
 		pass
 	_open_dialogue("garret" if PrologueRules.stage(Game.session) == "v3" else ("cinderella" if role in ["loaf", "willow_beam"] else "aldric"), ["Parish", line])
 	if _room != null:
-		_room.clear_kind("person")
 		_place_people(str(Game.session["location"]["zone_id"]))
 	return true
 
@@ -2581,16 +2612,10 @@ func _use_parish_prop_role(role: String) -> bool:
 func _marker_role_at(cell: Vector2i) -> String:
 	if _room == null:
 		return ""
-	var actors := _room.actors_root()
-	if actors == null:
+	var mark: Dictionary = _room.marker_at(cell)
+	if mark.is_empty() or not bool(mark.get("visible", false)):
 		return ""
-	var want := IsoMath.project(cell.x, cell.y, 0, _room.board_origin(), Balance.data)
-	for child in actors.get_children():
-		if str(child.get_meta("kind", "")) != "person":
-			continue
-		if child.position.distance_to(want) <= 8.0:
-			return str(child.get_meta("role", ""))
-	return ""
+	return str(mark.get("role", ""))
 
 
 func _after_zone_enter(zone_id: String) -> void:
@@ -2599,7 +2624,9 @@ func _after_zone_enter(zone_id: String) -> void:
 	PrologueRules.ensure(Game.session)
 	if zone_id == "saint_caelum" and PrologueRules.parish_ruined(Game.session) and not PrologueRules.has_medallion(Game.session):
 		set_clock_minutes(1140)
-		_open_dialogue("aldric", PrologueRules.stage_lines("aftermath"))
+		if not bool(Game.session["world"].get("aftermath_intro_seen", false)):
+			Game.session["world"]["aftermath_intro_seen"] = true
+			_talk(["Parish", _join_lines(PrologueRules.stage_lines("aftermath"))])
 	elif zone_id == "saint_caelum_woods" and PrologueRules.stage(Game.session) == "v4":
 		PrologueRules.send_for_firewood(Game.session)
 		_place_people(zone_id)
@@ -2638,13 +2665,17 @@ func _update_hover(virtual_position: Vector2) -> void:
 		return
 	var cell := _room.tile_from_virtual(virtual_position)
 	var kind := ""
+	var label := ""
 	if not AquariusRules.building_at_door(str(Game.zone_id), cell).is_empty():
 		kind = "door"
+		label = str(InteractRules.doc().get("copy", {}).get("enter", "Enter"))
 	elif _marker_role_at(cell) != "":
-		kind = "npc"
+		kind = MarkerCatalog.kind_for(_marker_role_at(cell))
 	elif _schedules != null and not _schedules.npc_at(cell).is_empty():
 		kind = "npc"
-	_room.set_hover(cell, kind)
+	elif not InteractRules.container_at(str(Game.zone_id), cell).is_empty():
+		kind = "container"
+	_room.set_hover(cell, kind, label)
 	_hover_hint = kind
 
 
@@ -2662,17 +2693,34 @@ func _click_world(virtual_position: Vector2) -> bool:
 		else:
 			_room.walk_to(cell)
 		return true
-	var role := _marker_role_at(cell)
+	var mark := _room.marker_at(cell) if _room.has_method("marker_at") else {}
+	var role := str(mark.get("role", _marker_role_at(cell)))
 	var live := {}
 	if _schedules != null:
 		live = _schedules.npc_at(cell)
-	if role != "" or not live.is_empty():
+	if (role != "" and bool(mark.get("visible", role != ""))) or not live.is_empty():
 		_pending_use = "talk"
 		_pending_cell = cell
 		if _adjacent(_room.cell(), cell) or _room.cell() == cell:
 			_resolve_pending()
 		else:
 			_room.walk_to(_stand_near(cell))
+		return true
+	if not InteractRules.container_at(zone_id, cell).is_empty():
+		_pending_use = "container"
+		_pending_cell = cell
+		if _adjacent(_room.cell(), cell) or _room.cell() == cell:
+			_resolve_pending()
+		else:
+			_room.walk_to(_stand_near(cell))
+		return true
+	if _exit_at(cell):
+		_pending_use = "exit"
+		_pending_cell = cell
+		if _room.cell() == cell:
+			_resolve_pending()
+		else:
+			_room.walk_to(cell)
 		return true
 	_pending_use = ""
 	return false
@@ -2717,6 +2765,10 @@ func _resolve_pending() -> void:
 		if _talk_parish_at(cell):
 			return
 		_use_parish_prop(cell)
+	elif kind == "container":
+		_search_container_at(cell)
+	elif kind == "exit":
+		_apply_exit(cell)
 
 
 func enter_door_for_test(cell: Vector2i) -> void:
@@ -2757,4 +2809,93 @@ func prologue_advance_for_test() -> void:
 	_enter_zone("situla", false)
 	if _room != null:
 		_room.warp_to(Vector2i(18, 37))
+
+
+func _join_lines(lines: Array) -> String:
+	var blob := ""
+	for line in lines:
+		if blob != "":
+			blob += " "
+		blob += str(line)
+	return blob
+
+
+func enter_asset_vault() -> void:
+	if Game.session.is_empty():
+		return
+	InteractRules.ensure(Game.session)
+	Game.session["world"]["debug_vault"] = true
+	_enter_zone(InteractRules.vault_zone_id(), false)
+
+
+func _fade_to_zone(zone_id: String) -> void:
+	_enter_zone(zone_id, true)
+
+
+func _stamp_live_solids() -> void:
+	if _room == null or _schedules == null:
+		return
+	var cells: Array = []
+	for npc_id in _schedules._actors.keys():
+		var actor: Dictionary = _schedules._actors[npc_id]
+		if bool(actor.get("visible", false)):
+			cells.append(actor.get("tile", Vector2i(-1, -1)))
+	_room.set_extra_solids(cells)
+
+
+func _search_container_at(cell: Vector2i) -> bool:
+	if Game.session.is_empty():
+		return false
+	InteractRules.ensure(Game.session)
+	var zone_id := str(Game.session["location"]["zone_id"])
+	var row := InteractRules.container_at(zone_id, cell)
+	if row.is_empty():
+		return false
+	var owner := str(row.get("owner", ""))
+	var witnessed := _witness_near(cell)
+	if owner != "":
+		var theft := InteractRules.take_owned(Game.session, str(row.get("kind", "crate")), zone_id, witnessed)
+		if bool(theft.get("theft", false)):
+			Game.show_toast(str(theft.get("line", "")))
+	var result := InteractRules.search_container(Game.session, str(row.get("id", "")))
+	_talk(["Parish", str(result.get("line", "Nothing of use."))])
+	return true
+
+
+func _witness_near(cell: Vector2i) -> bool:
+	if _room == null:
+		return false
+	for dy in range(-3, 4):
+		for dx in range(-3, 4):
+			var at := cell + Vector2i(dx, dy)
+			var mark: Dictionary = _room.marker_at(at)
+			if str(mark.get("kind", "")) == "npc":
+				return true
+			if _schedules != null and not _schedules.npc_at(at).is_empty():
+				return true
+	return false
+
+
+func _exit_at(cell: Vector2i) -> bool:
+	if Game.session.is_empty():
+		return false
+	var zone: Dictionary = DataIndex.zone(str(Game.session["location"]["zone_id"]))
+	for exit_row in zone.get("exits", []):
+		if int(exit_row.get("x", -1)) == cell.x and int(exit_row.get("y", -1)) == cell.y:
+			return true
+	return false
+
+
+func _exit_dir(zone: Dictionary, x: int, y: int) -> String:
+	var w := int(zone.get("size", {}).get("w", 1))
+	var h := int(zone.get("size", {}).get("h", 1))
+	if y <= 0:
+		return "north"
+	if y >= h - 1:
+		return "south"
+	if x <= 0:
+		return "west"
+	if x >= w - 1:
+		return "east"
+	return "south"
 

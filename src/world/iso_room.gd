@@ -34,7 +34,12 @@ var _bounds := Rect2()
 var camera_follow := false
 var hover_cell := Vector2i(-1, -1)
 var hover_kind := ""
+var hover_label := ""
+var _hover_cue: Label
 var _pointer := Vector2(-1, -1)
+var _npc_solids := {}
+var _outline_shader: Shader
+var _sparkle_t := 0.0
 
 
 func setup(zone: Dictionary) -> void:
@@ -63,6 +68,8 @@ func setup(zone: Dictionary) -> void:
 func _process(delta: float) -> void:
 	_update_day_night()
 	_update_occlusion(delta)
+	_sparkle_t += delta
+	_update_pickup_sparkle()
 	if Game.paused or Game.inventory_open:
 		return
 	# Base rate stays in balance.json. The settings pace is presentation only.
@@ -160,35 +167,52 @@ func char_at(at: Vector2i) -> String:
 
 
 func place_markers(cells: Array) -> void:
+	_npc_solids.clear()
 	for entry in cells:
 		if typeof(entry) != TYPE_DICTIONARY:
 			continue
-		var host := _marker_host(Vector2i(int(entry["x"]), int(entry["y"])), "person", str(entry.get("role", "")))
+		var role := str(entry.get("role", ""))
+		var kind := str(entry.get("kind", MarkerCatalog.kind_for(role)))
+		var at := Vector2i(int(entry["x"]), int(entry["y"]))
+		var host := _marker_host(at, kind, role)
 		if host == null:
 			continue
-		var role := str(entry.get("role", ""))
+		host.set_meta("cell_x", at.x)
+		host.set_meta("cell_y", at.y)
+		host.set_meta("facing", "se")
 		var stem := L3Look.npc_stem(role)
 		var sprite: Sprite2D
 		if stem != "":
 			sprite = Sprite2D.new()
-			L3Look.apply(sprite, stem, "s")
+			L3Look.apply(sprite, stem, "se")
 		else:
 			var path := WorldLook.parish_prop_path(role)
 			if path == "" or not FileAccess.file_exists(path):
 				path = WorldLook.person_path(role)
 			if path == "" or not FileAccess.file_exists(path):
-				path = L3Look.path("player", "s")
+				path = L3Look.path("player", "se")
 			sprite = _sprite_tex(path, false)
 			if sprite.texture != null:
 				sprite.position = Vector2(-sprite.texture.get_width() / 2.0, -sprite.texture.get_height())
-		if role in ["milo", "tessa", "cinderella_child"]:
+		sprite.name = "Sprite"
+		if role in ["milo", "tessa", "cinderella_child"] and not CastChibi.has_id(CastChibi.id_for_role(role)):
 			sprite.scale = Vector2(0.78, 0.78)
 		if role.ends_with("_fallen"):
 			sprite.modulate = Color(0.78, 0.72, 0.68, 1)
+		if kind == "pickup":
+			sprite.scale *= 2.4
+			if sprite.texture != null:
+				sprite.position = Vector2(-sprite.texture.get_width() * sprite.scale.x / 2.0, -sprite.texture.get_height() * sprite.scale.y)
+			_apply_outline(sprite, Color(1, 1, 1, 1))
+			var spark := _sparkle_sprite()
+			spark.name = "Sparkle"
+			host.add_child(spark)
 		var shade := _contact_shadow_sprite(14.0)
 		shade.z_index = -3
 		host.add_child(shade)
 		host.add_child(sprite)
+		if kind == "npc":
+			_npc_solids["%d,%d" % [at.x, at.y]] = true
 
 
 func place_foe(at: Vector2i, fill: Color, role: String, wide: bool = false) -> void:
@@ -238,15 +262,23 @@ func place_gates(cells: Array) -> void:
 	for entry in cells:
 		if typeof(entry) != TYPE_DICTIONARY:
 			continue
-		var host := _marker_host(Vector2i(int(entry["x"]), int(entry["y"])), "gate", str(entry.get("role", "gate")))
+		var at := Vector2i(int(entry["x"]), int(entry["y"]))
+		var host := _marker_host(at, "gate", str(entry.get("role", "gate")))
 		if host == null:
 			continue
-		var post := _sprite_tex("res://assets/art/tilesets/prop_timber.png", false)
-		_anchor_on_tile(post)
-		host.add_child(post)
-		var mat := _sprite_tex("res://assets/art/tilesets/tile_select.png", true)
-		mat.modulate = Color(str(DataIndex.art["palette"]["brass_hi"]))
-		host.add_child(mat)
+		host.set_meta("cell_x", at.x)
+		host.set_meta("cell_y", at.y)
+		host.set_meta("dest", str(entry.get("dest", "")))
+		var arrow := _exit_arrow_sprite(str(entry.get("dir", "south")))
+		arrow.name = "Arrow"
+		host.add_child(arrow)
+		var plate := Label.new()
+		plate.name = "Nameplate"
+		plate.text = str(entry.get("label", "PATH"))
+		plate.position = Vector2(-36, -46)
+		plate.add_theme_color_override("font_color", Color(0.92, 0.82, 0.48, 1))
+		plate.add_theme_font_size_override("font_size", 10)
+		host.add_child(plate)
 
 
 func place_plant(at: Vector2i, node_id: String, color_hex: String, sprite_path: String, is_ready: bool) -> void:
@@ -316,13 +348,13 @@ func has_role(role: String) -> bool:
 	for child in actors.get_children():
 		if str(child.get_meta("role", "")) != role:
 			continue
+		if not child.visible:
+			continue
+		var sprite := child.get_node_or_null("Sprite") as Sprite2D
+		if sprite != null:
+			return sprite.visible and sprite.texture != null
 		if child.get_child_count() < 1:
 			return false
-		var mark := child.get_child(0) as CanvasItem
-		if mark == null or not mark.visible:
-			return false
-		if mark is Sprite2D:
-			return (mark as Sprite2D).texture != null
 		return true
 	return false
 
@@ -361,6 +393,8 @@ func _marker_host(at: Vector2i, kind: String, role: String) -> Node2D:
 	host.position = IsoMath.project(at.x, at.y, 0, _origin, Balance.data)
 	host.set_meta("kind", kind)
 	host.set_meta("role", role)
+	host.set_meta("cell_x", at.x)
+	host.set_meta("cell_y", at.y)
 	actors.add_child(host)
 	return host
 
@@ -439,9 +473,13 @@ func _camera_bounds() -> Rect2:
 	return _bounds.grow(48.0)
 
 
-func set_hover(cell: Vector2i, kind: String) -> void:
+func set_hover(cell: Vector2i, kind: String, label: String = "") -> void:
 	hover_cell = cell
 	hover_kind = kind
+	hover_label = label
+	_refresh_door_highlight()
+	_refresh_pickup_outlines()
+	_refresh_hover_cue()
 
 
 func building_alpha(role: String) -> float:
@@ -462,7 +500,8 @@ func faded_building_count() -> int:
 	if actors == null:
 		return 0
 	for child in actors.get_children():
-		if str(child.get_meta("kind", "")) != "building":
+		var kind := str(child.get_meta("kind", ""))
+		if kind not in ["building", "prop", "lamp", "world_prop"]:
 			continue
 		for sub in child.get_children():
 			if sub is Sprite2D and (sub as Sprite2D).modulate.a < 0.9:
@@ -508,7 +547,8 @@ func _update_occlusion(delta: float) -> void:
 	var player_pos := _host.position
 	var blend := clampf(delta * 6.0, 0.0, 1.0)
 	for child in actors.get_children():
-		if str(child.get_meta("kind", "")) != "building":
+		var kind := str(child.get_meta("kind", ""))
+		if kind not in ["building", "prop", "lamp", "world_prop"]:
 			continue
 		var sprite: Sprite2D = null
 		for sub in child.get_children():
@@ -541,7 +581,8 @@ func _place(t: float, a: Vector2i, b: Vector2i, elevation: int) -> void:
 	var my := lerpf(float(a.y), float(b.y), t)
 	var foot := IsoMath.project(mx, my, elevation, _origin, Balance.data)
 	_host.position = Vector2(roundf(foot.x), roundf(foot.y))
-	PlayerLook.apply(_sprite, Game.session, _facing)
+	PlayerLook.apply(_sprite, Game.session, _facing, _stepping, t)
+	_bob_npcs()
 
 
 func _build() -> void:
@@ -585,6 +626,10 @@ func _build() -> void:
 			elif kind == "wall" or kind == "timber" or kind == "willow" or kind == "boiler" or kind == "lamp" or kind == "crate" or kind == "hearth" or kind == "table" or kind == "bed" or kind == "workbench" or kind == "shelf" or kind == "barrels":
 				var host := Node2D.new()
 				host.position = Vector2(roundf(foot.x), roundf(foot.y - float(elev) * 32.0))
+				host.set_meta("kind", "prop")
+				host.set_meta("role", kind)
+				host.set_meta("cell_x", x)
+				host.set_meta("cell_y", y)
 				var prop_path := WorldLook.prop_path(zone_id, kind, ch, x, y)
 				if prop_path != "":
 					var prop := _sprite_tex(prop_path, false)
@@ -622,6 +667,13 @@ func _build() -> void:
 	shadow.z_index = -2
 	shadow.position = Vector2(0, 2)
 	_host.add_child(shadow)
+	_hover_cue = Label.new()
+	_hover_cue.name = "HoverCue"
+	_hover_cue.visible = false
+	_hover_cue.z_index = 20
+	_hover_cue.add_theme_color_override("font_color", Color(0.95, 0.84, 0.42, 1))
+	_hover_cue.add_theme_font_size_override("font_size", 12)
+	add_child(_hover_cue)
 	_camera = Camera2D.new()
 	_camera.position_smoothing_enabled = false
 	add_child(_camera)
@@ -638,7 +690,9 @@ func _update_marker() -> void:
 			_marker.modulate = Color.html(str(palette["power_speed"]))
 		_:
 			_marker.modulate = Color.WHITE
-	if hover_kind != "":
+	if hover_kind == "door":
+		_marker.visible = false
+	elif hover_kind != "":
 		_marker.modulate = Color(0.95, 0.82, 0.38, 1)
 		_marker.visible = true
 
@@ -793,6 +847,11 @@ func _place_streetlamps(actors: Node2D) -> void:
 			lights.name = "Lights"
 			add_child(lights)
 		lights.add_child(glow)
+		var pool := _lamp_pool_sprite()
+		pool.name = "Pool_%d_%d" % [cell.x, cell.y]
+		pool.position = host.position + Vector2(0, 2)
+		pool.z_index = 1
+		lights.add_child(pool)
 	_update_day_night()
 
 
@@ -851,13 +910,17 @@ func _update_day_night() -> void:
 		floors.modulate = ambient
 	if actors_node != null:
 		actors_node.modulate = ambient
-	var glow_on := minutes >= 18 * 60 or minutes < 6 * 60
+	var glow_on := minutes >= 17 * 60 or minutes < 6 * 60 + 30
 	var lights := get_node_or_null("Lights")
-	if lights == null:
-		return
-	for child in lights.get_children():
-		if child is CanvasItem:
-			(child as CanvasItem).visible = glow_on
+	if lights != null:
+		for child in lights.get_children():
+			if child is CanvasItem:
+				(child as CanvasItem).visible = glow_on
+	var terrain := get_node_or_null("Floors/AquariusTerrain")
+	if terrain != null:
+		var canvas := terrain.get_node_or_null("TerrainCanvas") as Sprite2D
+		if canvas != null and canvas.material is ShaderMaterial:
+			(canvas.material as ShaderMaterial).set_shader_parameter("ambient_tint", ambient)
 
 
 func _situla_ambient(minutes: int) -> Color:
@@ -918,6 +981,8 @@ func _walkable(cell: Vector2i) -> bool:
 		return false
 	if _solid_cells.has("%d,%d" % [cell.x, cell.y]):
 		return false
+	if _npc_solids.has("%d,%d" % [cell.x, cell.y]):
+		return false
 	return not _blocked.has(_rows[cell.y].substr(cell.x, 1))
 
 
@@ -964,3 +1029,253 @@ func _route(goal: Vector2i) -> Array[Vector2i]:
 		cursor = came[cursor]
 	out.reverse()
 	return out
+
+
+func marker_at(cell: Vector2i) -> Dictionary:
+	var actors := _actors()
+	if actors == null:
+		return {}
+	for child in actors.get_children():
+		if int(child.get_meta("cell_x", -99)) != cell.x or int(child.get_meta("cell_y", -99)) != cell.y:
+			continue
+		var kind := str(child.get_meta("kind", ""))
+		if kind not in ["npc", "pickup", "scenery", "person", "gate"]:
+			continue
+		if not child.visible:
+			continue
+		var sprite := child.get_node_or_null("Sprite") as CanvasItem
+		if sprite != null and not sprite.visible:
+			continue
+		return {
+			"role": str(child.get_meta("role", "")),
+			"kind": kind if kind != "person" else MarkerCatalog.kind_for(str(child.get_meta("role", ""))),
+			"visible": true,
+			"cell": cell,
+		}
+	return {}
+
+
+func set_extra_solids(cells: Array) -> void:
+	for key in _npc_solids.keys():
+		if str(key).begins_with("live:"):
+			_npc_solids.erase(key)
+	for cell in cells:
+		if cell is Vector2i:
+			_npc_solids["%d,%d" % [cell.x, cell.y]] = true
+
+
+func faded_prop_count() -> int:
+	return faded_building_count()
+
+
+func terrain_ambient() -> Color:
+	var terrain := get_node_or_null("Floors/AquariusTerrain")
+	if terrain == null:
+		return Color.WHITE
+	var canvas := terrain.get_node_or_null("TerrainCanvas") as Sprite2D
+	if canvas == null or not (canvas.material is ShaderMaterial):
+		return Color.WHITE
+	var tint = (canvas.material as ShaderMaterial).get_shader_parameter("ambient_tint")
+	if tint is Color:
+		return tint
+	return Color.WHITE
+
+
+func lamp_pool_count() -> int:
+	var lights := get_node_or_null("Lights")
+	if lights == null:
+		return 0
+	var count := 0
+	for child in lights.get_children():
+		if str(child.name).begins_with("Pool_") and child is CanvasItem and (child as CanvasItem).visible:
+			count += 1
+	return count
+
+
+func door_highlight_on() -> bool:
+	var actors := _actors()
+	if actors == null:
+		return false
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) != "building":
+			continue
+		var sprite := child.get_node_or_null("Sprite") as Sprite2D
+		if sprite == null:
+			for sub in child.get_children():
+				if sub is Sprite2D:
+					sprite = sub
+					break
+		if sprite != null and sprite.modulate.r > 1.05:
+			return true
+	return false
+
+
+func pickup_outline_color(role: String) -> Color:
+	var actors := _actors()
+	if actors == null:
+		return Color.WHITE
+	for child in actors.get_children():
+		if str(child.get_meta("role", "")) != role:
+			continue
+		var sprite := child.get_node_or_null("Sprite") as Sprite2D
+		if sprite != null and sprite.material is ShaderMaterial:
+			var col = (sprite.material as ShaderMaterial).get_shader_parameter("outline_color")
+			if col is Color:
+				return col
+	return Color.WHITE
+
+
+func _apply_outline(sprite: Sprite2D, color: Color) -> void:
+	if _outline_shader == null:
+		_outline_shader = load("res://src/render/sprite_outline.gdshader")
+	var mat := ShaderMaterial.new()
+	mat.shader = _outline_shader
+	mat.set_shader_parameter("outline_color", color)
+	sprite.material = mat
+
+
+func _sparkle_sprite() -> Sprite2D:
+	var image := Image.create(8, 8, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	for p in [Vector2i(3, 0), Vector2i(4, 0), Vector2i(3, 7), Vector2i(4, 7), Vector2i(0, 3), Vector2i(0, 4), Vector2i(7, 3), Vector2i(7, 4), Vector2i(3, 3), Vector2i(4, 4)]:
+		image.set_pixel(p.x, p.y, Color(1.0, 0.94, 0.62, 0.95))
+	var sprite := Sprite2D.new()
+	sprite.texture = ImageTexture.create_from_image(image)
+	sprite.centered = true
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.position = Vector2(10, -28)
+	sprite.z_index = 4
+	return sprite
+
+
+func _exit_arrow_sprite(dir: String) -> Sprite2D:
+	var image := Image.create(18, 14, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var brass := Color(0.86, 0.72, 0.34, 1)
+	for y in 14:
+		for x in 18:
+			var tip := 17 - y if dir in ["east", "south"] else y
+			if dir in ["north", "south"]:
+				if abs(x - 9) <= int((13 - y) / 2.0) and y >= 2:
+					image.set_pixel(x, y if dir == "south" else 13 - y, brass)
+			else:
+				if abs(y - 7) <= int((16 - x) / 2.0) and x >= 2:
+					image.set_pixel(x if dir == "east" else 17 - x, y, brass)
+			if tip < -1:
+				pass
+	var sprite := Sprite2D.new()
+	sprite.texture = ImageTexture.create_from_image(image)
+	sprite.centered = true
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	sprite.position = Vector2(0, -10)
+	return sprite
+
+
+func _lamp_pool_sprite() -> Sprite2D:
+	var radius := 72
+	var image := Image.create(radius * 2, radius, false, Image.FORMAT_RGBA8)
+	image.fill(Color(0, 0, 0, 0))
+	var cx := float(radius)
+	var cy := float(radius) * 0.5
+	for py in image.get_height():
+		for px in image.get_width():
+			var dx := (float(px) - cx) / float(radius)
+			var dy := (float(py) - cy) / (float(radius) * 0.45)
+			var d := dx * dx + dy * dy
+			if d <= 1.0:
+				var fall := (1.0 - d) * (1.0 - d)
+				image.set_pixel(px, py, Color(1.0, 0.74, 0.38, 0.42 * fall))
+	var sprite := Sprite2D.new()
+	sprite.texture = ImageTexture.create_from_image(image)
+	sprite.centered = true
+	sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var mat := CanvasItemMaterial.new()
+	mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	sprite.material = mat
+	sprite.visible = false
+	return sprite
+
+
+func _update_pickup_sparkle() -> void:
+	var actors := _actors()
+	if actors == null:
+		return
+	var pulse := 0.55 + 0.45 * absf(sin(_sparkle_t * 4.0))
+	for child in actors.get_children():
+		var spark := child.get_node_or_null("Sparkle") as CanvasItem
+		if spark != null:
+			spark.modulate.a = pulse
+
+
+func _refresh_hover_cue() -> void:
+	if _hover_cue == null:
+		return
+	if hover_kind == "door" and hover_label != "":
+		var foot := IsoMath.project(hover_cell.x, hover_cell.y, 0, _origin, Balance.data)
+		_hover_cue.text = hover_label
+		_hover_cue.position = Vector2(roundf(foot.x - 16.0), roundf(foot.y - 52.0))
+		_hover_cue.visible = true
+	else:
+		_hover_cue.visible = false
+
+
+func _refresh_door_highlight() -> void:
+	var actors := _actors()
+	if actors == null:
+		return
+	var zone_id := str(_zone.get("id", ""))
+	var door := AquariusRules.building_at_door(zone_id, hover_cell) if hover_kind == "door" else {}
+	var want := str(door.get("id", ""))
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) != "building":
+			continue
+		var sprite: Sprite2D = null
+		for sub in child.get_children():
+			if sub is Sprite2D:
+				sprite = sub
+				break
+		if sprite == null:
+			continue
+		if want != "" and str(child.get_meta("role", "")) == want:
+			sprite.modulate = Color(1.18, 1.08, 0.72, sprite.modulate.a)
+		else:
+			sprite.modulate = Color(1, 1, 1, sprite.modulate.a)
+
+
+func _refresh_pickup_outlines() -> void:
+	var actors := _actors()
+	if actors == null or Game.session.is_empty():
+		return
+	var zone_id := str(Game.session["location"]["zone_id"])
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) != "pickup":
+			continue
+		var sprite := child.get_node_or_null("Sprite") as Sprite2D
+		if sprite == null:
+			continue
+		var at := Vector2i(int(child.get_meta("cell_x", -1)), int(child.get_meta("cell_y", -1)))
+		var near := absi(at.x - _tile.x) + absi(at.y - _tile.y) <= 1 or hover_cell == at
+		var state := InteractRules.outline_state(Game.session, str(child.get_meta("role", "")), zone_id, near)
+		var color := Color(1, 1, 1, 1)
+		if state == "green":
+			color = Color(0.32, 0.86, 0.38, 1)
+		elif state == "red":
+			color = Color(0.86, 0.22, 0.18, 1)
+		_apply_outline(sprite, color)
+
+
+func _bob_npcs() -> void:
+	var actors := _actors()
+	if actors == null:
+		return
+	for child in actors.get_children():
+		if str(child.get_meta("kind", "")) != "npc":
+			continue
+		var sprite := child.get_node_or_null("Sprite") as Sprite2D
+		if sprite == null:
+			continue
+		var facing := str(child.get_meta("facing", "se"))
+		var stem := L3Look.npc_stem(str(child.get_meta("role", "")))
+		if stem != "":
+			L3Look.apply(sprite, stem, facing, false, 0.0)
+		sprite.offset = Vector2.ZERO

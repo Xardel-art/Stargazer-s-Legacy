@@ -32,14 +32,14 @@ func clear_pointer() -> void:
 static func blocks_point(point: Vector2) -> bool:
 	var layout := HudLayout.build(_layout_scale())
 	var pixel := Vector2i(int(floor(point.x)), int(floor(point.y)))
-	for key in ["vitals", "gold", "vial", "clock"]:
+	for key in ["gold", "clock"]:
 		var rect: Rect2i = layout[key]
 		if rect.has_point(pixel):
 			return true
-	for rect in layout["portraits"]:
-		if (rect as Rect2i).has_point(pixel):
-			return true
 	if Game.mode == "combat":
+		var vitals: Rect2i = layout["vitals"]
+		if vitals.has_point(pixel):
+			return true
 		return false
 	for rect in layout["slots"]:
 		if (rect as Rect2i).has_point(pixel):
@@ -56,19 +56,21 @@ func _draw() -> void:
 	var hover := ""
 	if _pointer_ok and not Game.paused:
 		hover = HudLayout.hit(layout, _pointer)
-	_kit_panel(layout["vitals"])
-	_vitals(vm, layout)
-	_panel(layout["gold"])
-	_gold(layout["gold"], int(vm["gold"]))
+	if Game.mode == "combat":
+		_kit_panel(layout["vitals"])
+		_vitals(vm, layout)
+	var gold_rect: Rect2i = layout["gold"]
+	if Game.mode == "combat":
+		gold_rect = Rect2i(int(layout["vitals"].end.x) + 8, int(layout["vitals"].position.y), 96, 24)
+	_panel(gold_rect)
+	_gold(gold_rect, int(vm["gold"]))
 	var chip: Dictionary = vm["cluster_chip"]
 	if bool(chip["visible"]):
 		_panel(layout["chip"])
 		var chip_text := "%s vs R%d %s" % [str(chip["density"]), int(chip["resistance"]), str(chip["gap_label"])]
 		PixelFont.draw(self, Vector2i(int(layout["chip"].position.x) + 8, int(layout["chip"].position.y) + 6), chip_text, _gap_color(str(chip["gap_state"])))
-	_portraits(vm, layout)
-	var vial_key := str(vm["hints"]["vial_key"])
-	_vial(layout["vial"], int(vm["quick_item"]["qty"]), vial_key)
 	_clock(layout["clock"], vm)
+	_carrying(str(vm.get("carrying", "")))
 	_status_row(layout)
 	if not Game.paused and Game.mode != "combat":
 		_tooltip(vm, layout, hover)
@@ -100,26 +102,42 @@ func _vitals(vm: Dictionary, layout: Dictionary) -> void:
 	_icon_swirl(Vector2i(icon_x, int(icon_ys[1])))
 	var hp: Dictionary = vm["hp"]
 	var mana: Dictionary = vm["mana"]
-	PixelFont.draw(self, Vector2i(label_x, int(label_ys[0])), str(hp["label"]), _c("brass_hi"))
-	PixelFont.draw(self, Vector2i(label_x, int(label_ys[1])), str(mana["label"]), _c("brass_hi"))
-	PixelFont.draw(self, Vector2i(label_x + 28, int(label_ys[0]) + 2), "%d/%d" % [int(hp["current"]), int(hp["max"])], _c("brass"), 1)
-	PixelFont.draw(self, Vector2i(label_x + 28, int(label_ys[1]) + 2), "%d/%d" % [int(mana["current"]), int(mana["max"])], _c("brass"), 1)
-	var bar := Rect2(int(layout["bar_x"]), int(bar_ys[0]), int(layout["bar_w"]), int(layout["bar_h"]))
+	var hp_label := str(hp["label"])
+	var mana_label := str(mana["label"])
+	PixelFont.draw(self, Vector2i(label_x, int(label_ys[0])), hp_label, _c("brass_hi"))
+	PixelFont.draw(self, Vector2i(label_x, int(label_ys[1])), mana_label, _c("brass_hi"))
+	var hp_value_x := label_x + PixelFont.width(hp_label) + 8
+	var mana_value_x := label_x + PixelFont.width(mana_label) + 8
+	var hp_text := "%d/%d" % [int(hp["current"]), int(hp["max"])]
+	var mana_text := "%d/%d" % [int(mana["current"]), int(mana["max"])]
+	PixelFont.draw(self, Vector2i(hp_value_x, int(label_ys[0]) + 2), hp_text, _c("brass"), 1)
+	PixelFont.draw(self, Vector2i(mana_value_x, int(label_ys[1]) + 2), mana_text, _c("brass"), 1)
+	var text_end := maxi(hp_value_x + PixelFont.width(hp_text, 1), mana_value_x + PixelFont.width(mana_text, 1))
+	var bar_x := maxi(int(layout["bar_x"]), text_end + 8)
+	var bar := Rect2(bar_x, int(bar_ys[0]), int(layout["bar_w"]), int(layout["bar_h"]))
 	var hp_frac := 0.0 if int(hp["max"]) <= 0 else float(hp["current"]) / float(hp["max"])
 	_bar(bar, hp_frac, _c("hp"), _c("hp_dark"), [])
 	var mana_frac := 0.0 if int(mana["max"]) <= 0 else float(mana["current"]) / float(mana["max"])
-	_bar(Rect2(int(layout["bar_x"]), int(bar_ys[1]), int(layout["bar_w"]), int(layout["bar_h"])), mana_frac, _c("cyan"), _c("slate_mid"), [])
+	_bar(Rect2(bar_x, int(bar_ys[1]), int(layout["bar_w"]), int(layout["bar_h"])), mana_frac, _c("cyan"), _c("slate_mid"), [])
 	_retaliation_pips(layout)
 
 
-func _era(vm: Dictionary) -> void:
-	var text := str(vm.get("era", ""))
-	if text == "" or Game.mode == "combat" or Game.paused or Game.inventory_open:
+func _era(_vm: Dictionary) -> void:
+	return
+
+
+func _carrying(text: String) -> void:
+	if text == "" or Game.mode == "combat" or Game.paused:
 		return
-	var width := PixelFont.width(text)
-	var x := int((768 - width) / 2.0)
-	PixelChrome.panel(self, Rect2i(x - 8, 406, width + 16, 24), _pal, false)
-	PixelFont.draw(self, Vector2i(x, 410), text, _c("brass_hi"))
+	var label := InteractRules.carrying_label(Game.session)
+	if label == "":
+		label = text.to_upper()
+	var width := PixelFont.width(label)
+	var x := 12
+	var y := 40
+	draw_rect(Rect2(x, y, width + 16, 18), Color(0.08, 0.07, 0.09, 0.88), true)
+	draw_rect(Rect2(x, y, width + 16, 18), Color(0.72, 0.58, 0.28, 1), false)
+	PixelFont.draw(self, Vector2i(x + 8, y + 4), label, _c("brass_hi"))
 
 
 func _gold(rect: Rect2i, amount: int) -> void:
@@ -172,11 +190,10 @@ func _clock(rect: Rect2i, vm: Dictionary) -> void:
 	_panel(rect)
 	var period := str(vm["clock"]["period"])
 	var clock := str(vm["clock"]["display"])
-	var compass := 36 if rect.size.y < 64 else 48
-	UiKit.draw_compass(self, Rect2(rect.position.x + 4, rect.position.y + int((rect.size.y - compass) / 2.0), compass, compass))
-	var text_x := rect.position.x + compass + 10
-	PixelFont.draw(self, Vector2i(text_x, rect.position.y + 8), period, _c("brass_hi"))
-	PixelFont.draw(self, Vector2i(text_x, rect.position.y + 28), clock, _c("brass"))
+	var line := "%s  %s" % [period, clock]
+	var width := PixelFont.width(line)
+	var text_x := rect.position.x + int((rect.size.x - width) / 2.0)
+	PixelFont.draw(self, Vector2i(text_x, rect.position.y + 6), line, _c("brass_hi"))
 
 
 func _gear(center: Vector2i, radius: int) -> void:
@@ -328,7 +345,7 @@ func _retaliation_pips(layout: Dictionary) -> void:
 	var state := _retaliation_state()
 	var points := int(state.get("points", 0))
 	var locked := bool(state.get("locked", false))
-	var y := vitals.position.y + vitals.size.y - 18
+	var y := int(layout["label_ys"][2])
 	PixelFont.draw(self, Vector2i(vitals.position.x + 12, y), "RETAL", _c("brass"))
 	for i in 5:
 		var fill := Color(0.16, 0.14, 0.12, 1)

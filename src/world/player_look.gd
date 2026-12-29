@@ -6,8 +6,11 @@ extends RefCounted
 static var _cache := {}
 
 
-static func apply(sprite: Sprite2D, session: Dictionary, facing: String) -> void:
+static func apply(sprite: Sprite2D, session: Dictionary, facing: String, walking: bool = false, step_t: float = 0.0) -> void:
 	if sprite == null:
+		return
+	if CastChibi.apply(sprite, "player", facing, walking, step_t):
+		sprite.scale = Vector2.ONE
 		return
 	var tex := texture_for(session, facing)
 	sprite.texture = tex
@@ -26,6 +29,8 @@ static func apply(sprite: Sprite2D, session: Dictionary, facing: String) -> void
 
 
 static func texture_for(session: Dictionary, facing: String) -> Texture2D:
+	if CastChibi.has_id("player"):
+		return CastChibi.texture("player")
 	var style := "SHORT"
 	var hair := "INK"
 	var skin := "WARM"

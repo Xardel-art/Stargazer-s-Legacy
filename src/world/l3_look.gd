@@ -7,29 +7,45 @@ const ROOT := "res://assets/art/aquarius/characters"
 
 
 static func view_for(facing: String) -> String:
-	match facing:
-		"ne", "nw":
+	match FigureAnim.card_for(facing):
+		"back":
 			return "back"
-		"se", "sw":
+		"left", "right":
 			return "side"
 		_:
 			return "front"
 
 
 static func flip_for(facing: String) -> bool:
-	return facing == "sw" or facing == "nw"
+	return FigureAnim.card_for(facing) == "left" or facing == "sw" or facing == "nw"
 
 
 static func path(stem: String, facing: String) -> String:
+	var cast_id := CastChibi.id_for_role(stem)
+	if cast_id == "" and CastChibi.has_id(stem):
+		cast_id = stem
+	if cast_id != "":
+		return CastChibi.path_for(cast_id)
+	var sheet := FigureAnim.sheet_path(stem, facing)
+	if sheet != "":
+		return sheet
 	var view := view_for(facing)
 	var candidate := "%s/%s_%s.png" % [ROOT, stem, view]
 	if FileAccess.file_exists(candidate):
 		return candidate
+	var plain := "%s/%s.png" % [ROOT, stem]
+	if FileAccess.file_exists(plain):
+		return plain
 	return "%s/%s_front.png" % [ROOT, stem]
 
 
-static func apply(sprite: Sprite2D, stem: String, facing: String) -> void:
+static func apply(sprite: Sprite2D, stem: String, facing: String, walking: bool = false, step_t: float = 0.0) -> void:
 	if sprite == null:
+		return
+	var cast_id := CastChibi.id_for_role(stem)
+	if cast_id == "" and CastChibi.has_id(stem):
+		cast_id = stem
+	if cast_id != "" and CastChibi.apply(sprite, cast_id, facing, walking, step_t):
 		return
 	var tex_path := path(stem, facing)
 	if FileAccess.file_exists(tex_path):
